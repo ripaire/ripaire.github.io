@@ -334,11 +334,6 @@
             <span id="headerCloudLabel" class="hidden sm:inline truncate max-w-[110px]">Synchro OK</span>
           </button>
 
-          <button onclick="openScanTableModal()" id="headerScanTableBtn" class="btn btn-sm bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 px-2.5" title="Scanner une feuille papier par Caméra (PaddleOCR + IA)">
-            <i class="fa-solid fa-camera text-xs"></i>
-            <span class="hidden sm:inline">Scanner</span>
-          </button>
-
           <button onclick="openSpeedCallModal()" id="headerSpeedCallBtn" class="btn btn-sm bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 px-2.5" title="Appel Rapide (Speed Call)">
             <i class="fa-solid fa-bolt text-xs"></i>
             <span class="hidden sm:inline">Appel Rapide</span>
@@ -389,7 +384,7 @@
         </button>
         <button onclick="openScanTableModal()" class="btn w-full sm:w-auto bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 px-4">
           <i class="fa-solid fa-camera"></i>
-          <span>Scanner Papier (Caméra + IA)</span>
+          <span>Scanner</span>
         </button>
         <button onclick="openCloudAccountModal('drive')" class="btn w-full sm:w-auto bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-950/80 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70 px-4">
           <i class="fa-brands fa-google-drive"></i>
@@ -523,15 +518,21 @@
           <p class="text-sm font-bold text-slate-800 dark:text-slate-200">Aucun élève affiché</p>
           <p class="text-xs text-slate-500 dark:text-slate-400">Importez une liste Excel/CSV flexible ou ajoutez un élève manuellement.</p>
         </div>
-        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-          <button onclick="openImportConfirmModal()" class="btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
-            <i class="fa-solid fa-file-excel"></i>
-            <span>Importer Excel / CSV</span>
+        <div class="flex flex-col items-center gap-2 pt-1">
+          <button onclick="openScanTableModal()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm px-5">
+            <i class="fa-solid fa-camera"></i>
+            <span>Scanner</span>
           </button>
-          <button onclick="openAddStudentModal()" class="btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
-            <i class="fa-solid fa-user-plus"></i>
-            <span>Ajouter un élève</span>
-          </button>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <button onclick="openImportConfirmModal()" class="btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+              <i class="fa-solid fa-file-excel"></i>
+              <span>Importer Excel / CSV</span>
+            </button>
+            <button onclick="openAddStudentModal()" class="btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+              <i class="fa-solid fa-user-plus"></i>
+              <span>Ajouter un élève</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -772,17 +773,13 @@
           <div id="settingsClassesList" class="space-y-1.5"></div>
         </section>
 
-        <!-- SECTION 8: TABLEURS EXCEL, SCAN CAMÉRA IA & IMPRESSION OFFICIELLE -->
+        <!-- SECTION 8: TABLEURS EXCEL & IMPRESSION OFFICIELLE -->
         <section class="bg-white dark:bg-[#0f172a] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
           <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
             <i class="fa-solid fa-file-excel"></i>
-            <span>8. Tableurs Excel, Scan Caméra IA & Impression</span>
+            <span>8. Tableurs Excel & Impression</span>
           </h4>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="closeSettingsModal(); openScanTableModal();" class="btn btn-sm col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
-              <i class="fa-solid fa-camera"></i>
-              <span class="truncate">Scanner une feuille papier (PaddleOCR + NVIDIA IA)</span>
-            </button>
             <button type="button" onclick="closeSettingsModal(); openImportConfirmModal();" class="btn btn-sm bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70">
               <i class="fa-solid fa-file-import"></i>
               <span class="truncate">Importer Excel</span>
@@ -922,6 +919,10 @@
         </button>
       </div>
       <form onsubmit="submitNewClass(event)" class="p-4 space-y-3.5">
+        <button type="button" onclick="closeAddClassModal(); openScanTableModal('roster');" class="btn w-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+          <i class="fa-solid fa-camera"></i>
+          <span>Scanner</span>
+        </button>
         <div>
           <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase mb-1">Nom de la classe / اسم القسم *</label>
           <input type="text" id="newClassName" required placeholder="Ex: 1AS Lettres 01, Terminale S..." class="input-field bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-ar font-bold">
@@ -1183,15 +1184,9 @@
           Sélectionnez n'importe quel fichier (<b>.xlsx, .xls, .csv</b>) pour <b id="confirmImportClass" class="text-indigo-600 dark:text-indigo-400 font-ar"></b>. Vous choisirez ensuite les colonnes à importer.
         </p>
       </div>
-      <div class="p-3 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 space-y-2">
-        <button type="button" onclick="closeImportConfirmModal(); openScanTableModal();" class="btn w-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
-          <i class="fa-solid fa-camera"></i>
-          <span>Scanner Papier (Caméra + IA)</span>
-        </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="closeImportConfirmModal()" class="btn bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">Annuler</button>
-          <button type="button" onclick="confirmImportExcelAction()" class="btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">Choisir fichier</button>
-        </div>
+      <div class="p-3 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
+        <button type="button" onclick="closeImportConfirmModal()" class="btn bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">Annuler</button>
+        <button type="button" onclick="confirmImportExcelAction()" class="btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">Choisir fichier</button>
       </div>
     </div>
   </div>
@@ -1847,7 +1842,7 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- SCAN PAPER TABLE MODAL (PHONE CAMERA + PADDLEOCR + NVIDIA AI DECISION)    -->
+  <!-- SCANNER MODAL (PHOTO / IMAGE + DUAL PADDLEOCR + REAL PROGRESS BAR)        -->
   <!-- ========================================================================= -->
   <div id="scanTableModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 hidden">
     <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[93vh]">
@@ -1857,8 +1852,8 @@
             <i class="fa-solid fa-camera"></i>
           </div>
           <div class="min-w-0">
-            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Scanner un Tableau Papier (Caméra + IA)</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Extraction PaddleOCR → Comparaison & Décision NVIDIA</p>
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Scanner</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Photo · PaddleOCR · Tableau</p>
           </div>
         </div>
         <button onclick="closeScanTableModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 shrink-0">
@@ -1871,102 +1866,68 @@
 
       <div class="p-4 overflow-y-auto flex-1 space-y-3 text-xs bg-slate-50/60 dark:bg-[#090d16]/60">
 
-        <!-- Capture Buttons -->
+        <!-- Capture & Options -->
         <div class="p-3.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="grid grid-cols-2 gap-2">
             <button type="button" onclick="document.getElementById('scanCameraInput').click()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
               <i class="fa-solid fa-camera"></i>
-              <span>Photo Caméra</span>
-            </button>
-            <button type="button" onclick="TableScannerManager.startLiveCamera()" class="btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
-              <i class="fa-solid fa-video"></i>
-              <span>Caméra en direct</span>
+              <span>Photo</span>
             </button>
             <button type="button" onclick="document.getElementById('scanGalleryInput').click()" class="btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
               <i class="fa-regular fa-image"></i>
-              <span>Importer Image</span>
+              <span>Image</span>
             </button>
-          </div>
-
-          <!-- Live WebRTC Camera Viewfinder -->
-          <div id="scanVideoBox" class="hidden space-y-2">
-            <div class="relative rounded-xl overflow-hidden bg-black border border-slate-700">
-              <video id="scanCameraVideo" autoplay playsinline muted class="w-full max-h-64 object-cover"></video>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <button type="button" onclick="TableScannerManager.captureFromLiveCamera()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
-                <i class="fa-solid fa-circle-dot"></i>
-                <span>Capturer la feuille</span>
-              </button>
-              <button type="button" onclick="TableScannerManager.stopLiveCamera()" class="btn bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
-                <span>Fermer caméra</span>
-              </button>
-            </div>
           </div>
 
           <!-- Captured Image Preview -->
           <div id="scanPreviewBox" class="hidden space-y-2">
             <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
-              <img id="scanPreviewImg" alt="Aperçu feuille" class="max-h-56 w-auto object-contain">
+              <img id="scanPreviewImg" alt="Aperçu" class="max-h-56 w-auto object-contain">
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-500">
-              <span id="scanImageInfoLabel" class="truncate">Image prête</span>
-              <button type="button" onclick="TableScannerManager.clearImage()" class="font-bold text-rose-500 hover:underline">Changer d'image</button>
+              <span id="scanImageInfoLabel" class="truncate">Prêt</span>
+              <button type="button" onclick="TableScannerManager.clearImage()" class="font-bold text-rose-500 hover:underline">Changer</button>
             </div>
           </div>
 
-          <!-- Options: Predefined Table Type & NVIDIA Model -->
+          <!-- Target & Model -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tableau Prédéfini Cible</label>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Cible</label>
               <select id="scanTargetMode" class="input-field !h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                <option value="auto">Détection automatique (IA)</option>
-                <option value="roster">Liste d'élèves (N°, Nom, Naiss., Genre)</option>
-                <option value="attendance">Feuille d'Appel (Présents / Absents)</option>
-                <option value="merit">Notes / Observations (+/- points)</option>
+                <option value="auto">Auto</option>
+                <option value="roster">Liste d'élèves</option>
+                <option value="attendance">Appel</option>
+                <option value="merit">Mérite</option>
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Modèle Décisionnel NVIDIA</label>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Modèle</label>
               <select id="scanModelChoice" class="input-field !h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                <option value="kimi">Kimi K2.5 (Recommandé • Vision + Comparaison)</option>
-                <option value="gemma">Gemma 4 31B (NVIDIA NIM)</option>
+                <option value="baidu_paddleocr">PaddleOCR (Baidu)</option>
+                <option value="nvidia_paddleocr">PaddleOCR (NVIDIA)</option>
               </select>
             </div>
           </div>
-
-          <!-- Secure AI Relay URL (No API keys stored in browser or GitHub!) -->
-          <details class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px]">
-            <summary class="font-bold text-slate-600 dark:text-slate-300 cursor-pointer flex items-center justify-between">
-              <span><i class="fa-solid fa-shield-halved text-indigo-500 mr-1"></i>Relais API Sécurisé (Cloudflare Worker • sans clé API exposée)</span>
-              <span id="scanServerBadge" class="text-[10px] text-amber-600 dark:text-amber-400 font-bold">URL requise</span>
-            </summary>
-            <div class="pt-2 space-y-1.5">
-              <div class="flex gap-1.5">
-                <input type="url" id="scanServerUrlInput" placeholder="https://attendance-ai-proxy.<votre-compte>.workers.dev" class="input-field !h-8 flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
-                <button type="button" onclick="TableScannerManager.saveServerUrl()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shrink-0">OK</button>
-              </div>
-              <p class="text-[10px] text-slate-400 leading-relaxed">
-                Appelle les endpoints NVIDIA (<code>ai.api.nvidia.com</code> &amp; <code>integrate.api.nvidia.com</code>) via votre relais sécurisé. Aucune clé API n'est stockée ni exposée dans le navigateur.
-              </p>
-            </div>
-          </details>
 
           <button type="button" id="scanAnalyzeBtn" onclick="TableScannerManager.analyzeImage()" disabled class="btn w-full !h-10 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 text-white shadow-sm">
             <i class="fa-solid fa-wand-magic-sparkles"></i>
-            <span>Extraire (PaddleOCR) & Décider (NVIDIA IA)</span>
+            <span>Analyser</span>
           </button>
         </div>
 
-        <!-- Progress Box -->
+        <!-- Real Progress Bar -->
         <div id="scanProgressBox" class="hidden p-3.5 rounded-xl bg-white dark:bg-[#0f172a] border border-indigo-200 dark:border-indigo-800/70 space-y-2">
-          <div class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-extrabold">
-            <i class="fa-solid fa-spinner fa-spin"></i>
-            <span id="scanProgressLabel">Envoi sécurisé vers PaddleOCR...</span>
+          <div class="flex items-center justify-between text-xs font-extrabold text-indigo-600 dark:text-indigo-400">
+            <span class="flex items-center gap-2 min-w-0">
+              <i class="fa-solid fa-spinner fa-spin shrink-0"></i>
+              <span id="scanProgressLabel" class="truncate">Extraction...</span>
+            </span>
+            <span id="scanProgressPercent" class="tabular-nums shrink-0">0%</span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">
-            Étape 1 : Lecture OCR du document → Étape 2 : Comparaison visuelle et classement dans le tableau prédéfini.
-          </p>
+          <div class="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+            <div id="scanProgressBarFill" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-emerald-500 to-teal-500 transition-all duration-300" style="width: 0%;"></div>
+          </div>
         </div>
 
         <!-- Results & Predefined Table Preview -->
@@ -1981,36 +1942,36 @@
             </div>
             <p id="scanResultSummary" class="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-relaxed"></p>
 
-            <!-- Comparison & AI Decisions Details -->
+            <!-- OCR Comparison Details -->
             <details class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
               <summary class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 cursor-pointer">
-                <i class="fa-solid fa-code-compare mr-1"></i>Voir la comparaison PaddleOCR ↔ Décisions NVIDIA
+                <i class="fa-solid fa-code-compare mr-1"></i>Détails OCR
               </summary>
               <div class="pt-2 space-y-2">
                 <div>
-                  <h5 class="text-[10px] font-bold uppercase text-slate-500 mb-1">Décisions & Corrections du modèle NVIDIA :</h5>
+                  <h5 class="text-[10px] font-bold uppercase text-slate-500 mb-1">Comparaison :</h5>
                   <ul id="scanDecisionsList" class="list-disc pl-4 space-y-1 text-[11px] text-slate-600 dark:text-slate-300"></ul>
                 </div>
                 <div>
-                  <h5 class="text-[10px] font-bold uppercase text-slate-500 mb-1">Texte brut extrait par PaddleOCR :</h5>
+                  <h5 class="text-[10px] font-bold uppercase text-slate-500 mb-1">Texte brut :</h5>
                   <pre id="scanPaddleRawPreview" class="p-2 rounded bg-slate-900 text-emerald-300 text-[10px] max-h-32 overflow-auto whitespace-pre-wrap font-mono"></pre>
                 </div>
               </div>
             </details>
 
-            <!-- Roster Target Options (when detectedMode === 'roster') -->
+            <!-- Roster Target Options -->
             <div id="scanRosterDestinationBox" class="hidden p-2.5 rounded-lg bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 space-y-2">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Destination</label>
                   <select id="scanRosterAction" onchange="TableScannerManager.toggleNewClassInput()" class="input-field !h-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                    <option value="append">Ajouter à la classe active</option>
-                    <option value="replace">Remplacer les élèves de la classe active</option>
-                    <option value="new_class">Créer une nouvelle classe</option>
+                    <option value="append">Ajouter à la classe</option>
+                    <option value="replace">Remplacer la classe</option>
+                    <option value="new_class">Nouvelle classe</option>
                   </select>
                 </div>
                 <div id="scanNewClassNameBox" class="hidden">
-                  <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nom de la nouvelle classe</label>
+                  <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nom</label>
                   <input type="text" id="scanNewClassName" placeholder="Ex: 3AM2 / ٣ م ٢" class="input-field !h-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-ar font-bold">
                 </div>
               </div>
@@ -2029,7 +1990,7 @@
         </button>
         <button type="button" id="scanApplyBtn" onclick="TableScannerManager.applyToDatabase()" class="hidden btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
           <i class="fa-solid fa-check"></i>
-          <span>Appliquer dans le tableau</span>
+          <span>Appliquer</span>
         </button>
       </div>
     </div>
@@ -6276,108 +6237,49 @@
     }
 
     // =========================================================================
-    // PHONE CAMERA PAPER TABLE SCANNER (PADDLEOCR + NVIDIA AI DECISION)
-    // Endpoints & models sourced from tableextractor; keys live in Worker secrets
+    // TABLE SCANNER (PHOTO / IMAGE + DUAL PADDLEOCR + REAL PROGRESS BAR)
     // =========================================================================
     const DEFAULT_SCAN_PROXY_URL = 'https://attendance-ai-proxy.younes-ouffa.workers.dev';
-    const NVIDIA_ENDPOINTS = {
-      paddleocr: 'https://ai.api.nvidia.com/v1/cv/baidu/paddleocr',
-      chat: 'https://integrate.api.nvidia.com/v1/chat/completions',
-      models: {
-        kimi: 'moonshotai/kimi-k2.5',
-        gemma: 'google/gemma-4-31b-it'
-      }
-    };
 
     const TableScannerManager = {
-      STORAGE_KEY: 'attendance_scan_proxy_url_v1',
-      stream: null,
       imageBlob: null,
       previewObjectUrl: null,
       lastResult: null,
       editableRows: [],
       detectedMode: 'roster',
+      progressTimer: null,
 
       getServerUrl() {
-        const saved = (localStorage.getItem(this.STORAGE_KEY) || '').trim();
-        if (saved) return saved.replace(/\/+$/, '');
-        if (DEFAULT_SCAN_PROXY_URL) return DEFAULT_SCAN_PROXY_URL.replace(/\/+$/, '');
-        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-          return 'http://localhost:8787';
-        }
-        return '';
+        return DEFAULT_SCAN_PROXY_URL.replace(/\/+$/, '');
       },
 
-      saveServerUrl() {
-        const inp = document.getElementById('scanServerUrlInput');
-        const val = (inp?.value || '').trim().replace(/\/+$/, '');
-        if (val) {
-          localStorage.setItem(this.STORAGE_KEY, val);
-          showToast('URL du relais API enregistrée');
-        } else {
-          localStorage.removeItem(this.STORAGE_KEY);
-          showToast('URL réinitialisée');
-        }
-        this.updateServerBadge();
+      setProgress(percent, label) {
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        const fill = document.getElementById('scanProgressBarFill');
+        const pct = document.getElementById('scanProgressPercent');
+        const lbl = document.getElementById('scanProgressLabel');
+        if (fill) fill.style.width = `${clamped}%`;
+        if (pct) pct.innerText = `${clamped}%`;
+        if (lbl && label) lbl.innerText = label;
       },
 
-      updateServerBadge() {
-        const url = this.getServerUrl();
-        const inp = document.getElementById('scanServerUrlInput');
-        const badge = document.getElementById('scanServerBadge');
-        if (inp && !inp.value) inp.value = url;
-        if (badge) {
-          badge.innerText = url ? 'Prêt' : 'Relais requis';
-          badge.className = url
-            ? 'text-[10px] text-emerald-600 dark:text-emerald-400 font-bold'
-            : 'text-[10px] text-amber-600 dark:text-amber-400 font-bold';
-        }
-      },
-
-      async startLiveCamera() {
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-          showToast('Caméra en direct non supportée ici. Utilisez Photo Caméra.', 'error');
-          document.getElementById('scanCameraInput')?.click();
-          return;
-        }
-        try {
-          this.stopLiveCamera();
-          this.stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
-            audio: false
-          });
-          const video = document.getElementById('scanCameraVideo');
-          if (video) video.srcObject = this.stream;
-          document.getElementById('scanVideoBox')?.classList.remove('hidden');
-        } catch (err) {
-          console.warn('Live camera failed:', err);
-          showToast('Accès caméra refusé ou indisponible. Utilisez Photo Caméra.', 'error');
-        }
-      },
-
-      stopLiveCamera() {
-        if (this.stream) {
-          this.stream.getTracks().forEach(t => t.stop());
-          this.stream = null;
-        }
-        const video = document.getElementById('scanCameraVideo');
-        if (video) video.srcObject = null;
-        document.getElementById('scanVideoBox')?.classList.add('hidden');
-      },
-
-      captureFromLiveCamera() {
-        const video = document.getElementById('scanCameraVideo');
-        if (!video || !video.videoWidth) return;
-        const canvas = document.createElement('canvas');
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        canvas.getContext('2d').drawImage(video, 0, 0);
-        canvas.toBlob((blob) => {
-          if (blob) {
-            this.setCapturedImage(blob, `camera_${Date.now()}.jpg`);
-            this.stopLiveCamera();
+      startSmoothProgress(startPct, maxPct, label, stepMs = 450) {
+        this.stopSmoothProgress();
+        let current = startPct;
+        this.setProgress(current, label);
+        this.progressTimer = setInterval(() => {
+          if (current < maxPct) {
+            current = Math.min(maxPct, current + 3);
+            this.setProgress(current);
           }
-        }, 'image/jpeg', 0.92);
+        }, stepMs);
+      },
+
+      stopSmoothProgress() {
+        if (this.progressTimer) {
+          clearInterval(this.progressTimer);
+          this.progressTimer = null;
+        }
       },
 
       handleImageFile(e) {
@@ -6498,7 +6400,7 @@
           }
           items.push({ text: String(text).trim(), cx, cy });
         }
-        if (items.length === 0) return { blocks: [], lines: [] };
+        if (items.length === 0) return { tables: [], lines: [] };
 
         items.sort((a, b) => a.cy - b.cy);
         const rows = [];
@@ -6515,7 +6417,8 @@
         }
         rows.push(currRow);
 
-        const blocks = [];
+        const tables = [];
+        const lines = [];
         let currTable = [];
         for (const r of rows) {
           const rtl = r.some(it => isArabic(it.text));
@@ -6529,54 +6432,235 @@
               }
             }
           }
+          lines.push(r.map(it => it.text).join(isTableRow ? ' | ' : ' '));
           if (isTableRow) {
             currTable.push(r.map(it => it.text));
           } else {
-            if (currTable.length > 0) {
-              if (currTable.length > 1) blocks.push({ type: 'table', data: currTable });
-              else blocks.push({ type: 'text', data: currTable[0].join(' | ') });
-              currTable = [];
-            }
-            blocks.push({ type: 'text', data: r.map(it => it.text).join(' ') });
+            if (currTable.length > 1) tables.push(currTable);
+            currTable = [];
           }
         }
-        if (currTable.length > 0) {
-          if (currTable.length > 1) blocks.push({ type: 'table', data: currTable });
-          else blocks.push({ type: 'text', data: currTable[0].join(' | ') });
-        }
+        if (currTable.length > 1) tables.push(currTable);
 
-        const lines = [];
-        blocks.forEach(b => {
-          if (b.type === 'text') lines.push(b.data);
-          else b.data.forEach(row => lines.push(row.join(' | ')));
-        });
-        return { blocks, lines };
+        return { tables, lines };
       },
 
-      extractJsonFromLlm(rawText) {
-        let cleaned = String(rawText || '').trim();
-        if (cleaned.startsWith('```')) {
-          cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
-        }
+      // Ported from tableextractor/_baidu_paddleocr_extract & _extract_markdown_tables
+      parseBaiduLayoutResults(layouts) {
+        const tables = [];
+        const lines = [];
+        const mdParts = (layouts || []).map(res => res?.markdown?.text || '').filter(Boolean);
+        const fullMd = mdParts.join('\n\n').trim();
+        if (!fullMd) return { tables, lines, rawText: '' };
+
         try {
-          return JSON.parse(cleaned);
-        } catch (_) {
-          const m = cleaned.match(/\{[\s\S]*\}/);
-          if (m) return JSON.parse(m[0]);
-          throw new Error('Réponse JSON invalide du modèle NVIDIA.');
+          const doc = new DOMParser().parseFromString(fullMd, 'text/html');
+          doc.querySelectorAll('table').forEach(tbl => {
+            const grid = [];
+            tbl.querySelectorAll('tr').forEach((tr, rIdx) => {
+              if (!grid[rIdx]) grid[rIdx] = [];
+              let cIdx = 0;
+              tr.querySelectorAll('th, td').forEach(cell => {
+                while (grid[rIdx][cIdx] !== undefined) cIdx++;
+                const val = (cell.textContent || '').replace(/\s+/g, ' ').trim();
+                const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
+                const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
+                for (let dr = 0; dr < rs; dr++) {
+                  if (!grid[rIdx + dr]) grid[rIdx + dr] = [];
+                  for (let dc = 0; dc < cs; dc++) grid[rIdx + dr][cIdx + dc] = val;
+                }
+                cIdx += cs;
+              });
+            });
+            const cleaned = grid.filter(row => Array.isArray(row) && row.some(c => String(c || '').trim() !== ''));
+            if (cleaned.length > 0) tables.push(cleaned.map(row => row.map(c => String(c || '').trim())));
+          });
+        } catch (err) {
+          console.warn('HTML table parse warning:', err);
         }
+
+        let currentMdTable = [];
+        for (const rawLine of fullMd.split('\n')) {
+          const stripped = rawLine.trim();
+          if (stripped.startsWith('|') && stripped.slice(1).includes('|')) {
+            const cells = stripped.split('|').slice(1, -1).map(c => c.trim());
+            const isSep = cells.length > 0 && cells.every(c => /^[-:\s]+$/.test(c));
+            if (isSep) continue;
+            currentMdTable.push(cells);
+          } else {
+            if (currentMdTable.length > 0) { tables.push(currentMdTable); currentMdTable = []; }
+            const plain = stripped.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+            if (plain) lines.push(plain);
+          }
+        }
+        if (currentMdTable.length > 0) tables.push(currentMdTable);
+
+        if (lines.length === 0 && tables.length > 0) {
+          tables.forEach(tbl => tbl.forEach(row => lines.push(row.join(' | '))));
+        }
+        return { tables, lines, rawText: fullMd };
+      },
+
+      mapExtractedToPredefined(tables, lines, scanMode) {
+        const existingStudents = currentClass ? db.getStudents(currentClass) : [];
+        const notes = [];
+        let tableRows = [];
+        if (Array.isArray(tables) && tables.length > 0) {
+          tableRows = tables.reduce((best, cur) => (cur.length > best.length ? cur : best), []);
+          notes.push(`${tables.length} tableau(x) extrait(s)`);
+        } else if (Array.isArray(lines) && lines.length > 0) {
+          tableRows = lines
+            .map(l => l.includes('|') ? l.split('|').map(x => x.trim()).filter(Boolean) : l.split(/\s{2,}|\t/).map(x => x.trim()).filter(Boolean))
+            .filter(r => r.length > 0);
+          notes.push(`${tableRows.length} ligne(s) reconstruite(s)`);
+        }
+        if (tableRows.length === 0) {
+          return { detectedMode: scanMode !== 'auto' ? scanMode : 'roster', summary: 'Aucune donnée détectée.', notes, rows: [] };
+        }
+
+        const maxCols = Math.max(...tableRows.map(r => r.length));
+        const normalized = tableRows.map(r => {
+          const copy = r.map(c => String(c || '').replace(/\s+/g, ' ').trim());
+          while (copy.length < maxCols) copy.push('');
+          return copy;
+        });
+
+        const headerRx = /^(?:n[°o°]?|num|#|id|رقم|الرقم|ر\.ت|nom|pr[eé]nom|el[eè]ve|name|الاسم|اللقب|اللقب\s*والاسم|التلميذ|naissance|date|ddn|dob|تاريخ\s*الميلاد|genre|sexe|الجنس|pr[eé]sent|absent|appel|statut|etat|état|حاضر|غائب|الحضور|الغياب|points?|pts?|bonus|malus|note|motif|observation|ملاحظة|نقاط)$/i;
+        const headerRow = normalized[0] || [];
+        const hasHeader = headerRow.some(cell => headerRx.test(cell.replace(/[:：]/g, '').trim()));
+        const dataRows = hasHeader ? normalized.slice(1) : normalized;
+
+        const colScores = Array.from({ length: maxCols }, () => ({
+          num: 0, firstName: 0, lastName: 0, fullName: 0, dob: 0, gender: 0, status: 0, points: 0, text: 0
+        }));
+
+        for (let c = 0; c < maxCols; c++) {
+          const h = (hasHeader ? headerRow[c] : '').toLowerCase().trim();
+          if (/^(n[°o°]?|num|#|id|رقم|الرقم|ر\.ت)$/.test(h)) colScores[c].num += 10;
+          if (/^(اللقب\s*والاسم|الاسم\s*واللقب|nom\s*(?:&|et)?\s*pr[eé]nom|el[eè]ve|name|التلميذ)$/.test(h)) colScores[c].fullName += 10;
+          if (/^(nom|اللقب|اسم\s*العائلة)$/.test(h)) colScores[c].lastName += 10;
+          if (/^(pr[eé]nom|الاسم)$/.test(h)) colScores[c].firstName += 10;
+          if (/(naissance|dob|ddn|date|ميلاد|الميلاد)/.test(h)) colScores[c].dob += 10;
+          if (/(genre|sexe|جنس|الجنس)/.test(h)) colScores[c].gender += 10;
+          if (/(appel|statut|pr[eé]sent|absent|حضور|غياب|حالة)/.test(h)) colScores[c].status += 10;
+          if (/(point|pts|bonus|malus|note|ملاحظ|نقط|نقاط|مكاف|عقوب)/.test(h)) colScores[c].points += 10;
+
+          for (const row of dataRows.slice(0, 25)) {
+            const val = (row[c] || '').trim();
+            if (!val) continue;
+            if (/^\d{1,3}$/.test(val)) colScores[c].num += 1.5;
+            else if (/^\d{1,4}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(val)) colScores[c].dob += 3;
+            else if (/^(ذكر|أنثى|انثى|m|f|g|h|garçon|fille)$/i.test(val)) colScores[c].gender += 3;
+            else if (/^(p|pr|present|présent|a|abs|absent|✓|✔|✗|✕|×|x|ح|حاضر|غ|غائب)$/i.test(val)) colScores[c].status += 3;
+            else if (/^[+-]\s*\d+$/.test(val)) colScores[c].points += 3;
+            else if (/^[\p{L}\u0600-\u06FF\s'-]{3,}$/u.test(val)) colScores[c].text += 1.2;
+          }
+        }
+
+        const pickBestCol = (predicate, exclude = new Set()) => {
+          let bestIdx = -1, bestScore = 0;
+          for (let c = 0; c < maxCols; c++) {
+            if (exclude.has(c)) continue;
+            const sc = predicate(colScores[c]);
+            if (sc > bestScore) { bestScore = sc; bestIdx = c; }
+          }
+          return bestIdx;
+        };
+
+        const used = new Set();
+        const numCol = pickBestCol(s => s.num);
+        if (numCol >= 0) used.add(numCol);
+        const dobCol = pickBestCol(s => s.dob, used);
+        if (dobCol >= 0) used.add(dobCol);
+        const genderCol = pickBestCol(s => s.gender, used);
+        if (genderCol >= 0) used.add(genderCol);
+        const statusCol = pickBestCol(s => s.status, used);
+        if (statusCol >= 0) used.add(statusCol);
+        const pointsCol = pickBestCol(s => s.points, used);
+        if (pointsCol >= 0) used.add(pointsCol);
+        const lastNameCol = pickBestCol(s => s.lastName, used);
+        if (lastNameCol >= 0) used.add(lastNameCol);
+        const firstNameCol = pickBestCol(s => s.firstName, used);
+        if (firstNameCol >= 0) used.add(firstNameCol);
+        const fullNameCol = pickBestCol(s => s.fullName + s.text, used);
+
+        if (lastNameCol >= 0 && firstNameCol >= 0) notes.push('Colonnes Nom & Prénom fusionnées');
+        else if (fullNameCol >= 0) notes.push(`Colonne élève : ${fullNameCol + 1}`);
+
+        const parseGender = (v) => {
+          const s = String(v || '').trim().toLowerCase();
+          if (/^(ذكر|m|g|h|gar[cç]on|masculin|male)$/.test(s)) return 'ذكر';
+          if (/^(أنثى|انثى|f|fille|f[eé]minin|female)$/.test(s)) return 'أنثى';
+          return '';
+        };
+        const parseStatus = (v) => {
+          const s = String(v || '').trim().toLowerCase();
+          if (/^(a|abs|absent|absent[e]?|✗|✕|×|x|غ|غائب|غائبة|0|-)$/.test(s) || /abs|غائب/.test(s)) return 'absent';
+          return 'present';
+        };
+
+        let resolvedMode = scanMode;
+        if (resolvedMode === 'auto') {
+          if (statusCol >= 0) resolvedMode = 'attendance';
+          else if (pointsCol >= 0) resolvedMode = 'merit';
+          else if (dobCol >= 0 || genderCol >= 0 || existingStudents.length === 0) resolvedMode = 'roster';
+          else resolvedMode = 'attendance';
+        }
+
+        const mapped = [];
+        let matchedCount = 0;
+
+        for (let i = 0; i < dataRows.length; i++) {
+          const row = dataRows[i];
+          if (row.every(c => !c)) continue;
+          let rawName = '';
+          if (lastNameCol >= 0 && firstNameCol >= 0) rawName = `${row[lastNameCol] || ''} ${row[firstNameCol] || ''}`.trim();
+          else if (fullNameCol >= 0) rawName = row[fullNameCol] || '';
+          else rawName = row.filter((_, idx) => idx !== numCol && idx !== dobCol && idx !== genderCol && idx !== statusCol && idx !== pointsCol)[0] || '';
+
+          let rawNum = numCol >= 0 ? parseInt(row[numCol], 10) : NaN;
+          if (!rawName && maxCols === 1) rawName = row[0] || '';
+          if (isNaN(rawNum)) {
+            const leadNum = rawName.match(/^(\d{1,3})[.)\s-]+(.+)$/);
+            if (leadNum) { rawNum = parseInt(leadNum[1], 10); rawName = leadNum[2].trim(); }
+          }
+          if (!rawName && isNaN(rawNum)) continue;
+
+          const matchedId = this.fuzzyMatchStudentId(rawName, isNaN(rawNum) ? null : rawNum);
+          if (matchedId) matchedCount++;
+
+          const ptsRaw = pointsCol >= 0 ? row[pointsCol] : '';
+          const ptsNum = parseInt(String(ptsRaw).replace(/[^\d-]/g, ''), 10);
+          const isNeg = String(ptsRaw).includes('-') || /malus|bavard|retard|oubl/i.test(row.join(' '));
+
+          mapped.push({
+            _selected: true,
+            _idx: mapped.length,
+            num: !isNaN(rawNum) ? rawNum : (mapped.length + 1),
+            name: rawName || `Élève ${mapped.length + 1}`,
+            dob: dobCol >= 0 ? (row[dobCol] || '') : '',
+            gender: genderCol >= 0 ? parseGender(row[genderCol]) : '',
+            status: statusCol >= 0 ? parseStatus(row[statusCol]) : 'present',
+            type: isNeg ? 'negative' : 'positive',
+            points: !isNaN(ptsNum) ? Math.max(1, Math.abs(ptsNum)) : 1,
+            tag: pointsCol >= 0 && isNaN(ptsNum) ? ptsRaw : '',
+            comment: '',
+            matchedStudentId: matchedId,
+            confidence: matchedId ? 'high' : 'medium',
+            extra: {}
+          });
+        }
+
+        if (existingStudents.length > 0) notes.push(`${matchedCount}/${mapped.length} apparié(s)`);
+        return { detectedMode: resolvedMode, summary: `${mapped.length} ligne(s) (${resolvedMode})`, notes, rows: mapped };
       },
 
       async analyzeImage() {
         if (!this.imageBlob) {
-          showToast('Prenez ou sélectionnez d\'abord une photo', 'error');
+          showToast('Prenez ou sélectionnez d\'abord une image', 'error');
           return;
         }
         const proxyUrl = this.getServerUrl();
-        if (!proxyUrl) {
-          showToast('Configurez l\'URL du relais API sécurisé (Cloudflare Worker)', 'error');
-          return;
-        }
         const user = FirebaseSyncManager.user;
         if (!user) {
           showToast('Session Firebase requise', 'error');
@@ -6585,7 +6669,6 @@
 
         const analyzeBtn = document.getElementById('scanAnalyzeBtn');
         const progressBox = document.getElementById('scanProgressBox');
-        const progressLbl = document.getElementById('scanProgressLabel');
         const resultBox = document.getElementById('scanResultBox');
         const applyBtn = document.getElementById('scanApplyBtn');
 
@@ -6593,6 +6676,7 @@
         progressBox?.classList.remove('hidden');
         resultBox?.classList.add('hidden');
         applyBtn?.classList.add('hidden');
+        this.setProgress(5, 'Préparation de l\'image...');
 
         try {
           const idToken = await user.getIdToken();
@@ -6601,150 +6685,82 @@
             'Content-Type': 'application/json'
           };
 
-          if (progressLbl) progressLbl.innerText = 'Étape 1/2 : Extraction PaddleOCR...';
-          const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 180000);
-          const visionImg = await this.prepareBase64Jpeg(this.imageBlob, 750000);
+          const modelChoice = document.getElementById('scanModelChoice')?.value || 'baidu_paddleocr';
+          const isNvidia = modelChoice === 'nvidia_paddleocr';
+          const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, isNvidia ? 180000 : 1200000);
+          this.setProgress(22, 'Envoi vers PaddleOCR...');
 
-          // Step 1: PaddleOCR (via secure proxy -> https://ai.api.nvidia.com/v1/cv/baidu/paddleocr)
-          let detections = [];
-          let paddleLines = [];
-          let paddleBlocks = [];
-          let paddleError = null;
-          try {
-            const ocrResp = await fetch(`${proxyUrl}/paddleocr`, {
+          const scanMode = document.getElementById('scanTargetMode')?.value || 'auto';
+          let extracted = { tables: [], lines: [], rawText: '' };
+          const modelLabel = isNvidia ? 'PaddleOCR (NVIDIA)' : 'PaddleOCR (Baidu)';
+
+          if (isNvidia) {
+            this.startSmoothProgress(28, 72, 'Analyse PaddleOCR (NVIDIA)...');
+            const resp = await fetch(`${proxyUrl}/paddleocr`, {
               method: 'POST',
               headers: authHeaders,
               body: JSON.stringify({
                 input: [{ type: 'image_url', url: `data:image/jpeg;base64,${ocrImg.base64}` }]
               })
             });
-            const ocrJson = await ocrResp.json().catch(() => ({}));
-            if (!ocrResp.ok) {
-              throw new Error(ocrJson.detail || `PaddleOCR HTTP ${ocrResp.status}`);
+            const data = await resp.json().catch(() => ({}));
+            this.stopSmoothProgress();
+            if (!resp.ok) {
+              const hint = resp.status === 403
+                ? 'Clé NVIDIA refusée (403). Utilisez PaddleOCR (Baidu).'
+                : (data.detail || `PaddleOCR NVIDIA HTTP ${resp.status}`);
+              throw new Error(hint);
             }
-            detections = ocrJson?.data?.[0]?.text_detections || [];
+            const detections = data?.data?.[0]?.text_detections || [];
+            this.setProgress(80, 'Extraction des tableaux...');
             const recon = this.reconstructPaddleOcrBlocks(detections, ocrImg.height, ocrImg.width);
-            paddleBlocks = recon.blocks;
-            paddleLines = recon.lines;
-          } catch (ocrErr) {
-            paddleError = ocrErr.message || String(ocrErr);
-            console.warn('PaddleOCR step warning:', paddleError);
-          }
-
-          // Step 2: Compare & Decide into predefined tables via NVIDIA model (Kimi K2.5 / Gemma 4 31B)
-          const modelChoice = document.getElementById('scanModelChoice')?.value || 'kimi';
-          const primaryModel = NVIDIA_ENDPOINTS.models[modelChoice] || NVIDIA_ENDPOINTS.models.kimi;
-          const fallbackModel = primaryModel === NVIDIA_ENDPOINTS.models.kimi
-            ? NVIDIA_ENDPOINTS.models.gemma
-            : NVIDIA_ENDPOINTS.models.kimi;
-          const scanMode = document.getElementById('scanTargetMode')?.value || 'auto';
-          const existingStudents = currentClass ? db.getStudents(currentClass).map(s => ({
-            id: s.id, num: s.num, name: s.name, dob: s.dob || '', gender: s.gender || ''
-          })) : [];
-
-          if (progressLbl) progressLbl.innerText = `Étape 2/2 : Comparaison & Décision (${primaryModel})...`;
-
-          const systemPrompt =
-            'You are an expert educational document AI for French & Arabic school sheets ' +
-            '(class rosters, daily attendance registers, and merit/observation sheets). ' +
-            'You receive BOTH the camera photo AND the raw PaddleOCR extracted lines/tables. ' +
-            '1) COMPARE PaddleOCR text against the image to fix OCR typos, broken Arabic RTL word order, split names, misaligned columns, and marks (✓, ✔, P, حاضر -> present; ✗, ✕, A, غ, غائب -> absent). ' +
-            '2) DECIDE the predefined schema (respecting scan_mode if not auto):\n' +
-            ' - "roster": { "num": int, "name": string, "dob": string, "gender": "ذكر"|"أنثى"|"", "extra": object }\n' +
-            ' - "attendance": { "num": int|null, "name": string, "status": "present"|"absent", "matchedStudentId": string|null, "confidence": "high"|"medium"|"low", "note": string }\n' +
-            ' - "merit": { "num": int|null, "name": string, "type": "positive"|"negative", "points": int, "tag": string, "comment": string, "matchedStudentId": string|null, "confidence": "high"|"medium"|"low" }\n' +
-            '3) Output STRICT JSON ONLY: { "detectedMode": "roster"|"attendance"|"merit", "summary": "...", "comparisonNotes": ["..."], "rows": [...] }';
-
-          const userPrompt =
-            `Requested scan_mode: ${scanMode}\n` +
-            `Existing class students: ${JSON.stringify(existingStudents.slice(0, 120))}\n` +
-            `Raw PaddleOCR extraction: ${JSON.stringify({ lines: paddleLines.slice(0, 120), blocks: paddleBlocks.slice(0, 20) })}`;
-
-          let analysis = null;
-          let modelUsed = primaryModel;
-          let lastLlmErr = null;
-
-          for (const candidateModel of [primaryModel, fallbackModel]) {
-            try {
-              const llmResp = await fetch(`${proxyUrl}/chat`, {
-                method: 'POST',
-                headers: authHeaders,
-                body: JSON.stringify({
-                  model: candidateModel,
-                  messages: [
-                    { role: 'system', content: systemPrompt },
-                    {
-                      role: 'user',
-                      content: [
-                        { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${visionImg.base64}` } },
-                        { type: 'text', text: userPrompt }
-                      ]
-                    }
-                  ],
-                  max_tokens: 8192,
-                  temperature: 0.1,
-                  stream: false
-                })
-              });
-              const llmJson = await llmResp.json().catch(() => ({}));
-              if (!llmResp.ok) {
-                throw new Error(llmJson.detail || `${candidateModel} HTTP ${llmResp.status}`);
-              }
-              const content = llmJson?.choices?.[0]?.message?.content || '';
-              const parsed = this.extractJsonFromLlm(content);
-              if (parsed && Array.isArray(parsed.rows)) {
-                analysis = parsed;
-                modelUsed = candidateModel;
-                break;
-              }
-            } catch (err) {
-              lastLlmErr = err.message || String(err);
-              console.warn(`NVIDIA model ${candidateModel} failed:`, lastLlmErr);
+            extracted = { tables: recon.tables, lines: recon.lines, rawText: recon.lines.join('\n') };
+          } else {
+            this.startSmoothProgress(28, 75, 'Analyse PaddleOCR (Baidu)...');
+            const resp = await fetch(`${proxyUrl}/baidu-paddleocr`, {
+              method: 'POST',
+              headers: authHeaders,
+              body: JSON.stringify({
+                file: ocrImg.base64,
+                fileType: 1,
+                useDocOrientationClassify: false,
+                useDocUnwarping: false,
+                useChartRecognition: false
+              })
+            });
+            const data = await resp.json().catch(() => ({}));
+            this.stopSmoothProgress();
+            if (!resp.ok || (data.errorCode && data.errorCode !== 0)) {
+              throw new Error(data.errorMsg || data.detail || `PaddleOCR Baidu HTTP ${resp.status}`);
             }
+            this.setProgress(80, 'Extraction des tableaux...');
+            const layouts = data?.result?.layoutParsingResults || [];
+            extracted = this.parseBaiduLayoutResults(layouts);
           }
 
-          if (!analysis) {
-            throw new Error(lastLlmErr || 'Échec de l\'analyse par les modèles NVIDIA.');
-          }
+          this.setProgress(92, 'Comparaison et classement...');
+          const mapped = this.mapExtractedToPredefined(extracted.tables, extracted.lines, scanMode);
 
           this.lastResult = {
-            modelUsed,
-            paddleOcr: {
-              detectionsCount: detections.length,
-              lines: paddleLines,
-              blocks: paddleBlocks,
-              error: paddleError
-            },
-            analysis
+            modelUsed: modelLabel,
+            rawLines: extracted.lines,
+            rawText: extracted.rawText,
+            comparisonNotes: mapped.notes,
+            summary: mapped.summary
           };
+          this.detectedMode = mapped.detectedMode;
+          this.editableRows = mapped.rows;
 
-          this.detectedMode = ['roster', 'attendance', 'merit'].includes(analysis.detectedMode)
-            ? analysis.detectedMode
-            : (scanMode !== 'auto' ? scanMode : 'roster');
-
-          this.editableRows = (analysis.rows || []).map((r, i) => ({
-            _selected: true,
-            _idx: i,
-            num: r.num ?? (i + 1),
-            name: String(r.name || '').trim(),
-            dob: String(r.dob || '').trim(),
-            gender: String(r.gender || '').trim(),
-            status: r.status === 'absent' ? 'absent' : 'present',
-            type: r.type === 'negative' ? 'negative' : 'positive',
-            points: parseInt(r.points, 10) || 1,
-            tag: String(r.tag || '').trim(),
-            comment: String(r.comment || r.note || '').trim(),
-            matchedStudentId: r.matchedStudentId || this.fuzzyMatchStudentId(r.name, r.num),
-            confidence: r.confidence || 'medium',
-            extra: (r.extra && typeof r.extra === 'object') ? r.extra : {}
-          }));
-
+          this.setProgress(100, 'Terminé !');
+          await new Promise(r => setTimeout(r, 220));
           this.renderResults();
-          showToast('Extraction et comparaison terminées !');
+          showToast('Extraction terminée !');
         } catch (err) {
+          this.stopSmoothProgress();
           console.error('Scan error:', err);
           showToast(err.message || 'Échec du scan', 'error');
         } finally {
+          this.stopSmoothProgress();
           progressBox?.classList.add('hidden');
           if (analyzeBtn) analyzeBtn.disabled = false;
         }
@@ -6757,43 +6773,54 @@
           const byNum = students.find(s => Number(s.num) === Number(num));
           if (byNum && !name) return byNum.id;
         }
-        const norm = String(name || '').trim().toLowerCase();
+        const norm = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
         if (!norm) return '';
-        const exact = students.find(s => s.name.trim().toLowerCase() === norm);
+        const exact = students.find(s => s.name.trim().toLowerCase().replace(/\s+/g, ' ') === norm);
         if (exact) return exact.id;
-        const partial = students.find(s => s.name.toLowerCase().includes(norm) || norm.includes(s.name.toLowerCase()));
-        return partial ? partial.id : '';
+        const partial = students.find(s => {
+          const sn = s.name.trim().toLowerCase();
+          return sn.includes(norm) || norm.includes(sn);
+        });
+        if (partial) return partial.id;
+        const tokens = norm.split(' ').filter(t => t.length > 1);
+        if (tokens.length > 0) {
+          let best = null, bestHits = 0;
+          for (const s of students) {
+            const sn = s.name.toLowerCase();
+            const hits = tokens.filter(t => sn.includes(t)).length;
+            if (hits > bestHits) { bestHits = hits; best = s; }
+          }
+          if (best && bestHits >= Math.ceil(tokens.length / 2)) return best.id;
+        }
+        return '';
       },
 
       renderResults() {
         const data = this.lastResult || {};
-        const analysis = data.analysis || {};
-        const paddle = data.paddleOcr || {};
-
         const modeLabels = {
-          roster: 'Liste d\'élèves (Prédéfini)',
-          attendance: 'Feuille d\'Appel (Présents/Absents)',
-          merit: 'Mérite & Observations (+/-)'
+          roster: 'Liste d\'élèves',
+          attendance: 'Appel',
+          merit: 'Mérite'
         };
         document.getElementById('scanDetectedModeBadge').innerText = modeLabels[this.detectedMode] || this.detectedMode;
-        document.getElementById('scanModelUsedBadge').innerText = `Modèle : ${data.modelUsed || 'NVIDIA'}`;
+        document.getElementById('scanModelUsedBadge').innerText = data.modelUsed || 'PaddleOCR';
         document.getElementById('scanRowCountBadge').innerText = `${this.editableRows.length} ligne(s)`;
-        document.getElementById('scanResultSummary').innerText = analysis.summary || 'Extraction terminée.';
+        document.getElementById('scanResultSummary').innerText = data.summary || 'Terminé.';
 
         const decList = document.getElementById('scanDecisionsList');
-        const notes = Array.isArray(analysis.comparisonNotes) ? analysis.comparisonNotes : [];
+        const notes = Array.isArray(data.comparisonNotes) ? data.comparisonNotes : [];
         if (decList) {
           decList.innerHTML = notes.length > 0
             ? notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')
-            : '<li>Aucune correction majeure requise par rapport à PaddleOCR.</li>';
+            : '<li>Tableau extrait avec succès.</li>';
         }
 
         const rawEl = document.getElementById('scanPaddleRawPreview');
         if (rawEl) {
-          const lines = Array.isArray(paddle.lines) ? paddle.lines : [];
-          rawEl.innerText = paddle.error
-            ? `Avertissement PaddleOCR : ${paddle.error}`
-            : (lines.length > 0 ? lines.join('\n') : '(Aucune détection textuelle brute PaddleOCR)');
+          const lines = Array.isArray(data.rawLines) ? data.rawLines : [];
+          rawEl.innerText = lines.length > 0
+            ? lines.join('\n')
+            : (data.rawText || '(Vide)');
         }
 
         const rosterBox = document.getElementById('scanRosterDestinationBox');
@@ -7010,13 +7037,14 @@
       }
     };
 
-    function openScanTableModal() {
-      TableScannerManager.updateServerBadge();
+    function openScanTableModal(defaultTarget = '') {
+      const targetEl = document.getElementById('scanTargetMode');
+      if (targetEl && defaultTarget) targetEl.value = defaultTarget;
       document.getElementById('scanTableModal')?.classList.remove('hidden');
     }
 
     function closeScanTableModal() {
-      TableScannerManager.stopLiveCamera();
+      TableScannerManager.stopSmoothProgress();
       document.getElementById('scanTableModal')?.classList.add('hidden');
     }
   </script>
