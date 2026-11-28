@@ -258,46 +258,56 @@
           <span>Se Connecter avec Google</span>
         </button>
 
-        <div class="relative flex items-center py-0.5">
-          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-          <span class="shrink-0 mx-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">ou par e-mail</span>
-          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-        </div>
+        <div id="fbAuthErrorBox" class="hidden p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-600 dark:text-rose-300 font-semibold"></div>
 
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900">
-          <button type="button" id="fbAuthModeBtn_login" onclick="setFirebaseAuthMode('login')" class="btn btn-sm !h-8 !rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs">Connexion</button>
-          <button type="button" id="fbAuthModeBtn_register" onclick="setFirebaseAuthMode('register')" class="btn btn-sm !h-8 !rounded-lg text-slate-500 dark:text-slate-400">Créer un compte</button>
-        </div>
+        <!-- Collapsible Email & Password Login (Collapsed by default) -->
+        <details id="authEmailDetails" class="group rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 overflow-hidden">
+          <summary class="px-3.5 py-2.5 cursor-pointer list-none flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800/50 transition-colors select-none">
+            <span class="flex items-center gap-2">
+              <i class="fa-regular fa-envelope text-indigo-500"></i>
+              <span>Connexion par e-mail et mot de passe</span>
+            </span>
+            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform duration-200 group-open:rotate-180"></i>
+          </summary>
 
-        <form onsubmit="submitFirebaseEmailAuth(event)" class="space-y-3">
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Adresse E-mail</label>
-            <div class="relative">
-              <i class="fa-regular fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="email" id="fbAuthEmail" required placeholder="enseignant@exemple.com" class="input-field !h-10 !pl-9 !rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+          <div class="p-3.5 pt-2.5 space-y-3 border-t border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-[#0f172a]/70">
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900">
+              <button type="button" id="fbAuthModeBtn_login" onclick="setFirebaseAuthMode('login')" class="btn btn-sm !h-8 !rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs">Connexion</button>
+              <button type="button" id="fbAuthModeBtn_register" onclick="setFirebaseAuthMode('register')" class="btn btn-sm !h-8 !rounded-lg text-slate-500 dark:text-slate-400">Créer un compte</button>
+            </div>
+
+            <form onsubmit="submitFirebaseEmailAuth(event)" class="space-y-3">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Adresse E-mail</label>
+                <div class="relative">
+                  <i class="fa-regular fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                  <input type="email" id="fbAuthEmail" required placeholder="enseignant@exemple.com" class="input-field !h-10 !pl-9 !rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+                </div>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Mot de passe</label>
+                <div class="relative">
+                  <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                  <input type="password" id="fbAuthPassword" required minlength="6" placeholder="••••••••" class="input-field !h-10 !pl-9 !rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+                </div>
+              </div>
+              <button type="submit" id="fbAuthSubmitBtn" class="btn w-full !h-11 !rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-md shadow-indigo-500/20">
+                <i class="fa-solid fa-right-to-bracket"></i>
+                <span id="fbAuthSubmitLabel">Se connecter & Récupérer</span>
+              </button>
+            </form>
+
+            <div class="flex items-center justify-end pt-0.5 text-[11px]">
+              <button type="button" onclick="FirebaseSyncManager.sendPasswordReset()" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
+                Mot de passe oublié ?
+              </button>
             </div>
           </div>
-          <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Mot de passe</label>
-            <div class="relative">
-              <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-              <input type="password" id="fbAuthPassword" required minlength="6" placeholder="••••••••" class="input-field !h-10 !pl-9 !rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
-            </div>
-          </div>
-          <div id="fbAuthErrorBox" class="hidden p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-600 dark:text-rose-300 font-semibold"></div>
-          <button type="submit" id="fbAuthSubmitBtn" class="btn w-full !h-11 !rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-md shadow-indigo-500/20">
-            <i class="fa-solid fa-right-to-bracket"></i>
-            <span id="fbAuthSubmitLabel">Se connecter & Récupérer</span>
-          </button>
-        </form>
+        </details>
 
-        <div class="flex items-center justify-between pt-1 text-[11px]">
-          <button type="button" onclick="FirebaseSyncManager.sendPasswordReset()" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
-            Mot de passe oublié ?
-          </button>
-          <span class="text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-shield-halved text-[10px] text-emerald-500"></i> Données isolées & chiffrées
-          </span>
+        <div class="flex items-center justify-center pt-0.5 text-[11px] text-slate-400 gap-1.5">
+          <i class="fa-solid fa-shield-halved text-[10px] text-emerald-500"></i>
+          <span>Données isolées & chiffrées</span>
         </div>
       </div>
     </div>
@@ -6357,87 +6367,191 @@
         }
       },
 
+      normalizeDigits(str) {
+        return String(str || '')
+          .replace(/[\u0660-\u0669]/g, ch => String(ch.charCodeAt(0) - 0x0660))
+          .replace(/[\u06F0-\u06F9]/g, ch => String(ch.charCodeAt(0) - 0x06F0));
+      },
+
+      normalizeMatchText(str) {
+        return this.normalizeDigits(str)
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+          .replace(/[أإآٱ]/g, 'ا')
+          .replace(/ة/g, 'ه')
+          .replace(/ى/g, 'ي')
+          .replace(/[ؤ]/g, 'و')
+          .replace(/[ئ]/g, 'ي')
+          .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .trim();
+      },
+
+      levenshtein(a, b) {
+        if (a === b) return 0;
+        if (!a.length) return b.length;
+        if (!b.length) return a.length;
+        const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+        for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+        for (let i = 1; i <= a.length; i++) {
+          for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          }
+        }
+        return dp[a.length][b.length];
+      },
+
+      normalizeDob(str) {
+        const clean = this.normalizeDigits(str).replace(/[.\s]+/g, '/').replace(/\/+/g, '/').trim();
+        let m = clean.match(/\b(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})\b/);
+        if (m) {
+          const mm = m[2].padStart(2, '0'), dd = m[3].padStart(2, '0');
+          return `${dd}/${mm}/${m[1]}`;
+        }
+        m = clean.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})\b/);
+        if (m) {
+          const dd = m[1].padStart(2, '0'), mm = m[2].padStart(2, '0');
+          let yy = m[3];
+          if (yy.length === 2) yy = (parseInt(yy, 10) > 40 ? '19' : '20') + yy;
+          return `${dd}/${mm}/${yy}`;
+        }
+        return '';
+      },
+
+      // Smart geometric reconstruction for NVIDIA PaddleOCR bounding boxes
       reconstructPaddleOcrBlocks(detections, imgHeight, imgWidth) {
-        const isArabic = (t) => /[\u0600-\u06FF]/.test(String(t || ''));
         const items = [];
         for (const det of (detections || [])) {
           const text = det?.text || det?.text_prediction?.text || '';
           if (!String(text).trim()) continue;
           const box = det.box || det.bounding_box || det.points;
           if (!box) continue;
-          let cx = 0, cy = 0;
+          let xs = [], ys = [];
+          const collectPt = (x, y) => {
+            if (typeof x === 'number' && typeof y === 'number') { xs.push(x); ys.push(y); }
+          };
           if (Array.isArray(box) && box.length >= 4) {
-            if (Array.isArray(box[0])) {
-              cy = box.reduce((s, p) => s + (p[1] || 0), 0) / box.length;
-              cx = box.reduce((s, p) => s + (p[0] || 0), 0) / box.length;
-            } else if (typeof box[0] === 'object') {
-              cy = box.reduce((s, p) => s + (p.y || 0), 0) / box.length;
-              cx = box.reduce((s, p) => s + (p.x || 0), 0) / box.length;
-            } else if (typeof box[0] === 'number') {
-              const xs = box.filter((_, i) => i % 2 === 0);
-              const ys = box.filter((_, i) => i % 2 === 1);
-              cx = xs.reduce((a, b) => a + b, 0) / xs.length;
-              cy = ys.reduce((a, b) => a + b, 0) / ys.length;
+            if (Array.isArray(box[0])) box.forEach(p => collectPt(p[0], p[1]));
+            else if (typeof box[0] === 'object') box.forEach(p => collectPt(p.x, p.y));
+            else if (typeof box[0] === 'number') {
+              for (let i = 0; i + 1 < box.length; i += 2) collectPt(box[i], box[i + 1]);
             }
           } else if (typeof box === 'object') {
             if (Array.isArray(box.points) && box.points.length >= 4) {
               const pts = box.points;
-              if (typeof pts[0] === 'object' && !Array.isArray(pts[0])) {
-                cy = pts.reduce((s, p) => s + (p.y || 0), 0) / pts.length;
-                cx = pts.reduce((s, p) => s + (p.x || 0), 0) / pts.length;
-              } else if (Array.isArray(pts[0])) {
-                cy = pts.reduce((s, p) => s + (p[1] || 0), 0) / pts.length;
-                cx = pts.reduce((s, p) => s + (p[0] || 0), 0) / pts.length;
-              }
+              if (typeof pts[0] === 'object' && !Array.isArray(pts[0])) pts.forEach(p => collectPt(p.x, p.y));
+              else if (Array.isArray(pts[0])) pts.forEach(p => collectPt(p[0], p[1]));
             } else if (box.top_left && box.bottom_right) {
-              cy = (box.top_left.y + box.bottom_right.y) / 2;
-              cx = (box.top_left.x + box.bottom_right.x) / 2;
+              collectPt(box.top_left.x, box.top_left.y);
+              collectPt(box.bottom_right.x, box.bottom_right.y);
             }
           }
-          if (cy <= 1.05 && cx <= 1.05) {
-            cy *= imgHeight;
-            cx *= imgWidth;
+          if (xs.length === 0 || ys.length === 0) continue;
+          let minX = Math.min(...xs), maxX = Math.max(...xs);
+          let minY = Math.min(...ys), maxY = Math.max(...ys);
+          if (maxY <= 1.05 && maxX <= 1.05) {
+            minX *= imgWidth; maxX *= imgWidth;
+            minY *= imgHeight; maxY *= imgHeight;
           }
-          items.push({ text: String(text).trim(), cx, cy });
+          items.push({
+            text: String(text).replace(/\s+/g, ' ').trim(),
+            cx: (minX + maxX) / 2,
+            cy: (minY + maxY) / 2,
+            x1: minX,
+            x2: maxX,
+            bh: Math.max(8, maxY - minY)
+          });
         }
         if (items.length === 0) return { tables: [], lines: [] };
 
+        const sortedHeights = items.map(it => it.bh).sort((a, b) => a - b);
+        const medianH = sortedHeights[Math.floor(sortedHeights.length / 2)] || 18;
+        const rowTol = Math.max(9, medianH * 0.6);
+        const wordMergeGap = Math.max(10, medianH * 0.85);
+        const anchorTol = Math.max(26, medianH * 1.45);
+
+        // 1. Cluster detections vertically into horizontal rows
         items.sort((a, b) => a.cy - b.cy);
-        const rows = [];
+        const rawRows = [];
         let currRow = [items[0]];
         let currY = items[0].cy;
         for (let i = 1; i < items.length; i++) {
-          if (Math.abs(items[i].cy - currY) > 15) {
-            rows.push(currRow);
+          if (Math.abs(items[i].cy - currY) > rowTol) {
+            rawRows.push(currRow);
             currRow = [items[i]];
             currY = items[i].cy;
           } else {
             currRow.push(items[i]);
+            currY = currRow.reduce((s, it) => s + it.cy, 0) / currRow.length;
           }
         }
-        rows.push(currRow);
+        rawRows.push(currRow);
+
+        // 2. Merge adjacent words belonging to the same cell within each row
+        const hasAr = (t) => /[\u0600-\u06FF]/.test(String(t || ''));
+        const mergedRows = rawRows.map(r => {
+          r.sort((a, b) => a.cx - b.cx);
+          const cells = [{ text: r[0].text, x1: r[0].x1, x2: r[0].x2, cx: r[0].cx }];
+          for (let i = 1; i < r.length; i++) {
+            const prev = cells[cells.length - 1];
+            const gap = r[i].x1 - prev.x2;
+            if (gap < wordMergeGap) {
+              const rtlPair = hasAr(prev.text) || hasAr(r[i].text);
+              prev.text = (rtlPair ? `${r[i].text} ${prev.text}` : `${prev.text} ${r[i].text}`).trim();
+              prev.x2 = Math.max(prev.x2, r[i].x2);
+              prev.cx = (prev.x1 + prev.x2) / 2;
+            } else {
+              cells.push({ text: r[i].text, x1: r[i].x1, x2: r[i].x2, cx: r[i].cx });
+            }
+          }
+          return cells;
+        });
+
+        // 3. Discover global X-column anchors from multi-cell rows
+        const anchors = [];
+        mergedRows.filter(r => r.length >= 2).forEach(r => {
+          r.forEach(cell => {
+            let best = null, bestDist = Infinity;
+            for (const a of anchors) {
+              const d = Math.abs(cell.cx - a.cx);
+              if (d < anchorTol && d < bestDist) { bestDist = d; best = a; }
+            }
+            if (best) {
+              best.sum += cell.cx;
+              best.count += 1;
+              best.cx = best.sum / best.count;
+            } else {
+              anchors.push({ cx: cell.cx, sum: cell.cx, count: 1 });
+            }
+          });
+        });
+        anchors.sort((a, b) => a.cx - b.cx);
 
         const tables = [];
         const lines = [];
         let currTable = [];
-        for (const r of rows) {
-          const rtl = r.some(it => isArabic(it.text));
-          r.sort((a, b) => (rtl ? b.cx - a.cx : a.cx - b.cx));
-          let isTableRow = false;
-          if (r.length > 1) {
-            for (let i = 0; i < r.length - 1; i++) {
-              if (Math.abs(r[i + 1].cx - r[i].cx) > 60) {
-                isTableRow = true;
-                break;
+        const numCols = anchors.length;
+
+        for (const cells of mergedRows) {
+          if (cells.length >= 2 && numCols >= 2) {
+            const gridRow = Array(numCols).fill('');
+            cells.forEach(cell => {
+              let bestIdx = 0, bestDist = Infinity;
+              for (let c = 0; c < numCols; c++) {
+                const d = Math.abs(cell.cx - anchors[c].cx);
+                if (d < bestDist) { bestDist = d; bestIdx = c; }
               }
-            }
-          }
-          lines.push(r.map(it => it.text).join(isTableRow ? ' | ' : ' '));
-          if (isTableRow) {
-            currTable.push(r.map(it => it.text));
+              gridRow[bestIdx] = gridRow[bestIdx] ? `${gridRow[bestIdx]} ${cell.text}` : cell.text;
+            });
+            lines.push(gridRow.filter(Boolean).join(' | '));
+            currTable.push(gridRow);
           } else {
             if (currTable.length > 1) tables.push(currTable);
             currTable = [];
+            lines.push(cells.map(c => c.text).join(' '));
           }
         }
         if (currTable.length > 1) tables.push(currTable);
@@ -6504,9 +6618,47 @@
       mapExtractedToPredefined(tables, lines, scanMode) {
         const existingStudents = currentClass ? db.getStudents(currentClass) : [];
         const notes = [];
+        const isHeaderCell = (cell) => /^(?:n[°o°]?|num|#|id|رقم|الرقم|ر\.ت|nom|pr[eé]nom|nom\s*(?:&|et)?\s*pr[eé]nom|el[eè]ve|name|الاسم|اللقب|الاسم\s*واللقب|اللقب\s*والاسم|التلميذ|naissance|date|ddn|dob|تاريخ\s*الميلاد|تاريخ\s*الازدياد|الازدياد|jour|mois|ann[eé]e|اليوم|الشهر|السنة|genre|sexe|الجنس|النوع|ذكر|أنثى|انثى|pr[eé]sent|absent|appel|statut|etat|état|حاضر|غائب|الحضور|الغياب|الحالة|points?|pts?|bonus|malus|note|motif|observation|ملاحظة|نقاط|التقدير|الفوج|الإعادة|معيد)$/i
+          .test(this.normalizeDigits(cell).replace(/[:：*()\[\]]/g, '').replace(/\s+/g, ' ').trim());
+
+        const parseInlineLine = (line) => {
+          let rest = this.normalizeDigits(line).replace(/\s+/g, ' ').trim();
+          if (!rest) return null;
+          let num = NaN, dob = '', gender = '', status = '', ptsRaw = '';
+
+          const leadNum = rest.match(/^(\d{1,3})\s*[.)\-:|\/]?\s+(.+)$/);
+          if (leadNum) { num = parseInt(leadNum[1], 10); rest = leadNum[2].trim(); }
+
+          const dobM = rest.match(/\b(\d{1,4}[\/.-]\d{1,2}[\/.-]\d{2,4})\b/);
+          if (dobM) { dob = this.normalizeDob(dobM[1]) || dobM[1]; rest = rest.replace(dobM[1], ' ').replace(/\s+/g, ' ').trim(); }
+
+          const genM = rest.match(/(?:^|\s)(ذكر|أنثى|انثى|garçon|fille|masculin|féminin|[MFG])(?:\s|$)/i);
+          if (genM) { gender = genM[1]; rest = rest.replace(genM[0], ' ').replace(/\s+/g, ' ').trim(); }
+
+          const statM = rest.match(/(?:^|\s)(حاضر|غائب|غائبة|présent|present|absent|abs|✓|✔|✗|✕|×)(?:\s|$)/i);
+          if (statM) { status = statM[1]; rest = rest.replace(statM[0], ' ').replace(/\s+/g, ' ').trim(); }
+
+          const ptsM = rest.match(/(?:^|\s)([+-]\s*\d+)(?:\s|$)/);
+          if (ptsM) { ptsRaw = ptsM[1]; rest = rest.replace(ptsM[0], ' ').replace(/\s+/g, ' ').trim(); }
+
+          return { num, name: rest, dob, gender, status, ptsRaw };
+        };
+
+        // Detect optional class name banner above tables
+        let classHint = '';
+        for (const l of (lines || []).slice(0, 8)) {
+          const m = String(l).match(/(?:classe|قسم|القسم|الفوج)\s*[:：\-]?\s*([^\n|]{2,28})/i);
+          if (m && m[1]) { classHint = m[1].trim(); break; }
+        }
+
+        // Select richest table (prefer tables with >= 2 columns & student-like rows)
         let tableRows = [];
         if (Array.isArray(tables) && tables.length > 0) {
-          tableRows = tables.reduce((best, cur) => (cur.length > best.length ? cur : best), []);
+          const scored = tables.map(tbl => {
+            const cols = Math.max(...tbl.map(r => r.length));
+            return { tbl, score: tbl.length * Math.min(cols, 8) + (cols >= 3 ? 20 : 0) };
+          });
+          tableRows = scored.sort((a, b) => b.score - a.score)[0].tbl;
           notes.push(`${tables.length} tableau(x) extrait(s)`);
         } else if (Array.isArray(lines) && lines.length > 0) {
           tableRows = lines
@@ -6515,50 +6667,92 @@
           notes.push(`${tableRows.length} ligne(s) reconstruite(s)`);
         }
         if (tableRows.length === 0) {
-          return { detectedMode: scanMode !== 'auto' ? scanMode : 'roster', summary: 'Aucune donnée détectée.', notes, rows: [] };
+          return { detectedMode: scanMode !== 'auto' ? scanMode : 'roster', summary: 'Aucune donnée détectée.', notes, rows: [], classHint };
         }
 
         const maxCols = Math.max(...tableRows.map(r => r.length));
         const normalized = tableRows.map(r => {
-          const copy = r.map(c => String(c || '').replace(/\s+/g, ' ').trim());
+          const copy = r.map(c => this.normalizeDigits(c).replace(/\s+/g, ' ').trim());
           while (copy.length < maxCols) copy.push('');
           return copy;
         });
 
-        const headerRx = /^(?:n[°o°]?|num|#|id|رقم|الرقم|ر\.ت|nom|pr[eé]nom|el[eè]ve|name|الاسم|اللقب|اللقب\s*والاسم|التلميذ|naissance|date|ddn|dob|تاريخ\s*الميلاد|genre|sexe|الجنس|pr[eé]sent|absent|appel|statut|etat|état|حاضر|غائب|الحضور|الغياب|points?|pts?|bonus|malus|note|motif|observation|ملاحظة|نقاط)$/i;
-        const headerRow = normalized[0] || [];
-        const hasHeader = headerRow.some(cell => headerRx.test(cell.replace(/[:：]/g, '').trim()));
-        const dataRows = hasHeader ? normalized.slice(1) : normalized;
+        // Locate header row among first 6 rows (skips document titles/banners above table)
+        let headerIdx = -1;
+        let bestHeaderHits = 0;
+        for (let r = 0; r < Math.min(6, normalized.length - 1); r++) {
+          const hits = normalized[r].filter(cell => cell && isHeaderCell(cell)).length;
+          if (hits >= 2 && hits > bestHeaderHits) {
+            bestHeaderHits = hits;
+            headerIdx = r;
+          }
+        }
+        if (headerIdx === -1 && normalized.length > 1 && normalized[0].some(cell => isHeaderCell(cell))) {
+          headerIdx = 0;
+        }
 
+        const hasHeader = headerIdx >= 0;
+        const headerRow = hasHeader ? normalized[headerIdx] : Array(maxCols).fill('');
+        const rawDataRows = hasHeader ? normalized.slice(headerIdx + 1) : normalized;
+        if (headerIdx > 0) notes.push(`En-tête détecté à la ligne ${headerIdx + 1}`);
+
+        // Classify columns semantically using header keywords + cell pattern distribution
         const colScores = Array.from({ length: maxCols }, () => ({
-          num: 0, firstName: 0, lastName: 0, fullName: 0, dob: 0, gender: 0, status: 0, points: 0, text: 0
+          num: 0, firstName: 0, lastName: 0, fullName: 0, dob: 0, day: 0, month: 0, year: 0,
+          gender: 0, maleFlag: 0, femaleFlag: 0, status: 0, presentFlag: 0, absentFlag: 0,
+          points: 0, text: 0, noise: 0
         }));
 
         for (let c = 0; c < maxCols; c++) {
-          const h = (hasHeader ? headerRow[c] : '').toLowerCase().trim();
-          if (/^(n[°o°]?|num|#|id|رقم|الرقم|ر\.ت)$/.test(h)) colScores[c].num += 10;
-          if (/^(اللقب\s*والاسم|الاسم\s*واللقب|nom\s*(?:&|et)?\s*pr[eé]nom|el[eè]ve|name|التلميذ)$/.test(h)) colScores[c].fullName += 10;
-          if (/^(nom|اللقب|اسم\s*العائلة)$/.test(h)) colScores[c].lastName += 10;
-          if (/^(pr[eé]nom|الاسم)$/.test(h)) colScores[c].firstName += 10;
-          if (/(naissance|dob|ddn|date|ميلاد|الميلاد)/.test(h)) colScores[c].dob += 10;
-          if (/(genre|sexe|جنس|الجنس)/.test(h)) colScores[c].gender += 10;
-          if (/(appel|statut|pr[eé]sent|absent|حضور|غياب|حالة)/.test(h)) colScores[c].status += 10;
-          if (/(point|pts|bonus|malus|note|ملاحظ|نقط|نقاط|مكاف|عقوب)/.test(h)) colScores[c].points += 10;
+          const h = (headerRow[c] || '').toLowerCase().trim();
+          if (/^(n[°o°]?|num|#|id|رقم|الرقم|ر\.ت)$/.test(h)) colScores[c].num += 18;
+          if (/^(اللقب\s*والاسم|الاسم\s*واللقب|اللقب\s+و\s*الاسم|nom\s*(?:&|et)?\s*pr[eé]nom|pr[eé]nom\s*(?:&|et)?\s*nom|el[eè]ve|name|التلميذ|المترشح)$/.test(h)) colScores[c].fullName += 18;
+          if (/^(nom|اللقب|اسم\s*العائلة)$/.test(h)) colScores[c].lastName += 18;
+          if (/^(pr[eé]nom|الاسم)$/.test(h)) colScores[c].firstName += 18;
+          if (/(naissance|dob|ddn|ازدياد|ميلاد|الميلاد)/.test(h)) colScores[c].dob += 18;
+          if (/^(jour|اليوم)$/.test(h)) colScores[c].day += 15;
+          if (/^(mois|الشهر)$/.test(h)) colScores[c].month += 15;
+          if (/^(ann[eé]e|السنة|سنة)$/.test(h)) colScores[c].year += 15;
+          if (/^(genre|sexe|الجنس|النوع)$/.test(h)) colScores[c].gender += 18;
+          if (/^(ذكر|gar[cç]on|masculin|m)$/.test(h)) colScores[c].maleFlag += 15;
+          if (/^(أنثى|انثى|fille|f[eé]minin|f)$/.test(h)) colScores[c].femaleFlag += 15;
+          if (/(appel|statut|pr[eé]sence|حضور|حالة)/.test(h)) colScores[c].status += 16;
+          if (/^(pr[eé]sent|p|حاضر|ح)$/.test(h)) colScores[c].presentFlag += 15;
+          if (/^(absent|abs|a|غائب|الغياب|غ)$/.test(h)) colScores[c].absentFlag += 15;
+          if (/(point|pts|bonus|malus|مكاف|عقوب|نقاط|ملاحظ)/.test(h)) colScores[c].points += 16;
 
-          for (const row of dataRows.slice(0, 25)) {
+          const sample = rawDataRows.slice(0, 30);
+          let seqNumCount = 0;
+          for (const row of sample) {
             const val = (row[c] || '').trim();
             if (!val) continue;
-            if (/^\d{1,3}$/.test(val)) colScores[c].num += 1.5;
-            else if (/^\d{1,4}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(val)) colScores[c].dob += 3;
-            else if (/^(ذكر|أنثى|انثى|m|f|g|h|garçon|fille)$/i.test(val)) colScores[c].gender += 3;
-            else if (/^(p|pr|present|présent|a|abs|absent|✓|✔|✗|✕|×|x|ح|حاضر|غ|غائب)$/i.test(val)) colScores[c].status += 3;
-            else if (/^[+-]\s*\d+$/.test(val)) colScores[c].points += 3;
-            else if (/^[\p{L}\u0600-\u06FF\s'-]{3,}$/u.test(val)) colScores[c].text += 1.2;
+            if (/^\d{1,3}$/.test(val)) {
+              const n = parseInt(val, 10);
+              if (n >= 1 && n <= 120) { colScores[c].num += 1.6; seqNumCount++; }
+              if (n >= 1 && n <= 31) colScores[c].day += 0.4;
+              if (n >= 1 && n <= 12) colScores[c].month += 0.4;
+            } else if (/^(19|20)\d{2}$/.test(val)) {
+              colScores[c].year += 2.5;
+            } else if (this.normalizeDob(val)) {
+              colScores[c].dob += 3.5;
+            } else if (/^(ذكر|ذ|أنثى|انثى|أ|m|f|g|h|gar[cç]on|fille)$/i.test(val)) {
+              colScores[c].gender += 3.2;
+            } else if (/^(p|pr|present|présent|a|abs|absent|✓|✔|✗|✕|×|x|ح|حاضر|غ|غائب|غائبة)$/i.test(val)) {
+              colScores[c].status += 3.0;
+            } else if (/^[+-]\s*\d+$/.test(val)) {
+              colScores[c].points += 3.5;
+            } else if (/^[\p{L}\u0600-\u06FF\s'-]{3,}$/u.test(val)) {
+              const words = val.split(/\s+/).length;
+              colScores[c].text += (words >= 2 ? 2.2 : 1.0);
+            }
+          }
+          if (seqNumCount >= 3 && seqNumCount < sample.length && colScores[c].year > seqNumCount) {
+            colScores[c].num = 0;
           }
         }
 
-        const pickBestCol = (predicate, exclude = new Set()) => {
-          let bestIdx = -1, bestScore = 0;
+        const pickBestCol = (predicate, exclude = new Set(), minScore = 0.5) => {
+          let bestIdx = -1, bestScore = minScore;
           for (let c = 0; c < maxCols; c++) {
             if (exclude.has(c)) continue;
             const sc = predicate(colScores[c]);
@@ -6568,30 +6762,40 @@
         };
 
         const used = new Set();
-        const numCol = pickBestCol(s => s.num);
-        if (numCol >= 0) used.add(numCol);
-        const dobCol = pickBestCol(s => s.dob, used);
-        if (dobCol >= 0) used.add(dobCol);
-        const genderCol = pickBestCol(s => s.gender, used);
-        if (genderCol >= 0) used.add(genderCol);
-        const statusCol = pickBestCol(s => s.status, used);
-        if (statusCol >= 0) used.add(statusCol);
-        const pointsCol = pickBestCol(s => s.points, used);
-        if (pointsCol >= 0) used.add(pointsCol);
-        const lastNameCol = pickBestCol(s => s.lastName, used);
-        if (lastNameCol >= 0) used.add(lastNameCol);
-        const firstNameCol = pickBestCol(s => s.firstName, used);
-        if (firstNameCol >= 0) used.add(firstNameCol);
-        const fullNameCol = pickBestCol(s => s.fullName + s.text, used);
+        const numCol = pickBestCol(s => s.num, used, 1.5); if (numCol >= 0) used.add(numCol);
+        const dobCol = pickBestCol(s => s.dob, used, 2); if (dobCol >= 0) used.add(dobCol);
+        const dayCol = dobCol < 0 ? pickBestCol(s => s.day, used, 8) : -1; if (dayCol >= 0) used.add(dayCol);
+        const monthCol = dobCol < 0 ? pickBestCol(s => s.month, used, 8) : -1; if (monthCol >= 0) used.add(monthCol);
+        const yearCol = dobCol < 0 ? pickBestCol(s => s.year, used, 8) : -1; if (yearCol >= 0) used.add(yearCol);
 
-        if (lastNameCol >= 0 && firstNameCol >= 0) notes.push('Colonnes Nom & Prénom fusionnées');
-        else if (fullNameCol >= 0) notes.push(`Colonne élève : ${fullNameCol + 1}`);
+        const genderCol = pickBestCol(s => s.gender, used, 2); if (genderCol >= 0) used.add(genderCol);
+        const maleCol = genderCol < 0 ? pickBestCol(s => s.maleFlag, used, 8) : -1; if (maleCol >= 0) used.add(maleCol);
+        const femaleCol = genderCol < 0 ? pickBestCol(s => s.femaleFlag, used, 8) : -1; if (femaleCol >= 0) used.add(femaleCol);
+
+        const statusCol = pickBestCol(s => s.status, used, 2); if (statusCol >= 0) used.add(statusCol);
+        const presentCol = statusCol < 0 ? pickBestCol(s => s.presentFlag, used, 8) : -1; if (presentCol >= 0) used.add(presentCol);
+        const absentCol = statusCol < 0 ? pickBestCol(s => s.absentFlag, used, 8) : -1; if (absentCol >= 0) used.add(absentCol);
+
+        const pointsCol = pickBestCol(s => s.points, used, 2); if (pointsCol >= 0) used.add(pointsCol);
+        const lastNameCol = pickBestCol(s => s.lastName, used, 8); if (lastNameCol >= 0) used.add(lastNameCol);
+        const firstNameCol = pickBestCol(s => s.firstName, used, 8); if (firstNameCol >= 0) used.add(firstNameCol);
+        const fullNameCol = pickBestCol(s => s.fullName + s.text, used, 0.5); if (fullNameCol >= 0) used.add(fullNameCol);
+
+        if (lastNameCol >= 0 && firstNameCol >= 0) notes.push('Fusion intelligente : اللقب + الاسم (Nom + Prénom)');
+        else if (fullNameCol >= 0) notes.push(`Colonne élève : col. ${fullNameCol + 1}`);
+        if (dobCol >= 0) notes.push(`Date de naissance : col. ${dobCol + 1}`);
+        else if (dayCol >= 0 && yearCol >= 0) notes.push('Date recombinée (Jour/Mois/Année)');
+        if (genderCol >= 0 || (maleCol >= 0 && femaleCol >= 0)) notes.push('Genre détecté et normalisé');
 
         const parseGender = (v) => {
-          const s = String(v || '').trim().toLowerCase();
-          if (/^(ذكر|m|g|h|gar[cç]on|masculin|male)$/.test(s)) return 'ذكر';
-          if (/^(أنثى|انثى|f|fille|f[eé]minin|female)$/.test(s)) return 'أنثى';
+          const s = this.normalizeMatchText(v);
+          if (/^(ذكر|ذ|m|g|h|garcon|masculin|male|1)$/.test(s)) return 'ذكر';
+          if (/^(انثي|انثى|ا|f|fille|feminin|female|2)$/.test(s)) return 'أنثى';
           return '';
+        };
+        const isTick = (v) => {
+          const s = String(v || '').trim().toLowerCase();
+          return s !== '' && !/^[-—_0\s]$/.test(s) && /(✓|✔|✗|✕|×|x|1|نعم|oui|h|g|a|p|ذكر|أنثى)/i.test(s);
         };
         const parseStatus = (v) => {
           const s = String(v || '').trim().toLowerCase();
@@ -6601,58 +6805,129 @@
 
         let resolvedMode = scanMode;
         if (resolvedMode === 'auto') {
-          if (statusCol >= 0) resolvedMode = 'attendance';
+          if (statusCol >= 0 || presentCol >= 0 || absentCol >= 0) resolvedMode = 'attendance';
           else if (pointsCol >= 0) resolvedMode = 'merit';
-          else if (dobCol >= 0 || genderCol >= 0 || existingStudents.length === 0) resolvedMode = 'roster';
+          else if (dobCol >= 0 || yearCol >= 0 || genderCol >= 0 || maleCol >= 0 || existingStudents.length === 0) resolvedMode = 'roster';
           else resolvedMode = 'attendance';
         }
 
+        const footerRx = /^(?:total|المجموع|الإجمالي|عدد\s*التلاميذ|عدد\s*الذكور|عدد\s*الإناث|الأستاذ|المدير|الإمضاء|توقيع|signature|observations?)$/i;
         const mapped = [];
         let matchedCount = 0;
 
-        for (let i = 0; i < dataRows.length; i++) {
-          const row = dataRows[i];
+        for (let i = 0; i < rawDataRows.length; i++) {
+          const row = rawDataRows[i];
           if (row.every(c => !c)) continue;
-          let rawName = '';
-          if (lastNameCol >= 0 && firstNameCol >= 0) rawName = `${row[lastNameCol] || ''} ${row[firstNameCol] || ''}`.trim();
-          else if (fullNameCol >= 0) rawName = row[fullNameCol] || '';
-          else rawName = row.filter((_, idx) => idx !== numCol && idx !== dobCol && idx !== genderCol && idx !== statusCol && idx !== pointsCol)[0] || '';
 
+          // Skip repeated headers & summary footer rows
+          const headerMatches = row.filter(c => c && isHeaderCell(c)).length;
+          if (headerMatches >= 2) continue;
+          if (row.some(c => footerRx.test(this.normalizeDigits(c).replace(/[:：]/g, '').trim()))) continue;
+
+          let rawName = '';
           let rawNum = numCol >= 0 ? parseInt(row[numCol], 10) : NaN;
-          if (!rawName && maxCols === 1) rawName = row[0] || '';
-          if (isNaN(rawNum)) {
-            const leadNum = rawName.match(/^(\d{1,3})[.)\s-]+(.+)$/);
-            if (leadNum) { rawNum = parseInt(leadNum[1], 10); rawName = leadNum[2].trim(); }
+          let rawDob = '';
+          let rawGender = '';
+          let rawStatus = 'present';
+          let ptsRaw = pointsCol >= 0 ? row[pointsCol] : '';
+
+          if (maxCols <= 2 && dobCol < 0 && genderCol < 0) {
+            const parsedLine = parseInlineLine(row.filter(Boolean).join(' '));
+            if (parsedLine) {
+              rawName = parsedLine.name;
+              if (isNaN(rawNum) && !isNaN(parsedLine.num)) rawNum = parsedLine.num;
+              rawDob = parsedLine.dob;
+              rawGender = parseGender(parsedLine.gender);
+              if (parsedLine.status) rawStatus = parseStatus(parsedLine.status);
+              if (!ptsRaw && parsedLine.ptsRaw) ptsRaw = parsedLine.ptsRaw;
+            }
+          } else {
+            if (lastNameCol >= 0 && firstNameCol >= 0) {
+              rawName = `${row[lastNameCol] || ''} ${row[firstNameCol] || ''}`.replace(/\s+/g, ' ').trim();
+            } else if (fullNameCol >= 0) {
+              rawName = row[fullNameCol] || '';
+            } else {
+              rawName = row.find((_, idx) => !used.has(idx) && /[A-Za-z\u0600-\u06FF]/.test(row[idx])) || '';
+            }
+
+            // If number wasn't separated or contains noise, extract cleanly
+            if (!isNaN(rawNum) && rawNum > 300) rawNum = NaN;
+            rawName = rawName.replace(/^[\[\]()|•\-–]+|[\[\]|•]+$/g, '').trim();
+            const leadNum = rawName.match(/^(\d{1,3})\s*[.)\-:]\s+(.+)$/);
+            if (leadNum) {
+              if (isNaN(rawNum)) rawNum = parseInt(leadNum[1], 10);
+              rawName = leadNum[2].trim();
+            }
+
+            if (dobCol >= 0) {
+              rawDob = this.normalizeDob(row[dobCol]) || row[dobCol] || '';
+            } else if (dayCol >= 0 && yearCol >= 0) {
+              const dd = (row[dayCol] || '').padStart(2, '0');
+              const mm = monthCol >= 0 ? (row[monthCol] || '').padStart(2, '0') : '01';
+              const yy = row[yearCol] || '';
+              if (/^\d{4}$/.test(yy) && /^\d{1,2}$/.test(dd)) rawDob = `${dd}/${mm}/${yy}`;
+            }
+
+            if (genderCol >= 0) {
+              rawGender = parseGender(row[genderCol]);
+            } else if (maleCol >= 0 || femaleCol >= 0) {
+              if (femaleCol >= 0 && isTick(row[femaleCol])) rawGender = 'أنثى';
+              else if (maleCol >= 0 && isTick(row[maleCol])) rawGender = 'ذكر';
+            }
+
+            if (statusCol >= 0) {
+              rawStatus = parseStatus(row[statusCol]);
+            } else if (absentCol >= 0 && isTick(row[absentCol])) {
+              rawStatus = 'absent';
+            } else if (presentCol >= 0) {
+              rawStatus = isTick(row[presentCol]) ? 'present' : 'absent';
+            }
           }
-          if (!rawName && isNaN(rawNum)) continue;
+
+          // Final validation: skip ghost/non-student rows (e.g., pure numbers or 1-char artifacts)
+          if (!rawName || /^[\d\s\/.-]+$/.test(rawName) || rawName.length < 2) continue;
+
+          // Collect extra named columns into customFields
+          const extra = {};
+          for (let c = 0; c < maxCols; c++) {
+            if (!used.has(c) && row[c]) {
+              const colTitle = (hasHeader && headerRow[c]) ? headerRow[c] : `Col_${c + 1}`;
+              extra[colTitle] = row[c];
+            }
+          }
 
           const matchedId = this.fuzzyMatchStudentId(rawName, isNaN(rawNum) ? null : rawNum);
           if (matchedId) matchedCount++;
 
-          const ptsRaw = pointsCol >= 0 ? row[pointsCol] : '';
           const ptsNum = parseInt(String(ptsRaw).replace(/[^\d-]/g, ''), 10);
-          const isNeg = String(ptsRaw).includes('-') || /malus|bavard|retard|oubl/i.test(row.join(' '));
+          const isNeg = String(ptsRaw).includes('-') || /malus|bavard|retard|oubl|غائب|سلبي/i.test(row.join(' '));
 
           mapped.push({
             _selected: true,
             _idx: mapped.length,
             num: !isNaN(rawNum) ? rawNum : (mapped.length + 1),
-            name: rawName || `Élève ${mapped.length + 1}`,
-            dob: dobCol >= 0 ? (row[dobCol] || '') : '',
-            gender: genderCol >= 0 ? parseGender(row[genderCol]) : '',
-            status: statusCol >= 0 ? parseStatus(row[statusCol]) : 'present',
+            name: rawName,
+            dob: rawDob,
+            gender: rawGender,
+            status: rawStatus,
             type: isNeg ? 'negative' : 'positive',
             points: !isNaN(ptsNum) ? Math.max(1, Math.abs(ptsNum)) : 1,
             tag: pointsCol >= 0 && isNaN(ptsNum) ? ptsRaw : '',
             comment: '',
             matchedStudentId: matchedId,
             confidence: matchedId ? 'high' : 'medium',
-            extra: {}
+            extra
           });
         }
 
         if (existingStudents.length > 0) notes.push(`${matchedCount}/${mapped.length} apparié(s)`);
-        return { detectedMode: resolvedMode, summary: `${mapped.length} ligne(s) (${resolvedMode})`, notes, rows: mapped };
+        return {
+          detectedMode: resolvedMode,
+          summary: `${mapped.length} élève(s) extrait(s) (${resolvedMode})`,
+          notes,
+          rows: mapped,
+          classHint
+        };
       },
 
       async analyzeImage() {
@@ -6746,7 +7021,8 @@
             rawLines: extracted.lines,
             rawText: extracted.rawText,
             comparisonNotes: mapped.notes,
-            summary: mapped.summary
+            summary: mapped.summary,
+            classHint: mapped.classHint || ''
           };
           this.detectedMode = mapped.detectedMode;
           this.editableRows = mapped.rows;
@@ -6769,28 +7045,55 @@
       fuzzyMatchStudentId(name, num) {
         if (!currentClass) return '';
         const students = db.getStudents(currentClass);
-        if (num !== null && num !== undefined && num !== '') {
-          const byNum = students.find(s => Number(s.num) === Number(num));
-          if (byNum && !name) return byNum.id;
+        const norm = this.normalizeMatchText(name);
+        if (!norm) {
+          if (num !== null && num !== undefined && num !== '') {
+            const byNum = students.find(s => Number(s.num) === Number(num));
+            if (byNum) return byNum.id;
+          }
+          return '';
         }
-        const norm = String(name || '').trim().toLowerCase().replace(/\s+/g, ' ');
-        if (!norm) return '';
-        const exact = students.find(s => s.name.trim().toLowerCase().replace(/\s+/g, ' ') === norm);
+
+        // 1. Exact normalized match
+        const exact = students.find(s => this.normalizeMatchText(s.name) === norm);
         if (exact) return exact.id;
+
+        // 2. Reversed word order match (e.g. "Nom Prénom" vs "Prénom Nom")
+        const tokens = norm.split(' ').filter(t => t.length > 1);
+        const revNorm = [...tokens].reverse().join(' ');
+        if (revNorm && revNorm !== norm) {
+          const revMatch = students.find(s => this.normalizeMatchText(s.name) === revNorm);
+          if (revMatch) return revMatch.id;
+        }
+
+        // 3. Partial containment match
         const partial = students.find(s => {
-          const sn = s.name.trim().toLowerCase();
-          return sn.includes(norm) || norm.includes(sn);
+          const sn = this.normalizeMatchText(s.name);
+          return sn && (sn.includes(norm) || norm.includes(sn));
         });
         if (partial) return partial.id;
-        const tokens = norm.split(' ').filter(t => t.length > 1);
-        if (tokens.length > 0) {
-          let best = null, bestHits = 0;
+
+        // 4. Token overlap + Levenshtein OCR-typo tolerance
+        let bestId = '', bestScore = 0;
+        for (const s of students) {
+          const sn = this.normalizeMatchText(s.name);
+          if (!sn) continue;
+          const sTokens = sn.split(' ').filter(t => t.length > 1);
+          const hits = tokens.filter(t => sTokens.some(st => st === t || this.levenshtein(st, t) <= 1)).length;
+          const ratio = hits / Math.max(tokens.length, sTokens.length, 1);
+          const numBonus = (num !== null && Number(s.num) === Number(num)) ? 0.25 : 0;
+          const total = ratio + numBonus;
+          if (total > bestScore) { bestScore = total; bestId = s.id; }
+        }
+        if (bestScore >= 0.65) return bestId;
+
+        if (norm.length >= 4 && norm.length <= 36) {
+          let closeId = '', minDist = 3;
           for (const s of students) {
-            const sn = s.name.toLowerCase();
-            const hits = tokens.filter(t => sn.includes(t)).length;
-            if (hits > bestHits) { bestHits = hits; best = s; }
+            const d = this.levenshtein(norm, this.normalizeMatchText(s.name));
+            if (d < minDist) { minDist = d; closeId = s.id; }
           }
-          if (best && bestHits >= Math.ceil(tokens.length / 2)) return best.id;
+          if (closeId) return closeId;
         }
         return '';
       },
@@ -6828,6 +7131,10 @@
           rosterBox.classList.toggle('hidden', this.detectedMode !== 'roster');
           if (this.detectedMode === 'roster' && !currentClass) {
             document.getElementById('scanRosterAction').value = 'new_class';
+          }
+          const newClsInput = document.getElementById('scanNewClassName');
+          if (newClsInput && !newClsInput.value && data.classHint) {
+            newClsInput.value = data.classHint;
           }
           this.toggleNewClassInput();
         }
