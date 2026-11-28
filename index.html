@@ -1935,19 +1935,19 @@
             </div>
           </div>
 
-          <!-- Secure Backend Server URL (No API keys stored in browser!) -->
+          <!-- Secure AI Relay URL (No API keys stored in browser or GitHub!) -->
           <details class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px]">
             <summary class="font-bold text-slate-600 dark:text-slate-300 cursor-pointer flex items-center justify-between">
-              <span><i class="fa-solid fa-server text-indigo-500 mr-1"></i>Serveur de Scan Sécurisé (sans clé API côté client)</span>
-              <span id="scanServerBadge" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Prêt</span>
+              <span><i class="fa-solid fa-shield-halved text-indigo-500 mr-1"></i>Relais API Sécurisé (Cloudflare Worker • sans clé API exposée)</span>
+              <span id="scanServerBadge" class="text-[10px] text-amber-600 dark:text-amber-400 font-bold">URL requise</span>
             </summary>
             <div class="pt-2 space-y-1.5">
               <div class="flex gap-1.5">
-                <input type="url" id="scanServerUrlInput" placeholder="https://votre-serveur-tableextractor..." class="input-field !h-8 flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+                <input type="url" id="scanServerUrlInput" placeholder="https://attendance-ai-proxy.<votre-compte>.workers.dev" class="input-field !h-8 flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
                 <button type="button" onclick="TableScannerManager.saveServerUrl()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shrink-0">OK</button>
               </div>
               <p class="text-[10px] text-slate-400 leading-relaxed">
-                Les clés NVIDIA/PaddleOCR restent protégées côté serveur (<code>.env</code>). Seule votre session Firebase authentifiée autorise l'appel.
+                Appelle les endpoints NVIDIA (<code>ai.api.nvidia.com</code> &amp; <code>integrate.api.nvidia.com</code>) via votre relais sécurisé. Aucune clé API n'est stockée ni exposée dans le navigateur.
               </p>
             </div>
           </details>
@@ -6277,11 +6277,20 @@
 
     // =========================================================================
     // PHONE CAMERA PAPER TABLE SCANNER (PADDLEOCR + NVIDIA AI DECISION)
+    // Endpoints & models sourced from tableextractor; keys live in Worker secrets
     // =========================================================================
-    const DEFAULT_SCAN_SERVER_URL = 'https://guns-knights-rose-readily.trycloudflare.com';
+    const DEFAULT_SCAN_PROXY_URL = '';
+    const NVIDIA_ENDPOINTS = {
+      paddleocr: 'https://ai.api.nvidia.com/v1/cv/baidu/paddleocr',
+      chat: 'https://integrate.api.nvidia.com/v1/chat/completions',
+      models: {
+        kimi: 'moonshotai/kimi-k2.5',
+        gemma: 'google/gemma-4-31b-it'
+      }
+    };
 
     const TableScannerManager = {
-      STORAGE_KEY: 'attendance_scan_server_url_v1',
+      STORAGE_KEY: 'attendance_scan_proxy_url_v1',
       stream: null,
       imageBlob: null,
       previewObjectUrl: null,
@@ -6292,9 +6301,9 @@
       getServerUrl() {
         const saved = (localStorage.getItem(this.STORAGE_KEY) || '').trim();
         if (saved) return saved.replace(/\/+$/, '');
-        if (DEFAULT_SCAN_SERVER_URL) return DEFAULT_SCAN_SERVER_URL.replace(/\/+$/, '');
+        if (DEFAULT_SCAN_PROXY_URL) return DEFAULT_SCAN_PROXY_URL.replace(/\/+$/, '');
         if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-          return 'http://localhost:8090';
+          return 'http://localhost:8787';
         }
         return '';
       },
@@ -6304,7 +6313,7 @@
         const val = (inp?.value || '').trim().replace(/\/+$/, '');
         if (val) {
           localStorage.setItem(this.STORAGE_KEY, val);
-          showToast('URL du serveur de scan enregistrée');
+          showToast('URL du relais API enregistrée');
         } else {
           localStorage.removeItem(this.STORAGE_KEY);
           showToast('URL réinitialisée');
@@ -6318,7 +6327,7 @@
         const badge = document.getElementById('scanServerBadge');
         if (inp && !inp.value) inp.value = url;
         if (badge) {
-          badge.innerText = url ? 'Configuré' : 'URL requise';
+          badge.innerText = url ? 'Prêt' : 'Relais requis';
           badge.className = url
             ? 'text-[10px] text-emerald-600 dark:text-emerald-400 font-bold'
             : 'text-[10px] text-amber-600 dark:text-amber-400 font-bold';
@@ -6410,31 +6419,152 @@
         }
       },
 
-      async compressImageForUpload(blob) {
-        return new Promise((resolve) => {
-          const img = new Image();
-          const objUrl = URL.createObjectURL(blob);
-          img.onload = () => {
-            URL.revokeObjectURL(objUrl);
-            const maxDim = 1800;
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              const scale = maxDim / Math.max(width, height);
-              width = Math.round(width * scale);
-              height = Math.round(height * scale);
+      async prepareBase64Jpeg(blob, maxBase64Chars = 175000) {
+        let bitmap = null;
+        try {
+          bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+        } catch (_) {
+          bitmap = await new Promise((resolve, reject) => {
+            const img = new Image();
+            const url = URL.createObjectURL(blob);
+            img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+            img.onerror = (err) => { URL.revokeObjectURL(url); reject(err); };
+            img.src = url;
+          });
+        }
+        const origW = bitmap.width;
+        const origH = bitmap.height;
+        let ratio = Math.min(1, 1800 / Math.max(origW, origH));
+        let quality = 0.85;
+
+        while (true) {
+          const w = Math.max(1, Math.round(origW * ratio));
+          const h = Math.max(1, Math.round(origH * ratio));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const base64 = dataUrl.split(',')[1] || '';
+          if (base64.length <= maxBase64Chars || (quality <= 0.35 && ratio <= 0.35)) {
+            if (typeof bitmap.close === 'function') bitmap.close();
+            return { base64, width: w, height: h };
+          }
+          if (quality > 0.4) quality -= 0.15;
+          else ratio *= 0.8;
+        }
+      },
+
+      reconstructPaddleOcrBlocks(detections, imgHeight, imgWidth) {
+        const isArabic = (t) => /[\u0600-\u06FF]/.test(String(t || ''));
+        const items = [];
+        for (const det of (detections || [])) {
+          const text = det?.text || det?.text_prediction?.text || '';
+          if (!String(text).trim()) continue;
+          const box = det.box || det.bounding_box || det.points;
+          if (!box) continue;
+          let cx = 0, cy = 0;
+          if (Array.isArray(box) && box.length >= 4) {
+            if (Array.isArray(box[0])) {
+              cy = box.reduce((s, p) => s + (p[1] || 0), 0) / box.length;
+              cx = box.reduce((s, p) => s + (p[0] || 0), 0) / box.length;
+            } else if (typeof box[0] === 'object') {
+              cy = box.reduce((s, p) => s + (p.y || 0), 0) / box.length;
+              cx = box.reduce((s, p) => s + (p.x || 0), 0) / box.length;
+            } else if (typeof box[0] === 'number') {
+              const xs = box.filter((_, i) => i % 2 === 0);
+              const ys = box.filter((_, i) => i % 2 === 1);
+              cx = xs.reduce((a, b) => a + b, 0) / xs.length;
+              cy = ys.reduce((a, b) => a + b, 0) / ys.length;
             }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-            canvas.toBlob((outBlob) => resolve(outBlob || blob), 'image/jpeg', 0.88);
-          };
-          img.onerror = () => {
-            URL.revokeObjectURL(objUrl);
-            resolve(blob);
-          };
-          img.src = objUrl;
+          } else if (typeof box === 'object') {
+            if (Array.isArray(box.points) && box.points.length >= 4) {
+              const pts = box.points;
+              if (typeof pts[0] === 'object' && !Array.isArray(pts[0])) {
+                cy = pts.reduce((s, p) => s + (p.y || 0), 0) / pts.length;
+                cx = pts.reduce((s, p) => s + (p.x || 0), 0) / pts.length;
+              } else if (Array.isArray(pts[0])) {
+                cy = pts.reduce((s, p) => s + (p[1] || 0), 0) / pts.length;
+                cx = pts.reduce((s, p) => s + (p[0] || 0), 0) / pts.length;
+              }
+            } else if (box.top_left && box.bottom_right) {
+              cy = (box.top_left.y + box.bottom_right.y) / 2;
+              cx = (box.top_left.x + box.bottom_right.x) / 2;
+            }
+          }
+          if (cy <= 1.05 && cx <= 1.05) {
+            cy *= imgHeight;
+            cx *= imgWidth;
+          }
+          items.push({ text: String(text).trim(), cx, cy });
+        }
+        if (items.length === 0) return { blocks: [], lines: [] };
+
+        items.sort((a, b) => a.cy - b.cy);
+        const rows = [];
+        let currRow = [items[0]];
+        let currY = items[0].cy;
+        for (let i = 1; i < items.length; i++) {
+          if (Math.abs(items[i].cy - currY) > 15) {
+            rows.push(currRow);
+            currRow = [items[i]];
+            currY = items[i].cy;
+          } else {
+            currRow.push(items[i]);
+          }
+        }
+        rows.push(currRow);
+
+        const blocks = [];
+        let currTable = [];
+        for (const r of rows) {
+          const rtl = r.some(it => isArabic(it.text));
+          r.sort((a, b) => (rtl ? b.cx - a.cx : a.cx - b.cx));
+          let isTableRow = false;
+          if (r.length > 1) {
+            for (let i = 0; i < r.length - 1; i++) {
+              if (Math.abs(r[i + 1].cx - r[i].cx) > 60) {
+                isTableRow = true;
+                break;
+              }
+            }
+          }
+          if (isTableRow) {
+            currTable.push(r.map(it => it.text));
+          } else {
+            if (currTable.length > 0) {
+              if (currTable.length > 1) blocks.push({ type: 'table', data: currTable });
+              else blocks.push({ type: 'text', data: currTable[0].join(' | ') });
+              currTable = [];
+            }
+            blocks.push({ type: 'text', data: r.map(it => it.text).join(' ') });
+          }
+        }
+        if (currTable.length > 0) {
+          if (currTable.length > 1) blocks.push({ type: 'table', data: currTable });
+          else blocks.push({ type: 'text', data: currTable[0].join(' | ') });
+        }
+
+        const lines = [];
+        blocks.forEach(b => {
+          if (b.type === 'text') lines.push(b.data);
+          else b.data.forEach(row => lines.push(row.join(' | ')));
         });
+        return { blocks, lines };
+      },
+
+      extractJsonFromLlm(rawText) {
+        let cleaned = String(rawText || '').trim();
+        if (cleaned.startsWith('```')) {
+          cleaned = cleaned.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+        }
+        try {
+          return JSON.parse(cleaned);
+        } catch (_) {
+          const m = cleaned.match(/\{[\s\S]*\}/);
+          if (m) return JSON.parse(m[0]);
+          throw new Error('Réponse JSON invalide du modèle NVIDIA.');
+        }
       },
 
       async analyzeImage() {
@@ -6442,9 +6572,9 @@
           showToast('Prenez ou sélectionnez d\'abord une photo', 'error');
           return;
         }
-        const serverUrl = this.getServerUrl();
-        if (!serverUrl) {
-          showToast('Configurez l\'URL du serveur de scan sécurisé', 'error');
+        const proxyUrl = this.getServerUrl();
+        if (!proxyUrl) {
+          showToast('Configurez l\'URL du relais API sécurisé (Cloudflare Worker)', 'error');
           return;
         }
         const user = FirebaseSyncManager.user;
@@ -6465,35 +6595,129 @@
         applyBtn?.classList.add('hidden');
 
         try {
-          if (progressLbl) progressLbl.innerText = 'Authentification & envoi vers PaddleOCR + NVIDIA...';
           const idToken = await user.getIdToken();
-          const compressed = await this.compressImageForUpload(this.imageBlob);
+          const authHeaders = {
+            'Authorization': `Bearer ${idToken}`,
+            'Content-Type': 'application/json'
+          };
 
-          const scanMode = document.getElementById('scanTargetMode')?.value || 'auto';
+          if (progressLbl) progressLbl.innerText = 'Étape 1/2 : Extraction PaddleOCR...';
+          const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 180000);
+          const visionImg = await this.prepareBase64Jpeg(this.imageBlob, 750000);
+
+          // Step 1: PaddleOCR (via secure proxy -> https://ai.api.nvidia.com/v1/cv/baidu/paddleocr)
+          let detections = [];
+          let paddleLines = [];
+          let paddleBlocks = [];
+          let paddleError = null;
+          try {
+            const ocrResp = await fetch(`${proxyUrl}/paddleocr`, {
+              method: 'POST',
+              headers: authHeaders,
+              body: JSON.stringify({
+                input: [{ type: 'image_url', url: `data:image/jpeg;base64,${ocrImg.base64}` }]
+              })
+            });
+            const ocrJson = await ocrResp.json().catch(() => ({}));
+            if (!ocrResp.ok) {
+              throw new Error(ocrJson.detail || `PaddleOCR HTTP ${ocrResp.status}`);
+            }
+            detections = ocrJson?.data?.[0]?.text_detections || [];
+            const recon = this.reconstructPaddleOcrBlocks(detections, ocrImg.height, ocrImg.width);
+            paddleBlocks = recon.blocks;
+            paddleLines = recon.lines;
+          } catch (ocrErr) {
+            paddleError = ocrErr.message || String(ocrErr);
+            console.warn('PaddleOCR step warning:', paddleError);
+          }
+
+          // Step 2: Compare & Decide into predefined tables via NVIDIA model (Kimi K2.5 / Gemma 4 31B)
           const modelChoice = document.getElementById('scanModelChoice')?.value || 'kimi';
+          const primaryModel = NVIDIA_ENDPOINTS.models[modelChoice] || NVIDIA_ENDPOINTS.models.kimi;
+          const fallbackModel = primaryModel === NVIDIA_ENDPOINTS.models.kimi
+            ? NVIDIA_ENDPOINTS.models.gemma
+            : NVIDIA_ENDPOINTS.models.kimi;
+          const scanMode = document.getElementById('scanTargetMode')?.value || 'auto';
           const existingStudents = currentClass ? db.getStudents(currentClass).map(s => ({
             id: s.id, num: s.num, name: s.name, dob: s.dob || '', gender: s.gender || ''
           })) : [];
 
-          const fd = new FormData();
-          fd.append('image', compressed, 'paper_scan.jpg');
-          fd.append('scan_mode', scanMode);
-          fd.append('model_choice', modelChoice);
-          fd.append('existing_students', JSON.stringify(existingStudents));
+          if (progressLbl) progressLbl.innerText = `Étape 2/2 : Comparaison & Décision (${primaryModel})...`;
 
-          const resp = await fetch(`${serverUrl}/api/attendance/scan-table`, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${idToken}` },
-            body: fd
-          });
+          const systemPrompt =
+            'You are an expert educational document AI for French & Arabic school sheets ' +
+            '(class rosters, daily attendance registers, and merit/observation sheets). ' +
+            'You receive BOTH the camera photo AND the raw PaddleOCR extracted lines/tables. ' +
+            '1) COMPARE PaddleOCR text against the image to fix OCR typos, broken Arabic RTL word order, split names, misaligned columns, and marks (✓, ✔, P, حاضر -> present; ✗, ✕, A, غ, غائب -> absent). ' +
+            '2) DECIDE the predefined schema (respecting scan_mode if not auto):\n' +
+            ' - "roster": { "num": int, "name": string, "dob": string, "gender": "ذكر"|"أنثى"|"", "extra": object }\n' +
+            ' - "attendance": { "num": int|null, "name": string, "status": "present"|"absent", "matchedStudentId": string|null, "confidence": "high"|"medium"|"low", "note": string }\n' +
+            ' - "merit": { "num": int|null, "name": string, "type": "positive"|"negative", "points": int, "tag": string, "comment": string, "matchedStudentId": string|null, "confidence": "high"|"medium"|"low" }\n' +
+            '3) Output STRICT JSON ONLY: { "detectedMode": "roster"|"attendance"|"merit", "summary": "...", "comparisonNotes": ["..."], "rows": [...] }';
 
-          const data = await resp.json().catch(() => ({}));
-          if (!resp.ok) {
-            throw new Error(data.detail || `Erreur serveur HTTP ${resp.status}`);
+          const userPrompt =
+            `Requested scan_mode: ${scanMode}\n` +
+            `Existing class students: ${JSON.stringify(existingStudents.slice(0, 120))}\n` +
+            `Raw PaddleOCR extraction: ${JSON.stringify({ lines: paddleLines.slice(0, 120), blocks: paddleBlocks.slice(0, 20) })}`;
+
+          let analysis = null;
+          let modelUsed = primaryModel;
+          let lastLlmErr = null;
+
+          for (const candidateModel of [primaryModel, fallbackModel]) {
+            try {
+              const llmResp = await fetch(`${proxyUrl}/chat`, {
+                method: 'POST',
+                headers: authHeaders,
+                body: JSON.stringify({
+                  model: candidateModel,
+                  messages: [
+                    { role: 'system', content: systemPrompt },
+                    {
+                      role: 'user',
+                      content: [
+                        { type: 'image_url', image_url: { url: `data:image/jpeg;base64,${visionImg.base64}` } },
+                        { type: 'text', text: userPrompt }
+                      ]
+                    }
+                  ],
+                  max_tokens: 8192,
+                  temperature: 0.1,
+                  stream: false
+                })
+              });
+              const llmJson = await llmResp.json().catch(() => ({}));
+              if (!llmResp.ok) {
+                throw new Error(llmJson.detail || `${candidateModel} HTTP ${llmResp.status}`);
+              }
+              const content = llmJson?.choices?.[0]?.message?.content || '';
+              const parsed = this.extractJsonFromLlm(content);
+              if (parsed && Array.isArray(parsed.rows)) {
+                analysis = parsed;
+                modelUsed = candidateModel;
+                break;
+              }
+            } catch (err) {
+              lastLlmErr = err.message || String(err);
+              console.warn(`NVIDIA model ${candidateModel} failed:`, lastLlmErr);
+            }
           }
 
-          this.lastResult = data;
-          const analysis = data.analysis || {};
+          if (!analysis) {
+            throw new Error(lastLlmErr || 'Échec de l\'analyse par les modèles NVIDIA.');
+          }
+
+          this.lastResult = {
+            modelUsed,
+            paddleOcr: {
+              detectionsCount: detections.length,
+              lines: paddleLines,
+              blocks: paddleBlocks,
+              error: paddleError
+            },
+            analysis
+          };
+
           this.detectedMode = ['roster', 'attendance', 'merit'].includes(analysis.detectedMode)
             ? analysis.detectedMode
             : (scanMode !== 'auto' ? scanMode : 'roster');
