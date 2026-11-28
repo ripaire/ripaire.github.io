@@ -189,63 +189,103 @@
   </div>
 
   <!-- MANDATORY AUTHENTICATION GATE (Blocks all app access until signed in) -->
-  <div id="authGateScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-100 dark:bg-[#090d16]">
-    <div class="w-full max-w-md bg-white dark:bg-[#0f172a] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden animate-pop">
-      <div class="p-6 pb-5 text-center border-b border-slate-100 dark:border-slate-800 bg-gradient-to-b from-indigo-50/70 to-white dark:from-indigo-950/30 dark:to-[#0f172a] space-y-2.5">
-        <div class="w-14 h-14 rounded-2xl bg-indigo-600 text-white flex items-center justify-center mx-auto text-2xl shadow-md">
+  <div id="authGateScreen" class="min-h-screen relative flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-100 via-indigo-50/60 to-sky-50 dark:from-[#060913] dark:via-[#0b1120] dark:to-[#0f172a] overflow-hidden">
+    <!-- Subtle decorative background orbs -->
+    <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/15 dark:bg-indigo-600/20 blur-3xl"></div>
+    <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-500/15 dark:bg-sky-500/15 blur-3xl"></div>
+
+    <div class="relative w-full max-w-md bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden animate-pop">
+      <!-- Top Gradient Accent Strip -->
+      <div class="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-sky-500 to-violet-600"></div>
+
+      <!-- Theme Toggle on Login Gate -->
+      <button type="button" onclick="setTheme(currentTheme === 'dark' ? 'light' : 'dark', false)" class="absolute top-4 right-4 btn btn-sm btn-icon-sm bg-slate-100/80 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70" title="Changer le thème">
+        <i class="fa-solid fa-circle-half-stroke text-xs"></i>
+      </button>
+
+      <!-- Hero Header -->
+      <div class="px-6 pt-7 pb-5 text-center border-b border-slate-100 dark:border-slate-800/80 space-y-3">
+        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center mx-auto text-2xl shadow-lg shadow-indigo-500/25 ring-4 ring-indigo-50 dark:ring-indigo-950/60">
           <i class="fa-solid fa-feather-pointed"></i>
         </div>
-        <div>
-          <h1 class="text-lg font-black text-slate-900 dark:text-white tracking-tight">Attendance Tracker</h1>
-          <p class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">Suivi de Présence & Mérite • <span id="authGateVersionBadge">v2.0.0</span></p>
+        <div class="space-y-1">
+          <h1 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">Attendance Tracker</h1>
+          <p class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5">
+            <span>Suivi de Présence & Mérite</span>
+            <span class="px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-[10px]" id="authGateVersionBadge">v2.0.0</span>
+          </p>
         </div>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto">
-          Connectez-vous pour accéder à vos classes, synchroniser automatiquement votre base et sauvegarder sur Google Drive.
+          Gérez vos classes, synchronisez vos données en temps réel et scannez vos feuilles papier par IA.
         </p>
+        <!-- Compact Capability Pills -->
+        <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800/50 text-[10px] font-bold">
+            <i class="fa-solid fa-fire text-[9px]"></i> Synchro Cloud
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800/50 text-[10px] font-bold">
+            <i class="fa-brands fa-google-drive text-[9px]"></i> Google Drive
+          </span>
+          <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/50 text-[10px] font-bold">
+            <i class="fa-solid fa-camera text-[9px]"></i> Scan IA
+          </span>
+        </div>
       </div>
 
       <!-- Loading Session State -->
-      <div id="authGateLoading" class="p-8 text-center space-y-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-lg">
+      <div id="authGateLoading" class="p-10 text-center space-y-3">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-lg">
           <i class="fa-solid fa-spinner fa-spin"></i>
         </div>
         <p class="text-xs font-bold text-slate-600 dark:text-slate-300">Vérification de votre session...</p>
       </div>
 
       <!-- Login Controls State -->
-      <div id="authGateControls" class="hidden p-5 space-y-3.5 text-xs">
-        <div id="authGateFileProtocolWarn" class="hidden p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
+      <div id="authGateControls" class="hidden p-6 space-y-4 text-xs">
+        <div id="authGateFileProtocolWarn" class="hidden p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed">
           <i class="fa-solid fa-triangle-exclamation mr-1"></i>
           Ouverture locale (<code>file://</code>) détectée : la connexion Google nécessite <b>http://</b> ou <b>https://</b>.
         </div>
 
-        <button type="button" onclick="FirebaseSyncManager.signInWithGoogle()" class="btn w-full !h-11 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 shadow-sm text-xs font-extrabold">
-          <i class="fa-brands fa-google text-rose-500 text-sm"></i>
-          <span>Se connecter avec Google (Firebase + Drive)</span>
+        <!-- Primary Google OAuth Button (Exact requested text: Se Connecter avec Google) -->
+        <button type="button" onclick="FirebaseSyncManager.signInWithGoogle()" class="btn w-full !h-12 !rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700/90 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 shadow-sm hover:shadow text-[13px] font-extrabold transition-all">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+          </svg>
+          <span>Se Connecter avec Google</span>
         </button>
 
         <div class="relative flex items-center py-0.5">
           <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
-          <span class="shrink-0 mx-2 text-[10px] font-bold uppercase text-slate-400">ou par e-mail</span>
+          <span class="shrink-0 mx-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">ou par e-mail</span>
           <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
         </div>
 
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900">
-          <button type="button" id="fbAuthModeBtn_login" onclick="setFirebaseAuthMode('login')" class="btn btn-sm !h-7 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs">Connexion</button>
-          <button type="button" id="fbAuthModeBtn_register" onclick="setFirebaseAuthMode('register')" class="btn btn-sm !h-7 text-slate-500 dark:text-slate-400">Créer un compte</button>
+        <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900">
+          <button type="button" id="fbAuthModeBtn_login" onclick="setFirebaseAuthMode('login')" class="btn btn-sm !h-8 !rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs">Connexion</button>
+          <button type="button" id="fbAuthModeBtn_register" onclick="setFirebaseAuthMode('register')" class="btn btn-sm !h-8 !rounded-lg text-slate-500 dark:text-slate-400">Créer un compte</button>
         </div>
 
-        <form onsubmit="submitFirebaseEmailAuth(event)" class="space-y-2.5">
+        <form onsubmit="submitFirebaseEmailAuth(event)" class="space-y-3">
           <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Adresse E-mail</label>
-            <input type="email" id="fbAuthEmail" required placeholder="enseignant@exemple.com" class="input-field bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Adresse E-mail</label>
+            <div class="relative">
+              <i class="fa-regular fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="email" id="fbAuthEmail" required placeholder="enseignant@exemple.com" class="input-field !h-10 !pl-9 !rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+            </div>
           </div>
           <div>
-            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Mot de passe</label>
-            <input type="password" id="fbAuthPassword" required minlength="6" placeholder="••••••••" class="input-field bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Mot de passe</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input type="password" id="fbAuthPassword" required minlength="6" placeholder="••••••••" class="input-field !h-10 !pl-9 !rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
+            </div>
           </div>
-          <div id="fbAuthErrorBox" class="hidden p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-600 dark:text-rose-300 font-semibold"></div>
-          <button type="submit" id="fbAuthSubmitBtn" class="btn w-full !h-10 bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
+          <div id="fbAuthErrorBox" class="hidden p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-[11px] text-rose-600 dark:text-rose-300 font-semibold"></div>
+          <button type="submit" id="fbAuthSubmitBtn" class="btn w-full !h-11 !rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-md shadow-indigo-500/20">
             <i class="fa-solid fa-right-to-bracket"></i>
             <span id="fbAuthSubmitLabel">Se connecter & Récupérer</span>
           </button>
@@ -256,7 +296,7 @@
             Mot de passe oublié ?
           </button>
           <span class="text-slate-400 flex items-center gap-1">
-            <i class="fa-solid fa-lock text-[10px]"></i> Accès protégé
+            <i class="fa-solid fa-shield-halved text-[10px] text-emerald-500"></i> Données isolées & chiffrées
           </span>
         </div>
       </div>
@@ -292,6 +332,11 @@
             <span id="headerCloudDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
             <i id="headerCloudIcon" class="fa-solid fa-cloud text-xs text-emerald-500"></i>
             <span id="headerCloudLabel" class="hidden sm:inline truncate max-w-[110px]">Synchro OK</span>
+          </button>
+
+          <button onclick="openScanTableModal()" id="headerScanTableBtn" class="btn btn-sm bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 px-2.5" title="Scanner une feuille papier par Caméra (PaddleOCR + IA)">
+            <i class="fa-solid fa-camera text-xs"></i>
+            <span class="hidden sm:inline">Scanner</span>
           </button>
 
           <button onclick="openSpeedCallModal()" id="headerSpeedCallBtn" class="btn btn-sm bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-950/80 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70 px-2.5" title="Appel Rapide (Speed Call)">
@@ -341,6 +386,10 @@
         <button onclick="openAddClassModal()" class="btn w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm px-5">
           <i class="fa-solid fa-plus"></i>
           <span>Créer une classe (ou via Excel)</span>
+        </button>
+        <button onclick="openScanTableModal()" class="btn w-full sm:w-auto bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70 px-4">
+          <i class="fa-solid fa-camera"></i>
+          <span>Scanner Papier (Caméra + IA)</span>
         </button>
         <button onclick="openCloudAccountModal('drive')" class="btn w-full sm:w-auto bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/50 dark:hover:bg-sky-950/80 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800/70 px-4">
           <i class="fa-brands fa-google-drive"></i>
@@ -723,13 +772,17 @@
           <div id="settingsClassesList" class="space-y-1.5"></div>
         </section>
 
-        <!-- SECTION 8: TABLEURS EXCEL & IMPRESSION OFFICIELLE -->
+        <!-- SECTION 8: TABLEURS EXCEL, SCAN CAMÉRA IA & IMPRESSION OFFICIELLE -->
         <section class="bg-white dark:bg-[#0f172a] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
           <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
             <i class="fa-solid fa-file-excel"></i>
-            <span>8. Tableurs Excel & Impression Officielle</span>
+            <span>8. Tableurs Excel, Scan Caméra IA & Impression</span>
           </h4>
           <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="closeSettingsModal(); openScanTableModal();" class="btn btn-sm col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+              <i class="fa-solid fa-camera"></i>
+              <span class="truncate">Scanner une feuille papier (PaddleOCR + NVIDIA IA)</span>
+            </button>
             <button type="button" onclick="closeSettingsModal(); openImportConfirmModal();" class="btn btn-sm bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70">
               <i class="fa-solid fa-file-import"></i>
               <span class="truncate">Importer Excel</span>
@@ -1130,9 +1183,15 @@
           Sélectionnez n'importe quel fichier (<b>.xlsx, .xls, .csv</b>) pour <b id="confirmImportClass" class="text-indigo-600 dark:text-indigo-400 font-ar"></b>. Vous choisirez ensuite les colonnes à importer.
         </p>
       </div>
-      <div class="p-3 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
-        <button type="button" onclick="closeImportConfirmModal()" class="btn bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">Annuler</button>
-        <button type="button" onclick="confirmImportExcelAction()" class="btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">Choisir fichier</button>
+      <div class="p-3 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 space-y-2">
+        <button type="button" onclick="closeImportConfirmModal(); openScanTableModal();" class="btn w-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+          <i class="fa-solid fa-camera"></i>
+          <span>Scanner Papier (Caméra + IA)</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeImportConfirmModal()" class="btn bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">Annuler</button>
+          <button type="button" onclick="confirmImportExcelAction()" class="btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">Choisir fichier</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1782,6 +1841,195 @@
         </button>
         <button type="button" onclick="resolveCloudConflict('cancel')" class="btn w-full bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
           Annuler (Rester en local)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- SCAN PAPER TABLE MODAL (PHONE CAMERA + PADDLEOCR + NVIDIA AI DECISION)    -->
+  <!-- ========================================================================= -->
+  <div id="scanTableModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 hidden">
+    <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[93vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0">
+            <i class="fa-solid fa-camera"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Scanner un Tableau Papier (Caméra + IA)</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Extraction PaddleOCR → Comparaison & Décision NVIDIA</p>
+          </div>
+        </div>
+        <button onclick="closeScanTableModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <input type="file" id="scanCameraInput" accept="image/*" capture="environment" class="hidden" onchange="TableScannerManager.handleImageFile(event)">
+      <input type="file" id="scanGalleryInput" accept="image/*" class="hidden" onchange="TableScannerManager.handleImageFile(event)">
+
+      <div class="p-4 overflow-y-auto flex-1 space-y-3 text-xs bg-slate-50/60 dark:bg-[#090d16]/60">
+
+        <!-- Capture Buttons -->
+        <div class="p-3.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" onclick="document.getElementById('scanCameraInput').click()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+              <i class="fa-solid fa-camera"></i>
+              <span>Photo Caméra</span>
+            </button>
+            <button type="button" onclick="TableScannerManager.startLiveCamera()" class="btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
+              <i class="fa-solid fa-video"></i>
+              <span>Caméra en direct</span>
+            </button>
+            <button type="button" onclick="document.getElementById('scanGalleryInput').click()" class="btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+              <i class="fa-regular fa-image"></i>
+              <span>Importer Image</span>
+            </button>
+          </div>
+
+          <!-- Live WebRTC Camera Viewfinder -->
+          <div id="scanVideoBox" class="hidden space-y-2">
+            <div class="relative rounded-xl overflow-hidden bg-black border border-slate-700">
+              <video id="scanCameraVideo" autoplay playsinline muted class="w-full max-h-64 object-cover"></video>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="TableScannerManager.captureFromLiveCamera()" class="btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+                <i class="fa-solid fa-circle-dot"></i>
+                <span>Capturer la feuille</span>
+              </button>
+              <button type="button" onclick="TableScannerManager.stopLiveCamera()" class="btn bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+                <span>Fermer caméra</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Captured Image Preview -->
+          <div id="scanPreviewBox" class="hidden space-y-2">
+            <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-900 flex items-center justify-center">
+              <img id="scanPreviewImg" alt="Aperçu feuille" class="max-h-56 w-auto object-contain">
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-slate-500">
+              <span id="scanImageInfoLabel" class="truncate">Image prête</span>
+              <button type="button" onclick="TableScannerManager.clearImage()" class="font-bold text-rose-500 hover:underline">Changer d'image</button>
+            </div>
+          </div>
+
+          <!-- Options: Predefined Table Type & NVIDIA Model -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Tableau Prédéfini Cible</label>
+              <select id="scanTargetMode" class="input-field !h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                <option value="auto">Détection automatique (IA)</option>
+                <option value="roster">Liste d'élèves (N°, Nom, Naiss., Genre)</option>
+                <option value="attendance">Feuille d'Appel (Présents / Absents)</option>
+                <option value="merit">Notes / Observations (+/- points)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Modèle Décisionnel NVIDIA</label>
+              <select id="scanModelChoice" class="input-field !h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                <option value="kimi">Kimi K2.5 (Recommandé • Vision + Comparaison)</option>
+                <option value="gemma">Gemma 4 31B (NVIDIA NIM)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Secure Backend Server URL (No API keys stored in browser!) -->
+          <details class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-[11px]">
+            <summary class="font-bold text-slate-600 dark:text-slate-300 cursor-pointer flex items-center justify-between">
+              <span><i class="fa-solid fa-server text-indigo-500 mr-1"></i>Serveur de Scan Sécurisé (sans clé API côté client)</span>
+              <span id="scanServerBadge" class="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">Prêt</span>
+            </summary>
+            <div class="pt-2 space-y-1.5">
+              <div class="flex gap-1.5">
+                <input type="url" id="scanServerUrlInput" placeholder="https://votre-serveur-tableextractor..." class="input-field !h-8 flex-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-mono text-[10px]">
+                <button type="button" onclick="TableScannerManager.saveServerUrl()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shrink-0">OK</button>
+              </div>
+              <p class="text-[10px] text-slate-400 leading-relaxed">
+                Les clés NVIDIA/PaddleOCR restent protégées côté serveur (<code>.env</code>). Seule votre session Firebase authentifiée autorise l'appel.
+              </p>
+            </div>
+          </details>
+
+          <button type="button" id="scanAnalyzeBtn" onclick="TableScannerManager.analyzeImage()" disabled class="btn w-full !h-10 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 disabled:opacity-50 text-white shadow-sm">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Extraire (PaddleOCR) & Décider (NVIDIA IA)</span>
+          </button>
+        </div>
+
+        <!-- Progress Box -->
+        <div id="scanProgressBox" class="hidden p-3.5 rounded-xl bg-white dark:bg-[#0f172a] border border-indigo-200 dark:border-indigo-800/70 space-y-2">
+          <div class="flex items-center gap-2 text-indigo-600 dark:text-indigo-400 font-extrabold">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <span id="scanProgressLabel">Envoi sécurisé vers PaddleOCR...</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            Étape 1 : Lecture OCR du document → Étape 2 : Comparaison visuelle et classement dans le tableau prédéfini.
+          </p>
+        </div>
+
+        <!-- Results & Predefined Table Preview -->
+        <div id="scanResultBox" class="hidden space-y-3">
+          <div class="p-3.5 rounded-xl bg-white dark:bg-[#0f172a] border border-emerald-200 dark:border-emerald-900/60 shadow-xs space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="scanDetectedModeBadge" class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold uppercase"></span>
+                <span id="scanModelUsedBadge" class="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold"></span>
+              </div>
+              <span id="scanRowCountBadge" class="text-[11px] font-extrabold text-slate-600 dark:text-slate-300"></span>
+            </div>
+            <p id="scanResultSummary" class="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-relaxed"></p>
+
+            <!-- Comparison & AI Decisions Details -->
+            <details class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2">
+              <summary class="text-[11px] font-extrabold text-indigo-600 dark:text-indigo-400 cursor-pointer">
+                <i class="fa-solid fa-code-compare mr-1"></i>Voir la comparaison PaddleOCR ↔ Décisions NVIDIA
+              </summary>
+              <div class="pt-2 space-y-2">
+                <div>
+                  <h5 class="text-[10px] font-bold uppercase text-slate-500 mb-1">Décisions & Corrections du modèle NVIDIA :</h5>
+                  <ul id="scanDecisionsList" class="list-disc pl-4 space-y-1 text-[11px] text-slate-600 dark:text-slate-300"></ul>
+                </div>
+                <div>
+                  <h5 class="text-[10px] font-bold uppercase text-slate-500 mb-1">Texte brut extrait par PaddleOCR :</h5>
+                  <pre id="scanPaddleRawPreview" class="p-2 rounded bg-slate-900 text-emerald-300 text-[10px] max-h-32 overflow-auto whitespace-pre-wrap font-mono"></pre>
+                </div>
+              </div>
+            </details>
+
+            <!-- Roster Target Options (when detectedMode === 'roster') -->
+            <div id="scanRosterDestinationBox" class="hidden p-2.5 rounded-lg bg-indigo-50/60 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/60 space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Destination</label>
+                  <select id="scanRosterAction" onchange="TableScannerManager.toggleNewClassInput()" class="input-field !h-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
+                    <option value="append">Ajouter à la classe active</option>
+                    <option value="replace">Remplacer les élèves de la classe active</option>
+                    <option value="new_class">Créer une nouvelle classe</option>
+                  </select>
+                </div>
+                <div id="scanNewClassNameBox" class="hidden">
+                  <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Nom de la nouvelle classe</label>
+                  <input type="text" id="scanNewClassName" placeholder="Ex: 3AM2 / ٣ م ٢" class="input-field !h-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-ar font-bold">
+                </div>
+              </div>
+            </div>
+
+            <!-- Editable Predefined Table -->
+            <div id="scanMappedTableContainer" class="overflow-x-auto max-h-64 rounded-lg border border-slate-200 dark:border-slate-800"></div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="px-4 py-3 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+        <button type="button" onclick="closeScanTableModal()" class="btn bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          Fermer
+        </button>
+        <button type="button" id="scanApplyBtn" onclick="TableScannerManager.applyToDatabase()" class="hidden btn bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+          <i class="fa-solid fa-check"></i>
+          <span>Appliquer dans le tableau</span>
         </button>
       </div>
     </div>
@@ -6025,6 +6273,527 @@
       if (setDriveMeta) {
         setDriveMeta.innerText = `Dossier : ${GoogleDriveBackupManager.folderName} • Mode : ${modeLabelsShort[GoogleDriveBackupManager.syncMode] || 'Manuel'}`;
       }
+    }
+
+    // =========================================================================
+    // PHONE CAMERA PAPER TABLE SCANNER (PADDLEOCR + NVIDIA AI DECISION)
+    // =========================================================================
+    const DEFAULT_SCAN_SERVER_URL = 'https://guns-knights-rose-readily.trycloudflare.com';
+
+    const TableScannerManager = {
+      STORAGE_KEY: 'attendance_scan_server_url_v1',
+      stream: null,
+      imageBlob: null,
+      previewObjectUrl: null,
+      lastResult: null,
+      editableRows: [],
+      detectedMode: 'roster',
+
+      getServerUrl() {
+        const saved = (localStorage.getItem(this.STORAGE_KEY) || '').trim();
+        if (saved) return saved.replace(/\/+$/, '');
+        if (DEFAULT_SCAN_SERVER_URL) return DEFAULT_SCAN_SERVER_URL.replace(/\/+$/, '');
+        if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+          return 'http://localhost:8090';
+        }
+        return '';
+      },
+
+      saveServerUrl() {
+        const inp = document.getElementById('scanServerUrlInput');
+        const val = (inp?.value || '').trim().replace(/\/+$/, '');
+        if (val) {
+          localStorage.setItem(this.STORAGE_KEY, val);
+          showToast('URL du serveur de scan enregistrée');
+        } else {
+          localStorage.removeItem(this.STORAGE_KEY);
+          showToast('URL réinitialisée');
+        }
+        this.updateServerBadge();
+      },
+
+      updateServerBadge() {
+        const url = this.getServerUrl();
+        const inp = document.getElementById('scanServerUrlInput');
+        const badge = document.getElementById('scanServerBadge');
+        if (inp && !inp.value) inp.value = url;
+        if (badge) {
+          badge.innerText = url ? 'Configuré' : 'URL requise';
+          badge.className = url
+            ? 'text-[10px] text-emerald-600 dark:text-emerald-400 font-bold'
+            : 'text-[10px] text-amber-600 dark:text-amber-400 font-bold';
+        }
+      },
+
+      async startLiveCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Caméra en direct non supportée ici. Utilisez Photo Caméra.', 'error');
+          document.getElementById('scanCameraInput')?.click();
+          return;
+        }
+        try {
+          this.stopLiveCamera();
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } },
+            audio: false
+          });
+          const video = document.getElementById('scanCameraVideo');
+          if (video) video.srcObject = this.stream;
+          document.getElementById('scanVideoBox')?.classList.remove('hidden');
+        } catch (err) {
+          console.warn('Live camera failed:', err);
+          showToast('Accès caméra refusé ou indisponible. Utilisez Photo Caméra.', 'error');
+        }
+      },
+
+      stopLiveCamera() {
+        if (this.stream) {
+          this.stream.getTracks().forEach(t => t.stop());
+          this.stream = null;
+        }
+        const video = document.getElementById('scanCameraVideo');
+        if (video) video.srcObject = null;
+        document.getElementById('scanVideoBox')?.classList.add('hidden');
+      },
+
+      captureFromLiveCamera() {
+        const video = document.getElementById('scanCameraVideo');
+        if (!video || !video.videoWidth) return;
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        canvas.toBlob((blob) => {
+          if (blob) {
+            this.setCapturedImage(blob, `camera_${Date.now()}.jpg`);
+            this.stopLiveCamera();
+          }
+        }, 'image/jpeg', 0.92);
+      },
+
+      handleImageFile(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        this.setCapturedImage(file, file.name);
+        e.target.value = '';
+      },
+
+      setCapturedImage(blob, label) {
+        this.clearImage(false);
+        this.imageBlob = blob;
+        this.previewObjectUrl = URL.createObjectURL(blob);
+        const img = document.getElementById('scanPreviewImg');
+        const info = document.getElementById('scanImageInfoLabel');
+        if (img) img.src = this.previewObjectUrl;
+        if (info) info.innerText = `${label} (${Math.max(1, Math.round(blob.size / 1024))} Ko)`;
+        document.getElementById('scanPreviewBox')?.classList.remove('hidden');
+        document.getElementById('scanResultBox')?.classList.add('hidden');
+        document.getElementById('scanApplyBtn')?.classList.add('hidden');
+        const btn = document.getElementById('scanAnalyzeBtn');
+        if (btn) btn.disabled = false;
+      },
+
+      clearImage(resetResults = true) {
+        if (this.previewObjectUrl) {
+          URL.revokeObjectURL(this.previewObjectUrl);
+          this.previewObjectUrl = null;
+        }
+        this.imageBlob = null;
+        document.getElementById('scanPreviewBox')?.classList.add('hidden');
+        const btn = document.getElementById('scanAnalyzeBtn');
+        if (btn) btn.disabled = true;
+        if (resetResults) {
+          this.lastResult = null;
+          this.editableRows = [];
+          document.getElementById('scanResultBox')?.classList.add('hidden');
+          document.getElementById('scanApplyBtn')?.classList.add('hidden');
+        }
+      },
+
+      async compressImageForUpload(blob) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          const objUrl = URL.createObjectURL(blob);
+          img.onload = () => {
+            URL.revokeObjectURL(objUrl);
+            const maxDim = 1800;
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              const scale = maxDim / Math.max(width, height);
+              width = Math.round(width * scale);
+              height = Math.round(height * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            canvas.toBlob((outBlob) => resolve(outBlob || blob), 'image/jpeg', 0.88);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(objUrl);
+            resolve(blob);
+          };
+          img.src = objUrl;
+        });
+      },
+
+      async analyzeImage() {
+        if (!this.imageBlob) {
+          showToast('Prenez ou sélectionnez d\'abord une photo', 'error');
+          return;
+        }
+        const serverUrl = this.getServerUrl();
+        if (!serverUrl) {
+          showToast('Configurez l\'URL du serveur de scan sécurisé', 'error');
+          return;
+        }
+        const user = FirebaseSyncManager.user;
+        if (!user) {
+          showToast('Session Firebase requise', 'error');
+          return;
+        }
+
+        const analyzeBtn = document.getElementById('scanAnalyzeBtn');
+        const progressBox = document.getElementById('scanProgressBox');
+        const progressLbl = document.getElementById('scanProgressLabel');
+        const resultBox = document.getElementById('scanResultBox');
+        const applyBtn = document.getElementById('scanApplyBtn');
+
+        if (analyzeBtn) analyzeBtn.disabled = true;
+        progressBox?.classList.remove('hidden');
+        resultBox?.classList.add('hidden');
+        applyBtn?.classList.add('hidden');
+
+        try {
+          if (progressLbl) progressLbl.innerText = 'Authentification & envoi vers PaddleOCR + NVIDIA...';
+          const idToken = await user.getIdToken();
+          const compressed = await this.compressImageForUpload(this.imageBlob);
+
+          const scanMode = document.getElementById('scanTargetMode')?.value || 'auto';
+          const modelChoice = document.getElementById('scanModelChoice')?.value || 'kimi';
+          const existingStudents = currentClass ? db.getStudents(currentClass).map(s => ({
+            id: s.id, num: s.num, name: s.name, dob: s.dob || '', gender: s.gender || ''
+          })) : [];
+
+          const fd = new FormData();
+          fd.append('image', compressed, 'paper_scan.jpg');
+          fd.append('scan_mode', scanMode);
+          fd.append('model_choice', modelChoice);
+          fd.append('existing_students', JSON.stringify(existingStudents));
+
+          const resp = await fetch(`${serverUrl}/api/attendance/scan-table`, {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${idToken}` },
+            body: fd
+          });
+
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            throw new Error(data.detail || `Erreur serveur HTTP ${resp.status}`);
+          }
+
+          this.lastResult = data;
+          const analysis = data.analysis || {};
+          this.detectedMode = ['roster', 'attendance', 'merit'].includes(analysis.detectedMode)
+            ? analysis.detectedMode
+            : (scanMode !== 'auto' ? scanMode : 'roster');
+
+          this.editableRows = (analysis.rows || []).map((r, i) => ({
+            _selected: true,
+            _idx: i,
+            num: r.num ?? (i + 1),
+            name: String(r.name || '').trim(),
+            dob: String(r.dob || '').trim(),
+            gender: String(r.gender || '').trim(),
+            status: r.status === 'absent' ? 'absent' : 'present',
+            type: r.type === 'negative' ? 'negative' : 'positive',
+            points: parseInt(r.points, 10) || 1,
+            tag: String(r.tag || '').trim(),
+            comment: String(r.comment || r.note || '').trim(),
+            matchedStudentId: r.matchedStudentId || this.fuzzyMatchStudentId(r.name, r.num),
+            confidence: r.confidence || 'medium',
+            extra: (r.extra && typeof r.extra === 'object') ? r.extra : {}
+          }));
+
+          this.renderResults();
+          showToast('Extraction et comparaison terminées !');
+        } catch (err) {
+          console.error('Scan error:', err);
+          showToast(err.message || 'Échec du scan', 'error');
+        } finally {
+          progressBox?.classList.add('hidden');
+          if (analyzeBtn) analyzeBtn.disabled = false;
+        }
+      },
+
+      fuzzyMatchStudentId(name, num) {
+        if (!currentClass) return '';
+        const students = db.getStudents(currentClass);
+        if (num !== null && num !== undefined && num !== '') {
+          const byNum = students.find(s => Number(s.num) === Number(num));
+          if (byNum && !name) return byNum.id;
+        }
+        const norm = String(name || '').trim().toLowerCase();
+        if (!norm) return '';
+        const exact = students.find(s => s.name.trim().toLowerCase() === norm);
+        if (exact) return exact.id;
+        const partial = students.find(s => s.name.toLowerCase().includes(norm) || norm.includes(s.name.toLowerCase()));
+        return partial ? partial.id : '';
+      },
+
+      renderResults() {
+        const data = this.lastResult || {};
+        const analysis = data.analysis || {};
+        const paddle = data.paddleOcr || {};
+
+        const modeLabels = {
+          roster: 'Liste d\'élèves (Prédéfini)',
+          attendance: 'Feuille d\'Appel (Présents/Absents)',
+          merit: 'Mérite & Observations (+/-)'
+        };
+        document.getElementById('scanDetectedModeBadge').innerText = modeLabels[this.detectedMode] || this.detectedMode;
+        document.getElementById('scanModelUsedBadge').innerText = `Modèle : ${data.modelUsed || 'NVIDIA'}`;
+        document.getElementById('scanRowCountBadge').innerText = `${this.editableRows.length} ligne(s)`;
+        document.getElementById('scanResultSummary').innerText = analysis.summary || 'Extraction terminée.';
+
+        const decList = document.getElementById('scanDecisionsList');
+        const notes = Array.isArray(analysis.comparisonNotes) ? analysis.comparisonNotes : [];
+        if (decList) {
+          decList.innerHTML = notes.length > 0
+            ? notes.map(n => `<li>${escapeHtml(n)}</li>`).join('')
+            : '<li>Aucune correction majeure requise par rapport à PaddleOCR.</li>';
+        }
+
+        const rawEl = document.getElementById('scanPaddleRawPreview');
+        if (rawEl) {
+          const lines = Array.isArray(paddle.lines) ? paddle.lines : [];
+          rawEl.innerText = paddle.error
+            ? `Avertissement PaddleOCR : ${paddle.error}`
+            : (lines.length > 0 ? lines.join('\n') : '(Aucune détection textuelle brute PaddleOCR)');
+        }
+
+        const rosterBox = document.getElementById('scanRosterDestinationBox');
+        if (rosterBox) {
+          rosterBox.classList.toggle('hidden', this.detectedMode !== 'roster');
+          if (this.detectedMode === 'roster' && !currentClass) {
+            document.getElementById('scanRosterAction').value = 'new_class';
+          }
+          this.toggleNewClassInput();
+        }
+
+        this.renderEditableTable();
+        document.getElementById('scanResultBox')?.classList.remove('hidden');
+        document.getElementById('scanApplyBtn')?.classList.toggle('hidden', this.editableRows.length === 0);
+      },
+
+      toggleNewClassInput() {
+        const act = document.getElementById('scanRosterAction')?.value;
+        document.getElementById('scanNewClassNameBox')?.classList.toggle('hidden', act !== 'new_class');
+      },
+
+      renderEditableTable() {
+        const container = document.getElementById('scanMappedTableContainer');
+        if (!container) return;
+        if (this.editableRows.length === 0) {
+          container.innerHTML = '<p class="p-4 text-center text-slate-400">Aucune ligne structurée détectée.</p>';
+          return;
+        }
+
+        const classStudents = currentClass ? db.getStudents(currentClass) : [];
+        const studentOpts = (selectedId) => {
+          return `<option value="">-- Non apparié --</option>` + classStudents.map(s =>
+            `<option value="${escapeHtml(s.id)}" ${s.id === selectedId ? 'selected' : ''}>${s.num}. ${escapeHtml(s.name)}</option>`
+          ).join('');
+        };
+
+        if (this.detectedMode === 'roster') {
+          container.innerHTML = `
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 sticky top-0">
+                <tr>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700 w-7">✓</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700 w-12">N°</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700">Nom & Prénom</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700 w-24">Naissance</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700 w-20">Genre</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${this.editableRows.map((r, i) => `
+                  <tr class="border-b border-slate-100 dark:border-slate-800">
+                    <td class="p-1 text-center"><input type="checkbox" ${r._selected ? 'checked' : ''} onchange="TableScannerManager.editableRows[${i}]._selected = this.checked"></td>
+                    <td class="p-1"><input type="number" value="${escapeHtml(r.num)}" oninput="TableScannerManager.editableRows[${i}].num = parseInt(this.value)||0" class="w-11 px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></td>
+                    <td class="p-1"><input type="text" value="${escapeHtml(r.name)}" oninput="TableScannerManager.editableRows[${i}].name = this.value" class="w-full min-w-[140px] px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-ar font-bold"></td>
+                    <td class="p-1"><input type="text" value="${escapeHtml(r.dob)}" oninput="TableScannerManager.editableRows[${i}].dob = this.value" class="w-full px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></td>
+                    <td class="p-1">
+                      <select onchange="TableScannerManager.editableRows[${i}].gender = this.value" class="w-full px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                        <option value="" ${!r.gender ? 'selected' : ''}>-</option>
+                        <option value="ذكر" ${r.gender === 'ذكر' ? 'selected' : ''}>ذكر</option>
+                        <option value="أنثى" ${r.gender === 'أنثى' ? 'selected' : ''}>أنثى</option>
+                      </select>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        } else if (this.detectedMode === 'attendance') {
+          container.innerHTML = `
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 sticky top-0">
+                <tr>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700 w-7">✓</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700">Texte scanné</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700">Élève dans la classe</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700 w-24">Statut</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${this.editableRows.map((r, i) => `
+                  <tr class="border-b border-slate-100 dark:border-slate-800">
+                    <td class="p-1 text-center"><input type="checkbox" ${r._selected ? 'checked' : ''} onchange="TableScannerManager.editableRows[${i}]._selected = this.checked"></td>
+                    <td class="p-1 font-ar font-semibold">${escapeHtml(r.num ? r.num + '. ' : '')}${escapeHtml(r.name)}</td>
+                    <td class="p-1">
+                      <select onchange="TableScannerManager.editableRows[${i}].matchedStudentId = this.value" class="w-full min-w-[140px] px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-ar">
+                        ${studentOpts(r.matchedStudentId)}
+                      </select>
+                    </td>
+                    <td class="p-1">
+                      <select onchange="TableScannerManager.editableRows[${i}].status = this.value" class="w-full px-1.5 py-0.5 rounded font-bold ${r.status === 'absent' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'} border">
+                        <option value="present" ${r.status === 'present' ? 'selected' : ''}>Présent</option>
+                        <option value="absent" ${r.status === 'absent' ? 'selected' : ''}>Absent</option>
+                      </select>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        } else {
+          container.innerHTML = `
+            <table class="w-full text-left border-collapse text-[11px]">
+              <thead class="bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 sticky top-0">
+                <tr>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700 w-7">✓</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700">Élève dans la classe</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700 w-20">Type</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700 w-14">Pts</th>
+                  <th class="p-1.5 border-b border-slate-200 dark:border-slate-700">Motif / Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${this.editableRows.map((r, i) => `
+                  <tr class="border-b border-slate-100 dark:border-slate-800">
+                    <td class="p-1 text-center"><input type="checkbox" ${r._selected ? 'checked' : ''} onchange="TableScannerManager.editableRows[${i}]._selected = this.checked"></td>
+                    <td class="p-1">
+                      <select onchange="TableScannerManager.editableRows[${i}].matchedStudentId = this.value" class="w-full min-w-[130px] px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-ar">
+                        ${studentOpts(r.matchedStudentId)}
+                      </select>
+                    </td>
+                    <td class="p-1">
+                      <select onchange="TableScannerManager.editableRows[${i}].type = this.value" class="w-full px-1 py-0.5 rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+                        <option value="positive" ${r.type === 'positive' ? 'selected' : ''}>+ Bonus</option>
+                        <option value="negative" ${r.type === 'negative' ? 'selected' : ''}>- Malus</option>
+                      </select>
+                    </td>
+                    <td class="p-1"><input type="number" min="1" value="${escapeHtml(r.points)}" oninput="TableScannerManager.editableRows[${i}].points = parseInt(this.value)||1" class="w-12 px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></td>
+                    <td class="p-1"><input type="text" value="${escapeHtml(r.tag || r.comment)}" oninput="TableScannerManager.editableRows[${i}].tag = this.value" class="w-full min-w-[110px] px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-ar"></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          `;
+        }
+      },
+
+      applyToDatabase() {
+        const selected = this.editableRows.filter(r => r._selected);
+        if (selected.length === 0) {
+          showToast('Sélectionnez au moins une ligne à appliquer', 'error');
+          return;
+        }
+
+        if (db.hasUserData()) {
+          VersionHistoryManager.createSafetySnapshot(`Avant import Scan Caméra (${this.detectedMode})`);
+        }
+
+        if (this.detectedMode === 'roster') {
+          const action = document.getElementById('scanRosterAction')?.value || 'append';
+          let targetId = currentClass;
+          if (action === 'new_class' || !targetId) {
+            const newName = (document.getElementById('scanNewClassName')?.value || '').trim() || `Classe Scannée (${currentDate})`;
+            targetId = 'cls_' + Date.now();
+            db.addClass(targetId, newName);
+            currentClass = targetId;
+          } else if (action === 'replace') {
+            db.clearClassStudents(targetId);
+          }
+          const existingCount = db.getStudents(targetId).length;
+          let added = 0;
+          selected.forEach((r, idx) => {
+            if (!r.name) return;
+            db.addStudent({
+              id: `${targetId}_scan_${Date.now()}_${idx}`,
+              num: r.num || (existingCount + added + 1),
+              name: r.name,
+              dob: r.dob || '',
+              gender: r.gender || '',
+              customFields: r.extra || {},
+              class_id: targetId
+            });
+            added++;
+          });
+          closeScanTableModal();
+          renderApp();
+          showToast(`${added} élève(s) importé(s) depuis le scan !`);
+        } else if (this.detectedMode === 'attendance') {
+          if (!currentClass) {
+            showToast('Créez d\'abord une classe pour appliquer l\'appel', 'error');
+            return;
+          }
+          let applied = 0;
+          selected.forEach(r => {
+            if (!r.matchedStudentId) return;
+            db.setAttendance(r.matchedStudentId, currentDate, r.status === 'absent' ? 'absent' : 'present');
+            applied++;
+          });
+          closeScanTableModal();
+          renderApp();
+          showToast(`Appel appliqué pour ${applied} élève(s) (${currentDate}) !`);
+        } else {
+          if (!currentClass) {
+            showToast('Créez d\'abord une classe pour appliquer les observations', 'error');
+            return;
+          }
+          let applied = 0;
+          selected.forEach((r, idx) => {
+            if (!r.matchedStudentId) return;
+            db.addNote({
+              id: `note_scan_${Date.now()}_${idx}`,
+              student_id: r.matchedStudentId,
+              date: currentDate,
+              type: r.type === 'negative' ? 'negative' : 'positive',
+              points: Math.max(1, parseInt(r.points, 10) || 1),
+              tag: r.tag || (r.type === 'negative' ? 'Observation' : 'Participation'),
+              comment: r.comment || 'Ajouté via Scan Caméra IA'
+            });
+            applied++;
+          });
+          closeScanTableModal();
+          renderApp();
+          showToast(`${applied} observation(s) ajoutée(s) depuis le scan !`);
+        }
+      }
+    };
+
+    function openScanTableModal() {
+      TableScannerManager.updateServerBadge();
+      document.getElementById('scanTableModal')?.classList.remove('hidden');
+    }
+
+    function closeScanTableModal() {
+      TableScannerManager.stopLiveCamera();
+      document.getElementById('scanTableModal')?.classList.add('hidden');
     }
   </script>
 </body>
