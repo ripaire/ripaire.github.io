@@ -6432,7 +6432,7 @@
         }
       },
 
-      // Lightweight Canvas grayscale + adaptive percentile contrast stretch (no OpenCV needed)
+      // Gentle text-preserving Canvas contrast stretch + 3x3 unsharp mask (preserves tiny Arabic dots)
       enhanceCanvasImage(ctx, w, h) {
         const imgData = ctx.getImageData(0, 0, w, h);
         const d = imgData.data;
@@ -6447,31 +6447,48 @@
         let acc = 0, pLow = 0, pHigh = 255;
         for (let v = 0; v < 256; v++) {
           acc += hist[v];
-          if (acc >= total * 0.025) { pLow = v; break; }
+          if (acc >= total * 0.015) { pLow = v; break; }
         }
         acc = 0;
         for (let v = 255; v >= 0; v--) {
           acc += hist[v];
-          if (acc >= total * 0.06) { pHigh = v; break; }
+          if (acc >= total * 0.04) { pHigh = v; break; }
         }
-        const span = Math.max(24, pHigh - pLow);
-        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+        const span = Math.max(32, pHigh - pLow);
+        const stretched = new Float32Array(total);
+        for (let p = 0; p < total; p++) {
           let norm = (lum[p] - pLow) / span;
           if (norm < 0) norm = 0;
           else if (norm > 1) norm = 1;
-          const boosted = norm > 0.72
-            ? 255
-            : Math.max(0, Math.min(255, Math.round(Math.pow(norm, 1.25) * 255)));
-          d[i] = d[i + 1] = d[i + 2] = boosted;
+          stretched[p] = norm * 255;
+        }
+        // Subtle 3x3 unsharp mask to crisp Arabic dots and strokes without clipping anti-aliased edges
+        for (let y = 0; y < h; y++) {
+          const rowOff = y * w;
+          for (let x = 0; x < w; x++) {
+            const p = rowOff + x;
+            let val = stretched[p];
+            if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
+              const blur = (
+                stretched[p - w - 1] + 2 * stretched[p - w] + stretched[p - w + 1] +
+                2 * stretched[p - 1] + 4 * val + 2 * stretched[p + 1] +
+                stretched[p + w - 1] + 2 * stretched[p + w] + stretched[p + w + 1]
+              ) / 16;
+              val = val + 0.48 * (val - blur);
+            }
+            const out = Math.max(0, Math.min(255, Math.round(val)));
+            const i = p * 4;
+            d[i] = d[i + 1] = d[i + 2] = out;
+          }
         }
         ctx.putImageData(imgData, 0, 0);
       },
 
-      encodeCanvasToLimit(sourceCanvas, maxBase64Chars, enhance = true) {
+      encodeCanvasToLimit(sourceCanvas, maxBase64Chars, enhance = true, startQuality = 0.92) {
         const origW = sourceCanvas.width;
         const origH = sourceCanvas.height;
         let ratio = 1;
-        let quality = 0.86;
+        let quality = startQuality;
 
         while (true) {
           const w = Math.max(1, Math.round(origW * ratio));
@@ -6480,33 +6497,42 @@
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(sourceCanvas, 0, 0, w, h);
           if (enhance) this.enhanceCanvasImage(ctx, w, h);
           const base64 = (canvas.toDataURL('image/jpeg', quality).split(',')[1]) || '';
-          if (base64.length <= maxBase64Chars || (quality <= 0.58 && ratio <= 0.4)) {
+          if (base64.length <= maxBase64Chars || (quality <= 0.62 && ratio <= 0.45)) {
             return { base64, width: w, height: h };
           }
-          // Prefer stepping down slightly from very large dimensions before sacrificing sharp quality
-          if (Math.max(w, h) > 1250 && ratio > 0.65) ratio *= 0.86;
-          else if (quality > 0.65) quality -= 0.08;
+          if (Math.max(w, h) > 1300 && ratio > 0.68) ratio *= 0.86;
+          else if (quality > 0.68) quality -= 0.07;
           else ratio *= 0.82;
         }
       },
 
-      async prepareBase64Jpeg(blob, maxBase64Chars = 175000, enhance = true) {
+      async prepareBase64Jpeg(blob, maxBase64Chars = 175000, enhance = true, minTargetDim = 0) {
         const bitmap = await this.decodeBitmap(blob);
         const origW = bitmap.width;
         const origH = bitmap.height;
-        const initRatio = Math.min(1, 1800 / Math.max(origW, origH));
+        const maxOrig = Math.max(origW, origH);
+        let initRatio = Math.min(1, 1800 / maxOrig);
+        // Upscale low-resolution images cleanly (e.g. 711x1000 -> ~960x1350) so small Arabic dots stay distinct
+        if (minTargetDim > 0 && maxOrig < minTargetDim) {
+          initRatio = Math.min(1.5, minTargetDim / maxOrig);
+        }
         const baseCanvas = document.createElement('canvas');
         baseCanvas.width = Math.max(1, Math.round(origW * initRatio));
         baseCanvas.height = Math.max(1, Math.round(origH * initRatio));
-        baseCanvas.getContext('2d').drawImage(bitmap, 0, 0, baseCanvas.width, baseCanvas.height);
+        const bctx = baseCanvas.getContext('2d');
+        bctx.imageSmoothingEnabled = true;
+        bctx.imageSmoothingQuality = 'high';
+        bctx.drawImage(bitmap, 0, 0, baseCanvas.width, baseCanvas.height);
         if (typeof bitmap.close === 'function') bitmap.close();
-        return this.encodeCanvasToLimit(baseCanvas, maxBase64Chars, enhance);
+        return this.encodeCanvasToLimit(baseCanvas, maxBase64Chars, enhance, maxBase64Chars > 500000 ? 0.92 : 0.86);
       },
 
-      // Direct JS port of tableextractor/_reconstruct_document for fast NVIDIA PaddleOCR extraction
+      // Ported from tableextractor/_reconstruct_document + X-column anchor alignment for zero column drift
       reconstructTableExtractorDoc(textDetections, imgHeight, imgWidth) {
         const textsWithBoxes = [];
         for (const det of (textDetections || [])) {
@@ -6571,7 +6597,52 @@
         const isArabic = (t) => /[\u0600-\u06FF]/.test(String(t || ''));
         const tables = [];
         const lines = [];
-        let currentTableData = [];
+        let currentTableRows = [];
+
+        const flushTable = () => {
+          if (currentTableRows.length === 0) return;
+          if (currentTableRows.length === 1) {
+            lines.push(currentTableRows[0].map(it => it.text).join(' | '));
+            currentTableRows = [];
+            return;
+          }
+          // Discover stable X-column anchors across table rows so sparse rows stay aligned
+          const colTol = Math.max(36, (imgWidth || 800) * 0.055);
+          const anchors = [];
+          currentTableRows.forEach(r => {
+            r.forEach(it => {
+              let best = null, bestDist = colTol;
+              for (const a of anchors) {
+                const dist = Math.abs(it.cx - a.cx);
+                if (dist < bestDist) { bestDist = dist; best = a; }
+              }
+              if (best) {
+                best.sum += it.cx;
+                best.count += 1;
+                best.cx = best.sum / best.count;
+              } else {
+                anchors.push({ cx: it.cx, sum: it.cx, count: 1 });
+              }
+            });
+          });
+          const tableRtl = currentTableRows.some(r => r.some(it => isArabic(it.text)));
+          anchors.sort((a, b) => tableRtl ? (b.cx - a.cx) : (a.cx - b.cx));
+          const grid = currentTableRows.map(r => {
+            const cells = Array(anchors.length).fill('');
+            r.forEach(it => {
+              let bestIdx = 0, bestDist = Infinity;
+              for (let c = 0; c < anchors.length; c++) {
+                const dist = Math.abs(it.cx - anchors[c].cx);
+                if (dist < bestDist) { bestDist = dist; bestIdx = c; }
+              }
+              cells[bestIdx] = cells[bestIdx] ? `${cells[bestIdx]} ${it.text}` : it.text;
+            });
+            return cells;
+          });
+          tables.push(grid);
+          grid.forEach(row => lines.push(row.filter(Boolean).join(' | ')));
+          currentTableRows = [];
+        };
 
         for (const r of rows) {
           const isRtl = r.some(item => isArabic(item.text));
@@ -6587,25 +6658,18 @@
             }
           }
           const lineText = r.map(item => item.text).join(' ');
-          if (!isTableRow && currentTableData.length > 0 && (/\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b/.test(lineText) || /^\d{1,3}\b/.test(lineText))) {
+          if (!isTableRow && currentTableRows.length > 0 && (/\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b/.test(lineText) || /^\d{1,3}\b/.test(lineText))) {
             isTableRow = true;
           }
 
           if (isTableRow) {
-            currentTableData.push(r.map(item => item.text));
+            currentTableRows.push(r);
           } else {
-            if (currentTableData.length > 0) {
-              if (currentTableData.length > 1) tables.push(currentTableData);
-              else lines.push(currentTableData[0].join(' | '));
-              currentTableData = [];
-            }
+            flushTable();
             lines.push(lineText);
           }
         }
-        if (currentTableData.length > 0) {
-          if (currentTableData.length > 1) tables.push(currentTableData);
-          else lines.push(currentTableData[0].join(' | '));
-        }
+        flushTable();
         return { tables, lines, rawText: lines.join('\n') };
       },
 
@@ -6629,6 +6693,79 @@
           .toLowerCase()
           .replace(/\s+/g, ' ')
           .trim();
+      },
+
+      // Dot-insensitive Arabic consonant skeleton for high-recall OCR matching against class rosters
+      arabicSkeleton(str) {
+        return this.normalizeMatchText(str)
+          .replace(/[بتثنيى]/g, 'ب')
+          .replace(/[جحخ]/g, 'ح')
+          .replace(/[دذ]/g, 'د')
+          .replace(/[رز]/g, 'ر')
+          .replace(/[سش]/g, 'س')
+          .replace(/[صض]/g, 'ص')
+          .replace(/[طظ]/g, 'ط')
+          .replace(/[عغ]/g, 'ع')
+          .replace(/[فق]/g, 'ف');
+      },
+
+      // Deterministic Arabic OCR refinement for Algerian student rosters & headers
+      refineArabicOcrCell(str, colType = 'name') {
+        let s = this.normalizeDigits(str)
+          .replace(/[\u200B-\u200F\u202A-\u202E\u0640]/g, '')
+          .replace(/[•~_]/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (!s || !/[\u0600-\u06FF]/.test(s)) return s;
+
+        if (colType === 'header') {
+          s = s
+            .replace(/الزق|الرق(?=\s|$)/g, 'الرقم')
+            .replace(/القلب\s*و\s*ال[إا]سم/g, 'اللقب و الإسم')
+            .replace(/ال[إا]زداد|ال[إا]زادية|الازادية/g, 'الازدياد');
+          return s;
+        }
+
+        if (colType === 'extra') {
+          s = s
+            .replace(/عين الدفلي/g, 'عين الدفلى')
+            .replace(/خميس ملياته?/g, 'خميس مليانة')
+            .replace(/\bمليان[هة]?\b|\bملياته\b/g, 'مليانة')
+            .replace(/الازه\s+رهي/g, 'الأزهرية');
+          return s;
+        }
+
+        // Student name refinements (strictly safe high-confidence Algerian Arabic patterns)
+        s = s
+          .replace(/فاطم[هة]\s*الزهر[اه]+/g, 'فاطمة الزهراء')
+          .replace(/قطر\s*الندي/g, 'قطر الندى')
+          .replace(/باسمين/g, 'ياسمين')
+          .replace(/رحماتي/g, 'رحماني')
+          .replace(/\bفاطمه\b/g, 'فاطمة')
+          .replace(/\bامين[هة]\b/g, 'أمينة')
+          .replace(/\bامنه\b/g, 'آمنة')
+          .replace(/\bخديجه\b/g, 'خديجة')
+          .replace(/\bعائشه\b/g, 'عائشة')
+          .replace(/\bسميه\b/g, 'سمية')
+          .replace(/\bساره\b/g, 'سارة')
+          .replace(/\bحوريه\b/g, 'حورية')
+          .replace(/\bاميره\b/g, 'أميرة')
+          .replace(/\bمروي\b/g, 'مروى')
+          .replace(/\bسلمي\b/g, 'سلمى')
+          .replace(/\bهدي\b/g, 'هدى')
+          .replace(/\bليلي\b/g, 'ليلى')
+          .replace(/\bند[ي]\b/g, 'ندى')
+          .replace(/\bبشري\b/g, 'بشرى')
+          .replace(/\bذكري\b/g, 'ذكرى')
+          .replace(/\bيسري\b/g, 'يسرى')
+          .replace(/\bتقوي\b/g, 'تقوى')
+          .replace(/\bنجوي\b/g, 'نجوى')
+          .replace(/\bاروي\b/g, 'أروى')
+          .replace(/\bموسي\b/g, 'موسى')
+          .replace(/\bعيسي\b/g, 'عيسى')
+          .replace(/\bمصطفي\b/g, 'مصطفى')
+          .replace(/\bيحي\b/g, 'يحيى');
+        return s.replace(/\s+/g, ' ').trim();
       },
 
       levenshtein(a, b) {
@@ -7227,15 +7364,22 @@
             }
           }
 
-          // Final validation: skip ghost/non-student rows (e.g., pure numbers or 1-char artifacts)
-          if (!rawName || /^[\d\s\/.-]+$/.test(rawName) || rawName.length < 2) continue;
+          // Refine Arabic text deterministically before validation
+          rawName = this.refineArabicOcrCell(rawName, 'name');
+
+          // Keep rows with valid DOB even if an English-only OCR engine (e.g. NVIDIA) couldn't read Arabic names
+          const hasValidDob = Boolean(this.normalizeDob(rawDob));
+          if (!rawName || /^[\d\s\/.-]+$/.test(rawName) || rawName.length < 2) {
+            if (!hasValidDob) continue;
+            rawName = '—';
+          }
 
           // Collect extra named columns into customFields
           const extra = {};
           for (let c = 0; c < maxCols; c++) {
             if (!used.has(c) && row[c]) {
-              const colTitle = (hasHeader && headerRow[c]) ? headerRow[c] : `Col_${c + 1}`;
-              extra[colTitle] = row[c];
+              const colTitle = (hasHeader && headerRow[c]) ? this.refineArabicOcrCell(headerRow[c], 'header') : `Col_${c + 1}`;
+              extra[colTitle] = this.refineArabicOcrCell(row[c], 'extra');
             }
           }
 
@@ -7378,9 +7522,9 @@
             this.setProgress(85, 'Reconstruction du tableau...');
             extracted = this.reconstructTableExtractorDoc(detections, ocrImg.height, ocrImg.width);
           } else {
-            // ── Baidu PaddleOCR Layout Parsing (tableextractor fast pipeline) ──
+            // ── Baidu PaddleOCR Layout Parsing (upscaled minTargetDim=1350 + non-destructive dots) ──
             this.setProgress(15, 'Préparation image (Baidu)...');
-            const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 1200000, enhancePhoto);
+            const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 1200000, enhancePhoto, 1350);
             this.startSmoothProgress(25, 80, 'Analyse PaddleOCR (Baidu)...', 450);
             const resp = await fetch(`${proxyUrl}/baidu-paddleocr`, {
               method: 'POST',
@@ -7406,8 +7550,14 @@
           this.setProgress(92, 'Alignement et validation...');
           const mapped = this.mapExtractedToPredefined(extracted.tables, extracted.lines || [], scanMode);
 
+          const hasArabicRaw = /[\u0600-\u06FF]/.test(extracted.rawText || '');
+          const unreadableNameCount = mapped.rows.filter(r => !r.name || r.name === '—' || r.name.length < 4 || !/[\u0600-\u06FF]/.test(r.name) && (r.warnings || []).some(w => w.includes('Nom'))).length;
+          const nvidiaArabicLimitation = modelChoice === 'nvidia_paddleocr' && !hasArabicRaw && (mapped.rows.length === 0 || unreadableNameCount >= Math.max(2, Math.ceil(mapped.rows.length * 0.45)));
+
           this.lastResult = {
+            modelChoice,
             modelUsed: modelLabel,
+            nvidiaArabicLimitation,
             rawLines: extracted.lines,
             rawText: extracted.rawText,
             comparisonNotes: mapped.notes,
@@ -7421,7 +7571,7 @@
           this.setProgress(100, 'Terminé !');
           await new Promise(r => setTimeout(r, 220));
           this.renderResults();
-          showToast('Extraction terminée !');
+          showToast(nvidiaArabicLimitation ? 'NVIDIA : écriture arabe non supportée, passez sur Baidu' : 'Extraction terminée !');
         } catch (err) {
           this.stopSmoothProgress();
           console.error('Scan error:', err);
@@ -7433,11 +7583,17 @@
         }
       },
 
+      retryWithBaidu() {
+        const sel = document.getElementById('scanModelChoice');
+        if (sel) sel.value = 'baidu_paddleocr';
+        this.analyzeImage();
+      },
+
       fuzzyMatchStudentId(name, num) {
         if (!currentClass) return '';
         const students = db.getStudents(currentClass);
         const norm = this.normalizeMatchText(name);
-        if (!norm) {
+        if (!norm || norm === '—') {
           if (num !== null && num !== undefined && num !== '') {
             const byNum = students.find(s => Number(s.num) === Number(num));
             if (byNum) return byNum.id;
@@ -7449,7 +7605,14 @@
         const exact = students.find(s => this.normalizeMatchText(s.name) === norm);
         if (exact) return exact.id;
 
-        // 2. Reversed word order match (e.g. "Nom Prénom" vs "Prénom Nom")
+        // 2. Arabic consonant skeleton match (handles OCR dot confusion like ي/ب/ت/ث/ن)
+        const skel = this.arabicSkeleton(name);
+        if (skel.length >= 4) {
+          const skelMatch = students.find(s => this.arabicSkeleton(s.name) === skel);
+          if (skelMatch) return skelMatch.id;
+        }
+
+        // 3. Reversed word order match (e.g. "Nom Prénom" vs "Prénom Nom")
         const tokens = norm.split(' ').filter(t => t.length > 1);
         const revNorm = [...tokens].reverse().join(' ');
         if (revNorm && revNorm !== norm) {
@@ -7457,20 +7620,25 @@
           if (revMatch) return revMatch.id;
         }
 
-        // 3. Partial containment match
+        // 4. Partial containment match
         const partial = students.find(s => {
           const sn = this.normalizeMatchText(s.name);
           return sn && (sn.includes(norm) || norm.includes(sn));
         });
         if (partial) return partial.id;
 
-        // 4. Token overlap + Levenshtein OCR-typo tolerance
+        // 5. Token overlap + skeleton Levenshtein OCR-typo tolerance
+        const skelTokens = skel.split(' ').filter(t => t.length > 1);
         let bestId = '', bestScore = 0;
         for (const s of students) {
           const sn = this.normalizeMatchText(s.name);
           if (!sn) continue;
           const sTokens = sn.split(' ').filter(t => t.length > 1);
-          const hits = tokens.filter(t => sTokens.some(st => st === t || this.levenshtein(st, t) <= 1)).length;
+          const sSkelTokens = this.arabicSkeleton(s.name).split(' ').filter(t => t.length > 1);
+          const hits = tokens.filter((t, ti) => {
+            const skT = skelTokens[ti] || '';
+            return sTokens.some((st, si) => st === t || this.levenshtein(st, t) <= 1 || (skT && sSkelTokens[si] === skT));
+          }).length;
           const ratio = hits / Math.max(tokens.length, sTokens.length, 1);
           const numBonus = (num !== null && Number(s.num) === Number(num)) ? 0.25 : 0;
           const total = ratio + numBonus;
@@ -7481,7 +7649,10 @@
         if (norm.length >= 4 && norm.length <= 36) {
           let closeId = '', minDist = 3;
           for (const s of students) {
-            const d = this.levenshtein(norm, this.normalizeMatchText(s.name));
+            const d = Math.min(
+              this.levenshtein(norm, this.normalizeMatchText(s.name)),
+              this.levenshtein(skel, this.arabicSkeleton(s.name))
+            );
             if (d < minDist) { minDist = d; closeId = s.id; }
           }
           if (closeId) return closeId;
@@ -7534,6 +7705,9 @@
         if (valStrip) {
           const val = data.validation || {};
           const badges = [];
+          if (data.nvidiaArabicLimitation) {
+            badges.push(`<div class="w-full p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2"><span><strong>NVIDIA PaddleOCR</strong> gère uniquement les listes en français/latin (alphabet arabe non supporté par son serveur). Seuls les N° et dates ont été lus.</span><button type="button" onclick="TableScannerManager.retryWithBaidu()" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] shrink-0">Relancer avec Baidu (Arabe)</button></div>`);
+          }
           if (val.declaredTotal !== null && val.declaredTotal !== undefined) {
             const ok = val.declaredTotal === this.editableRows.length;
             badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300'}">${ok ? '✓' : '⚠'} Total : ${this.editableRows.length}/${val.declaredTotal}</span>`);
