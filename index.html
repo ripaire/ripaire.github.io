@@ -166,7 +166,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col pb-24 sm:pb-12 transition-colors duration-200">
+<body class="bg-slate-100 dark:bg-[#090d16] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
   <!-- PRINTABLE OFFICIAL SHEET AREA -->
   <div id="printableArea" class="hidden p-6 text-black bg-white">
@@ -191,10 +191,12 @@
   </div>
 
   <!-- MANDATORY AUTHENTICATION GATE (Blocks all app access until signed in) -->
-  <div id="authGateScreen" class="min-h-screen relative flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-100 via-indigo-50/60 to-sky-50 dark:from-[#060913] dark:via-[#0b1120] dark:to-[#0f172a] overflow-hidden">
-    <!-- Subtle decorative background orbs -->
-    <div class="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/15 dark:bg-indigo-600/20 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-500/15 dark:bg-sky-500/15 blur-3xl"></div>
+  <div id="authGateScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-gradient-to-br from-slate-100 via-indigo-50/60 to-sky-50 dark:from-[#060913] dark:via-[#0b1120] dark:to-[#0f172a] overflow-y-auto">
+    <!-- Subtle decorative background orbs inside overflow-hidden container -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+      <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-indigo-500/15 dark:bg-indigo-600/20 blur-3xl"></div>
+      <div class="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-500/15 dark:bg-sky-500/15 blur-3xl"></div>
+    </div>
 
     <div class="relative w-full max-w-md bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden animate-pop">
       <!-- Top Gradient Accent Strip -->
@@ -316,7 +318,7 @@
   </div>
 
   <!-- AUTHENTICATED APP SHELL (Hidden until signed in) -->
-  <div id="authenticatedAppShell" class="hidden flex-1 flex flex-col">
+  <div id="authenticatedAppShell" class="hidden flex-1 flex flex-col pb-24 sm:pb-12">
   <!-- CLEAN, UNCLUTTERED HEADER -->
   <header id="appHeader" class="sticky top-0 z-40 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-xs">
     <div class="max-w-3xl mx-auto px-3 sm:px-5">
@@ -1907,18 +1909,14 @@
             <div>
               <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Modèle</label>
               <select id="scanModelChoice" class="input-field !h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                <option value="vision_ocr">Gemma 4 Vision (Arabe · IA)</option>
-                <option value="baidu_paddleocr">PaddleOCR (Baidu)</option>
+                <option value="baidu_paddleocr" selected>PaddleOCR (Baidu)</option>
+                <option value="nvidia_paddleocr">PaddleOCR (NVIDIA)</option>
               </select>
             </div>
             <div class="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
               <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
                 <input type="checkbox" id="scanEnhanceOpt" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
                 <span>Améliorer contraste</span>
-              </label>
-              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
-                <input type="checkbox" id="scanDeskewOpt" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
-                <span>Redresser page</span>
               </label>
             </div>
           </div>
@@ -4754,11 +4752,13 @@
         if (state === 'authenticated') {
           gate.classList.add('hidden');
           shell.classList.remove('hidden');
+          document.body.classList.remove('overflow-hidden');
         } else {
           shell.classList.add('hidden');
           gate.classList.remove('hidden');
           loading.classList.toggle('hidden', state !== 'loading');
           controls.classList.toggle('hidden', state !== 'login');
+          document.body.classList.add('overflow-hidden');
         }
       },
 
@@ -6506,40 +6506,107 @@
         return this.encodeCanvasToLimit(baseCanvas, maxBase64Chars, enhance);
       },
 
-      // Split tall/dense sheets into 2 overlapping high-res strips under NVIDIA 175KB inline limit
-      async prepareNvidiaSlices(blob, enhance = true) {
-        const bitmap = await this.decodeBitmap(blob);
-        const scale = Math.min(1, 1900 / Math.max(bitmap.width, bitmap.height));
-        const fullW = Math.max(1, Math.round(bitmap.width * scale));
-        const fullH = Math.max(1, Math.round(bitmap.height * scale));
-        const fullCanvas = document.createElement('canvas');
-        fullCanvas.width = fullW;
-        fullCanvas.height = fullH;
-        fullCanvas.getContext('2d').drawImage(bitmap, 0, 0, fullW, fullH);
-        if (typeof bitmap.close === 'function') bitmap.close();
-
-        // Try crisp full image first if it fits well without downscaling below 1100px
-        const single = this.encodeCanvasToLimit(fullCanvas, 174000, enhance);
-        if (single.height >= fullH * 0.85 && single.width >= 950 && fullH <= fullW * 1.15) {
-          return { fullW: single.width, fullH: single.height, slices: [{ ...single, yOffset: 0, globalH: single.height, globalW: single.width }] };
+      // Direct JS port of tableextractor/_reconstruct_document for fast NVIDIA PaddleOCR extraction
+      reconstructTableExtractorDoc(textDetections, imgHeight, imgWidth) {
+        const textsWithBoxes = [];
+        for (const det of (textDetections || [])) {
+          let text = det?.text;
+          if (!text && det?.text_prediction) text = det.text_prediction.text || '';
+          if (!text) continue;
+          const box = det.box || det.bounding_box || det.points;
+          if (!box) continue;
+          let cx = 0, cy = 0;
+          if (Array.isArray(box) && box.length >= 4) {
+            if (Array.isArray(box[0]) && box[0].length >= 2) {
+              cy = box.reduce((s, p) => s + p[1], 0) / box.length;
+              cx = box.reduce((s, p) => s + p[0], 0) / box.length;
+            } else if (typeof box[0] === 'object') {
+              cy = box.reduce((s, p) => s + (p.y || 0), 0) / box.length;
+              cx = box.reduce((s, p) => s + (p.x || 0), 0) / box.length;
+            } else if (typeof box[0] === 'number') {
+              let sy = 0, sx = 0, n = 0;
+              for (let i = 0; i + 1 < box.length; i += 2) { sx += box[i]; sy += box[i + 1]; n++; }
+              if (n > 0) { cy = sy / n; cx = sx / n; }
+            }
+          } else if (typeof box === 'object') {
+            if (Array.isArray(box.points) && box.points.length >= 4) {
+              const pts = box.points;
+              if (typeof pts[0] === 'object' && !Array.isArray(pts[0])) {
+                cy = pts.reduce((s, p) => s + (p.y || 0), 0) / pts.length;
+                cx = pts.reduce((s, p) => s + (p.x || 0), 0) / pts.length;
+              } else if (Array.isArray(pts[0])) {
+                cy = pts.reduce((s, p) => s + p[1], 0) / pts.length;
+                cx = pts.reduce((s, p) => s + p[0], 0) / pts.length;
+              }
+            } else if (box.top_left && box.bottom_right) {
+              cy = (box.top_left.y + box.bottom_right.y) / 2;
+              cx = (box.top_left.x + box.bottom_right.x) / 2;
+            }
+          }
+          if (cy <= 1.05 && cx <= 1.05) {
+            cy *= (imgHeight || 1000);
+            cx *= (imgWidth || 1000);
+          }
+          textsWithBoxes.push({ text: String(text).trim(), cy, cx });
         }
+        if (textsWithBoxes.length === 0) return { tables: [], lines: [], rawText: '' };
 
-        // High-density / tall sheet -> 2 overlapping crisp slices (0..56% and 44..100%)
-        const splitSpecs = [
-          { y0: 0, h: Math.round(fullH * 0.56) },
-          { y0: Math.round(fullH * 0.44), h: fullH - Math.round(fullH * 0.44) }
-        ];
-        const slices = splitSpecs.map(sp => {
-          const c = document.createElement('canvas');
-          c.width = fullW;
-          c.height = Math.max(1, sp.h);
-          c.getContext('2d').drawImage(fullCanvas, 0, sp.y0, fullW, sp.h, 0, 0, fullW, sp.h);
-          const enc = this.encodeCanvasToLimit(c, 174000, enhance);
-          const sliceScaleY = sp.h / enc.height;
-          const sliceScaleX = fullW / enc.width;
-          return { ...enc, yOffset: sp.y0, sliceScaleX, sliceScaleY, globalW: fullW, globalH: fullH };
-        });
-        return { fullW, fullH, slices };
+        textsWithBoxes.sort((a, b) => a.cy - b.cy);
+        const rows = [];
+        let currentRow = [textsWithBoxes[0]];
+        let currentY = textsWithBoxes[0].cy;
+        const threshold = 15;
+        for (let i = 1; i < textsWithBoxes.length; i++) {
+          const item = textsWithBoxes[i];
+          if (Math.abs(item.cy - currentY) > threshold) {
+            rows.push(currentRow);
+            currentRow = [item];
+            currentY = item.cy;
+          } else {
+            currentRow.push(item);
+          }
+        }
+        rows.push(currentRow);
+
+        const isArabic = (t) => /[\u0600-\u06FF]/.test(String(t || ''));
+        const tables = [];
+        const lines = [];
+        let currentTableData = [];
+
+        for (const r of rows) {
+          const isRtl = r.some(item => isArabic(item.text));
+          r.sort((a, b) => isRtl ? (b.cx - a.cx) : (a.cx - b.cx));
+
+          let isTableRow = false;
+          if (r.length > 1) {
+            for (let i = 0; i < r.length - 1; i++) {
+              if (Math.abs(r[i + 1].cx - r[i].cx) > 60) {
+                isTableRow = true;
+                break;
+              }
+            }
+          }
+          const lineText = r.map(item => item.text).join(' ');
+          if (!isTableRow && currentTableData.length > 0 && (/\b\d{4}[/-]\d{1,2}[/-]\d{1,2}\b/.test(lineText) || /^\d{1,3}\b/.test(lineText))) {
+            isTableRow = true;
+          }
+
+          if (isTableRow) {
+            currentTableData.push(r.map(item => item.text));
+          } else {
+            if (currentTableData.length > 0) {
+              if (currentTableData.length > 1) tables.push(currentTableData);
+              else lines.push(currentTableData[0].join(' | '));
+              currentTableData = [];
+            }
+            lines.push(lineText);
+          }
+        }
+        if (currentTableData.length > 0) {
+          if (currentTableData.length > 1) tables.push(currentTableData);
+          else lines.push(currentTableData[0].join(' | '));
+        }
+        return { tables, lines, rawText: lines.join('\n') };
       },
 
       normalizeDigits(str) {
@@ -6796,30 +6863,50 @@
         const fullMd = mdParts.join('\n\n').trim();
         if (!fullMd) return { tables, lines, rawText: '' };
 
-        try {
-          const doc = new DOMParser().parseFromString(fullMd, 'text/html');
-          doc.querySelectorAll('table').forEach(tbl => {
-            const grid = [];
-            tbl.querySelectorAll('tr').forEach((tr, rIdx) => {
-              if (!grid[rIdx]) grid[rIdx] = [];
-              let cIdx = 0;
-              tr.querySelectorAll('th, td').forEach(cell => {
-                while (grid[rIdx][cIdx] !== undefined) cIdx++;
-                const val = (cell.textContent || '').replace(/\s+/g, ' ').trim();
-                const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
-                const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
-                for (let dr = 0; dr < rs; dr++) {
-                  if (!grid[rIdx + dr]) grid[rIdx + dr] = [];
-                  for (let dc = 0; dc < cs; dc++) grid[rIdx + dr][cIdx + dc] = val;
-                }
-                cIdx += cs;
+        let parsedHtmlTables = false;
+        if (typeof DOMParser !== 'undefined') {
+          try {
+            const doc = new DOMParser().parseFromString(fullMd, 'text/html');
+            doc.querySelectorAll('table').forEach(tbl => {
+              const grid = [];
+              tbl.querySelectorAll('tr').forEach((tr, rIdx) => {
+                if (!grid[rIdx]) grid[rIdx] = [];
+                let cIdx = 0;
+                tr.querySelectorAll('th, td').forEach(cell => {
+                  while (grid[rIdx][cIdx] !== undefined) cIdx++;
+                  const val = (cell.textContent || '').replace(/\s+/g, ' ').trim();
+                  const rs = Math.max(1, parseInt(cell.getAttribute('rowspan') || '1', 10) || 1);
+                  const cs = Math.max(1, parseInt(cell.getAttribute('colspan') || '1', 10) || 1);
+                  for (let dr = 0; dr < rs; dr++) {
+                    if (!grid[rIdx + dr]) grid[rIdx + dr] = [];
+                    for (let dc = 0; dc < cs; dc++) grid[rIdx + dr][cIdx + dc] = val;
+                  }
+                  cIdx += cs;
+                });
               });
+              const cleaned = grid.filter(row => Array.isArray(row) && row.some(c => String(c || '').trim() !== ''));
+              if (cleaned.length > 0) {
+                tables.push(cleaned.map(row => row.map(c => String(c || '').trim())));
+                parsedHtmlTables = true;
+              }
             });
-            const cleaned = grid.filter(row => Array.isArray(row) && row.some(c => String(c || '').trim() !== ''));
-            if (cleaned.length > 0) tables.push(cleaned.map(row => row.map(c => String(c || '').trim())));
-          });
-        } catch (err) {
-          console.warn('HTML table parse warning:', err);
+          } catch (err) {
+            console.warn('HTML table parse warning:', err);
+          }
+        }
+        if (!parsedHtmlTables) {
+          const tableMatches = fullMd.match(/<table[^>]*>[\s\S]*?<\/table>/gi) || [];
+          for (const tableHtml of tableMatches) {
+            const grid = [];
+            const trMatches = tableHtml.match(/<tr[^>]*>[\s\S]*?<\/tr>/gi) || [];
+            for (const tr of trMatches) {
+              const tdMatches = tr.match(/<t[hd][^>]*>[\s\S]*?<\/t[hd]>/gi) || [];
+              if (tdMatches.length > 0) {
+                grid.push(tdMatches.map(td => td.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()));
+              }
+            }
+            if (grid.length > 0) tables.push(grid);
+          }
         }
 
         let currentMdTable = [];
@@ -6897,6 +6984,22 @@
         }
         if (tableRows.length === 0) {
           return { detectedMode: scanMode !== 'auto' ? scanMode : 'roster', summary: 'Aucune donnée détectée.', notes, rows: [], classHint };
+        }
+
+        // RTL Table Column Inversion (from tableextractor/_save_table_data):
+        // Reverse columns when an RTL sheet lists columns visually left-to-right ([Observations, ..., N°])
+        const isArabicCell = (t) => /[\u0600-\u06FF]/.test(String(t || ''));
+        const hasArabicTable = tableRows.some(r => r.some(isArabicCell));
+        if (tableRows.length > 0 && tableRows[0].length >= 2) {
+          const firstColNums = tableRows.filter(r => /^\d{1,3}$/.test(this.normalizeDigits(r[0]).trim())).length;
+          const lastColNums = tableRows.filter(r => /^\d{1,3}$/.test(this.normalizeDigits(r[r.length - 1]).trim())).length;
+          const seqHdrRx = /^(?:رقم|الرقم|الزق|الرق|ر\.ت|رت)$/i;
+          const firstColHdr = seqHdrRx.test(String(tableRows[0][0] || '').trim());
+          const lastColHdr = seqHdrRx.test(String(tableRows[0][tableRows[0].length - 1] || '').trim());
+          if ((lastColNums > firstColNums && lastColNums >= 2) || (hasArabicTable && lastColHdr && !firstColHdr)) {
+            tableRows = tableRows.map(r => r.slice().reverse());
+            notes.push('Inversion RTL automatique : colonnes alignées (N° · Nom · Date)');
+          }
         }
 
         const maxCols = Math.max(...tableRows.map(r => r.length));
@@ -7248,87 +7351,44 @@
             'Content-Type': 'application/json'
           };
 
-          const modelChoice = document.getElementById('scanModelChoice')?.value || 'vision_ocr';
+          const modelChoice = document.getElementById('scanModelChoice')?.value || 'baidu_paddleocr';
           const enhancePhoto = document.getElementById('scanEnhanceOpt')?.checked ?? true;
-          const deskewPage = document.getElementById('scanDeskewOpt')?.checked ?? true;
-          const isVisionAi = modelChoice === 'vision_ocr' || modelChoice === 'gemini_vision';
           const scanMode = this.preferredMode || 'auto';
           let extracted = { tables: [], lines: [], rawText: '' };
-          const modelLabel = isVisionAi ? 'Gemma 4 Vision (IA)' : 'PaddleOCR (Baidu)';
+          const modelLabel = modelChoice === 'nvidia_paddleocr' ? 'PaddleOCR (NVIDIA)' : 'PaddleOCR (Baidu)';
 
-          if (isVisionAi) {
-            // ── Gemma 4 26B Vision (Cloudflare Workers AI): structured JSON for Arabic RTL tables ──
-            this.setProgress(14, 'Préparation image (Gemma 4 Vision)...');
-            const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 1400000, enhancePhoto);
-            this.startSmoothProgress(22, 88, 'Analyse Gemma 4 Vision (arabe)...', 1600);
-            const visionSchema = {
-              type: 'object',
-              properties: {
-                class_name: { type: 'string' },
-                declared_total: { type: 'integer' },
-                students: {
-                  type: 'array',
-                  items: {
-                    type: 'object',
-                    properties: {
-                      row_number: { type: 'integer' },
-                      full_name: { type: 'string' },
-                      date_of_birth: { type: 'string' },
-                      place_of_birth: { type: 'string' },
-                      is_repeating: { type: 'boolean' },
-                      notes: { type: 'string' }
-                    },
-                    required: ['row_number', 'full_name']
-                  }
-                }
-              },
-              required: ['students']
-            };
-            const resp = await fetch(`${proxyUrl}/vision-ocr`, {
+          if (modelChoice === 'nvidia_paddleocr') {
+            // ── NVIDIA PaddleOCR (tableextractor single-pass fast pipeline) ──
+            this.setProgress(15, 'Préparation image (NVIDIA)...');
+            const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 175000, enhancePhoto);
+            this.startSmoothProgress(25, 80, 'Analyse PaddleOCR (NVIDIA)...', 400);
+            const resp = await fetch(`${proxyUrl}/paddleocr`, {
               method: 'POST',
               headers: authHeaders,
               body: JSON.stringify({
-                imageBase64: ocrImg.base64,
-                mimeType: 'image/jpeg',
-                schema: visionSchema
+                input: [{ type: 'image_url', url: `data:image/jpeg;base64,${ocrImg.base64}` }]
               })
             });
             const data = await resp.json().catch(() => ({}));
             this.stopSmoothProgress();
-            if (!resp.ok) throw new Error(data.detail || `Gemma 4 Vision HTTP ${resp.status}`);
-            // Convert structured JSON output to table rows for mapExtractedToPredefined
-            const students = data?.students || [];
-            const classNameHint = (data?.class_name || '').trim();
-            const declaredTotal = data?.declared_total || null;
-            const tableRows = [
-              ['الرقم', 'اللقب و الاسم', 'تاريخ الازدياد', 'مكان الازدياد', 'الإعادة', 'ملاحظات'],
-              ...students.map(s => [
-                String(s.row_number || ''),
-                s.full_name || '',
-                s.date_of_birth || '',
-                s.place_of_birth || '',
-                s.is_repeating ? 'معيدة' : '',
-                s.notes || ''
-              ])
-            ];
-            extracted = {
-              tables: [tableRows],
-              lines: classNameHint ? [`لقسم ${classNameHint}`] : [],
-              rawText: students.map(s => `${s.row_number}. ${s.full_name}`).join('\n'),
-              _visionDeclaredTotal: declaredTotal,
-              _visionClassHint: classNameHint
-            };
+            if (!resp.ok) {
+              throw new Error(data.detail || `PaddleOCR NVIDIA HTTP ${resp.status}`);
+            }
+            const detections = data?.data?.[0]?.text_detections || [];
+            this.setProgress(85, 'Reconstruction du tableau...');
+            extracted = this.reconstructTableExtractorDoc(detections, ocrImg.height, ocrImg.width);
           } else {
+            // ── Baidu PaddleOCR Layout Parsing (tableextractor fast pipeline) ──
+            this.setProgress(15, 'Préparation image (Baidu)...');
             const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 1200000, enhancePhoto);
-            this.setProgress(22, 'Envoi vers PaddleOCR...');
-            this.startSmoothProgress(28, 75, 'Analyse PaddleOCR (Baidu)...');
+            this.startSmoothProgress(25, 80, 'Analyse PaddleOCR (Baidu)...', 450);
             const resp = await fetch(`${proxyUrl}/baidu-paddleocr`, {
               method: 'POST',
               headers: authHeaders,
               body: JSON.stringify({
                 file: ocrImg.base64,
                 fileType: 1,
-                useDocOrientationClassify: false,  // classifier too slow (~50s) for school sheets; client-side deskew is used instead
+                useDocOrientationClassify: false,
                 useDocUnwarping: false,
                 useChartRecognition: false
               })
@@ -7338,18 +7398,13 @@
             if (!resp.ok || (data.errorCode && data.errorCode !== 0)) {
               throw new Error(data.errorMsg || data.detail || `PaddleOCR Baidu HTTP ${resp.status}`);
             }
-            this.setProgress(80, 'Extraction des tableaux...');
+            this.setProgress(85, 'Extraction des tableaux...');
             const layouts = data?.result?.layoutParsingResults || [];
             extracted = this.parseBaiduLayoutResults(layouts);
           }
 
-          this.setProgress(92, 'Comparaison et validation...');
-          // For Vision AI: inject declared total into lines so totalRx can find it
-          const linesForMapping = [...(extracted.lines || [])];
-          if (extracted._visionDeclaredTotal) {
-            linesForMapping.push(`عدد التلاميذ : ${extracted._visionDeclaredTotal}`);
-          }
-          const mapped = this.mapExtractedToPredefined(extracted.tables, linesForMapping, scanMode);
+          this.setProgress(92, 'Alignement et validation...');
+          const mapped = this.mapExtractedToPredefined(extracted.tables, extracted.lines || [], scanMode);
 
           this.lastResult = {
             modelUsed: modelLabel,
@@ -7357,7 +7412,7 @@
             rawText: extracted.rawText,
             comparisonNotes: mapped.notes,
             summary: mapped.summary,
-            classHint: mapped.classHint || extracted._visionClassHint || '',
+            classHint: mapped.classHint || '',
             validation: mapped.validation || null
           };
           this.detectedMode = mapped.detectedMode;
