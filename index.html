@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <!-- SheetJS for Excel (.xlsx/.xls/.csv) export and import -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- PDF.js for direct lossless UTF-8 digital PDF table import -->
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <!-- Firebase SDK (Compat v10 for single-file client Auth & Firestore Sync) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -536,7 +538,7 @@
           <div class="flex flex-wrap items-center justify-center gap-2">
             <button onclick="openImportConfirmModal()" class="btn bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
               <i class="fa-solid fa-file-excel"></i>
-              <span>Importer Excel / CSV</span>
+              <span>Importer Excel / PDF</span>
             </button>
             <button onclick="openAddStudentModal()" class="btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
               <i class="fa-solid fa-user-plus"></i>
@@ -611,7 +613,7 @@
   </div> <!-- End #authenticatedAppShell -->
 
   <!-- Hidden Global File Inputs -->
-  <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv" class="hidden" onchange="handleFileSelect(event)">
+  <input type="file" id="excelFileInput" accept=".xlsx, .xls, .csv, .pdf" class="hidden" onchange="handleFileSelect(event)">
   <input type="file" id="dbFileInput" accept=".json, .txt" class="hidden" onchange="handleDbFileImport(event)">
 
   <!-- ========================================================================= -->
@@ -939,12 +941,12 @@
         </div>
         <div class="p-3 rounded-lg bg-slate-50 dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 space-y-1.5">
           <label class="block text-[11px] font-bold text-indigo-600 dark:text-indigo-400 uppercase">
-            <i class="fa-solid fa-file-excel mr-1"></i> Fichier Excel / CSV (Optionnel)
+            <i class="fa-solid fa-file-excel mr-1"></i> Fichier Excel / PDF (Optionnel)
           </label>
           <p class="text-[10px] text-slate-500 dark:text-slate-400">
             Aucun modèle requis : vous choisirez librement les colonnes à importer à l'étape suivante.
           </p>
-          <input type="file" id="newClassExcelFile" accept=".xlsx, .xls, .csv" onchange="autoFillClassNameFromFile(this)" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-950/70 dark:file:text-indigo-300 cursor-pointer">
+          <input type="file" id="newClassExcelFile" accept=".xlsx, .xls, .csv, .pdf" onchange="autoFillClassNameFromFile(this)" class="w-full text-[11px] text-slate-500 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-950/70 dark:file:text-indigo-300 cursor-pointer">
         </div>
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
           <button type="button" onclick="closeAddClassModal()" class="btn bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300">Annuler</button>
@@ -1189,9 +1191,9 @@
         <div class="w-11 h-11 rounded-xl bg-indigo-100 dark:bg-indigo-950/80 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-base">
           <i class="fa-solid fa-file-import"></i>
         </div>
-        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Importer un fichier Excel / CSV</h3>
+        <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Importer un fichier Excel / PDF</h3>
         <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Sélectionnez n'importe quel fichier (<b>.xlsx, .xls, .csv</b>) pour <b id="confirmImportClass" class="text-indigo-600 dark:text-indigo-400 font-ar"></b>. Vous choisirez ensuite les colonnes à importer.
+          Sélectionnez un fichier (<b>.xlsx, .xls, .csv, .pdf</b>) pour <b id="confirmImportClass" class="text-indigo-600 dark:text-indigo-400 font-ar"></b>.
         </p>
       </div>
       <div class="p-3 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 grid grid-cols-2 gap-2">
@@ -1900,23 +1902,24 @@
             </div>
           </div>
 
-          <!-- Target & Model -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 border-t border-slate-100 dark:border-slate-800">
-            <div>
-              <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Cible</label>
-              <select id="scanTargetMode" class="input-field !h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                <option value="auto">Auto</option>
-                <option value="roster">Liste d'élèves</option>
-                <option value="attendance">Appel</option>
-                <option value="merit">Mérite</option>
-              </select>
-            </div>
+          <!-- Model & Image Enhancement -->
+          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
             <div>
               <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Modèle</label>
               <select id="scanModelChoice" class="input-field !h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
                 <option value="baidu_paddleocr">PaddleOCR (Baidu)</option>
                 <option value="nvidia_paddleocr">PaddleOCR (NVIDIA)</option>
               </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="scanEnhanceOpt" checked class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+                <span>Améliorer contraste</span>
+              </label>
+              <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                <input type="checkbox" id="scanDeskewOpt" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                <span>Redresser page</span>
+              </label>
             </div>
           </div>
 
@@ -1986,6 +1989,9 @@
                 </div>
               </div>
             </div>
+
+            <!-- Sanity Checks & Validation Strip -->
+            <div id="scanValidationStrip" class="hidden flex flex-wrap items-center gap-1.5"></div>
 
             <!-- Editable Predefined Table -->
             <div id="scanMappedTableContainer" class="overflow-x-auto max-h-64 rounded-lg border border-slate-200 dark:border-slate-800"></div>
@@ -3119,7 +3125,7 @@
     function autoFillClassNameFromFile(inputEl) {
       const nameInput = document.getElementById('newClassName');
       if (inputEl.files && inputEl.files[0] && !nameInput.value.trim()) {
-        const cleanName = inputEl.files[0].name.replace(/\.(xlsx|xls|csv)$/i, '').replace(/[_-]+/g, ' ').trim();
+        const cleanName = inputEl.files[0].name.replace(/\.(xlsx|xls|csv|pdf)$/i, '').replace(/[_-]+/g, ' ').trim();
         nameInput.value = cleanName;
       }
     }
@@ -3289,7 +3295,87 @@
       event.target.value = '';
     }
 
+    async function processPdfFileObject(file, autoReplace) {
+      if (typeof pdfjsLib === 'undefined') {
+        showToast('Module PDF.js indisponible (vérifiez la connexion)', 'error');
+        return;
+      }
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+      try {
+        const buf = await file.arrayBuffer();
+        const pdfDoc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+        const allTextItems = [];
+        let yOffset = 0;
+        let maxPageW = 800;
+
+        for (let p = 1; p <= pdfDoc.numPages; p++) {
+          const page = await pdfDoc.getPage(p);
+          const vp = page.getViewport({ scale: 1.5 });
+          maxPageW = Math.max(maxPageW, vp.width);
+          const tc = await page.getTextContent();
+          for (const item of (tc.items || [])) {
+            const txt = String(item.str || '').replace(/\s+/g, ' ').trim();
+            if (!txt) continue;
+            const x = (item.transform?.[4] ?? 0) * 1.5;
+            const yTop = vp.height - ((item.transform?.[5] ?? 0) * 1.5);
+            const h = Math.max(10, Math.abs(item.height || item.transform?.[3] || 11) * 1.5);
+            const w = Math.max(6, Math.abs(item.width || txt.length * 6) * 1.5);
+            allTextItems.push({
+              text: txt,
+              box: [[x, yOffset + yTop - h], [x + w, yOffset + yTop - h], [x + w, yOffset + yTop], [x, yOffset + yTop]]
+            });
+          }
+          yOffset += vp.height + 20;
+        }
+
+        // Digital PDF detected -> reconstruct table losslessly without AI/OCR
+        if (allTextItems.length >= 8) {
+          const recon = TableScannerManager.reconstructPaddleOcrBlocks(allTextItems, yOffset || 1000, maxPageW, true);
+          let rows = [];
+          if (recon.tables.length > 0) {
+            const bestTbl = recon.tables.reduce((best, cur) => (cur.length > best.length ? cur : best), []);
+            rows = bestTbl.slice();
+          } else {
+            rows = recon.lines.map(l => l.split(/\s*\|\s*/).filter(Boolean)).filter(r => r.length > 0);
+          }
+          if (rows.length > 0) {
+            const sheetName = 'PDF_Numérique';
+            const ws = XLSX.utils.aoa_to_sheet(rows);
+            currentWorkbook = { SheetNames: [sheetName], Sheets: { [sheetName]: ws } };
+            document.getElementById('excelSheetSelect').innerHTML = `<option value="0">${sheetName}</option>`;
+            document.getElementById('replaceExistingClassRoster').checked = !!autoReplace;
+            loadSelectedExcelSheet(0);
+            document.getElementById('excelMappingModal').classList.remove('hidden');
+            showToast(`PDF numérique extrait sans OCR (${rows.length} lignes)`);
+            return;
+          }
+        }
+
+        // Scanned image PDF -> render page 1 at high DPI and send to PaddleOCR Scanner
+        const page1 = await pdfDoc.getPage(1);
+        const vp = page1.getViewport({ scale: 2.2 });
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(vp.width);
+        canvas.height = Math.round(vp.height);
+        await page1.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+        if (blob) {
+          openScanTableModal('roster');
+          TableScannerManager.setCapturedImage(blob, file.name);
+          showToast('PDF scanné détecté → prêt pour PaddleOCR');
+        }
+      } catch (err) {
+        console.error('PDF parse error:', err);
+        showToast('Erreur de lecture du PDF', 'error');
+      }
+    }
+
     function processExcelFileObject(file, autoReplace) {
+      if (!file) return;
+      if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+        processPdfFileObject(file, autoReplace);
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
@@ -6257,6 +6343,7 @@
       lastResult: null,
       editableRows: [],
       detectedMode: 'roster',
+      preferredMode: 'auto',
       progressTimer: null,
 
       getServerUrl() {
@@ -6331,12 +6418,11 @@
         }
       },
 
-      async prepareBase64Jpeg(blob, maxBase64Chars = 175000) {
-        let bitmap = null;
+      async decodeBitmap(blob) {
         try {
-          bitmap = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+          return await createImageBitmap(blob, { imageOrientation: 'from-image' });
         } catch (_) {
-          bitmap = await new Promise((resolve, reject) => {
+          return await new Promise((resolve, reject) => {
             const img = new Image();
             const url = URL.createObjectURL(blob);
             img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
@@ -6344,10 +6430,48 @@
             img.src = url;
           });
         }
-        const origW = bitmap.width;
-        const origH = bitmap.height;
-        let ratio = Math.min(1, 1800 / Math.max(origW, origH));
-        let quality = 0.85;
+      },
+
+      // Lightweight Canvas grayscale + adaptive percentile contrast stretch (no OpenCV needed)
+      enhanceCanvasImage(ctx, w, h) {
+        const imgData = ctx.getImageData(0, 0, w, h);
+        const d = imgData.data;
+        const hist = new Uint32Array(256);
+        const lum = new Uint8Array(w * h);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          const y = Math.round(0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]);
+          lum[p] = y;
+          hist[y]++;
+        }
+        const total = w * h;
+        let acc = 0, pLow = 0, pHigh = 255;
+        for (let v = 0; v < 256; v++) {
+          acc += hist[v];
+          if (acc >= total * 0.025) { pLow = v; break; }
+        }
+        acc = 0;
+        for (let v = 255; v >= 0; v--) {
+          acc += hist[v];
+          if (acc >= total * 0.06) { pHigh = v; break; }
+        }
+        const span = Math.max(24, pHigh - pLow);
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+          let norm = (lum[p] - pLow) / span;
+          if (norm < 0) norm = 0;
+          else if (norm > 1) norm = 1;
+          const boosted = norm > 0.72
+            ? 255
+            : Math.max(0, Math.min(255, Math.round(Math.pow(norm, 1.25) * 255)));
+          d[i] = d[i + 1] = d[i + 2] = boosted;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      },
+
+      encodeCanvasToLimit(sourceCanvas, maxBase64Chars, enhance = true) {
+        const origW = sourceCanvas.width;
+        const origH = sourceCanvas.height;
+        let ratio = 1;
+        let quality = 0.86;
 
         while (true) {
           const w = Math.max(1, Math.round(origW * ratio));
@@ -6355,16 +6479,67 @@
           const canvas = document.createElement('canvas');
           canvas.width = w;
           canvas.height = h;
-          canvas.getContext('2d').drawImage(bitmap, 0, 0, w, h);
-          const dataUrl = canvas.toDataURL('image/jpeg', quality);
-          const base64 = dataUrl.split(',')[1] || '';
-          if (base64.length <= maxBase64Chars || (quality <= 0.35 && ratio <= 0.35)) {
-            if (typeof bitmap.close === 'function') bitmap.close();
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(sourceCanvas, 0, 0, w, h);
+          if (enhance) this.enhanceCanvasImage(ctx, w, h);
+          const base64 = (canvas.toDataURL('image/jpeg', quality).split(',')[1]) || '';
+          if (base64.length <= maxBase64Chars || (quality <= 0.58 && ratio <= 0.4)) {
             return { base64, width: w, height: h };
           }
-          if (quality > 0.4) quality -= 0.15;
-          else ratio *= 0.8;
+          // Prefer stepping down slightly from very large dimensions before sacrificing sharp quality
+          if (Math.max(w, h) > 1250 && ratio > 0.65) ratio *= 0.86;
+          else if (quality > 0.65) quality -= 0.08;
+          else ratio *= 0.82;
         }
+      },
+
+      async prepareBase64Jpeg(blob, maxBase64Chars = 175000, enhance = true) {
+        const bitmap = await this.decodeBitmap(blob);
+        const origW = bitmap.width;
+        const origH = bitmap.height;
+        const initRatio = Math.min(1, 1800 / Math.max(origW, origH));
+        const baseCanvas = document.createElement('canvas');
+        baseCanvas.width = Math.max(1, Math.round(origW * initRatio));
+        baseCanvas.height = Math.max(1, Math.round(origH * initRatio));
+        baseCanvas.getContext('2d').drawImage(bitmap, 0, 0, baseCanvas.width, baseCanvas.height);
+        if (typeof bitmap.close === 'function') bitmap.close();
+        return this.encodeCanvasToLimit(baseCanvas, maxBase64Chars, enhance);
+      },
+
+      // Split tall/dense sheets into 2 overlapping high-res strips under NVIDIA 175KB inline limit
+      async prepareNvidiaSlices(blob, enhance = true) {
+        const bitmap = await this.decodeBitmap(blob);
+        const scale = Math.min(1, 1900 / Math.max(bitmap.width, bitmap.height));
+        const fullW = Math.max(1, Math.round(bitmap.width * scale));
+        const fullH = Math.max(1, Math.round(bitmap.height * scale));
+        const fullCanvas = document.createElement('canvas');
+        fullCanvas.width = fullW;
+        fullCanvas.height = fullH;
+        fullCanvas.getContext('2d').drawImage(bitmap, 0, 0, fullW, fullH);
+        if (typeof bitmap.close === 'function') bitmap.close();
+
+        // Try crisp full image first if it fits well without downscaling below 1100px
+        const single = this.encodeCanvasToLimit(fullCanvas, 174000, enhance);
+        if (single.height >= fullH * 0.85 && single.width >= 950 && fullH <= fullW * 1.15) {
+          return { fullW: single.width, fullH: single.height, slices: [{ ...single, yOffset: 0, globalH: single.height, globalW: single.width }] };
+        }
+
+        // High-density / tall sheet -> 2 overlapping crisp slices (0..56% and 44..100%)
+        const splitSpecs = [
+          { y0: 0, h: Math.round(fullH * 0.56) },
+          { y0: Math.round(fullH * 0.44), h: fullH - Math.round(fullH * 0.44) }
+        ];
+        const slices = splitSpecs.map(sp => {
+          const c = document.createElement('canvas');
+          c.width = fullW;
+          c.height = Math.max(1, sp.h);
+          c.getContext('2d').drawImage(fullCanvas, 0, sp.y0, fullW, sp.h, 0, 0, fullW, sp.h);
+          const enc = this.encodeCanvasToLimit(c, 174000, enhance);
+          const sliceScaleY = sp.h / enc.height;
+          const sliceScaleX = fullW / enc.width;
+          return { ...enc, yOffset: sp.y0, sliceScaleX, sliceScaleY, globalW: fullW, globalH: fullH };
+        });
+        return { fullW, fullH, slices };
       },
 
       normalizeDigits(str) {
@@ -6421,8 +6596,8 @@
         return '';
       },
 
-      // Smart geometric reconstruction for NVIDIA PaddleOCR bounding boxes
-      reconstructPaddleOcrBlocks(detections, imgHeight, imgWidth) {
+      // Smart geometric reconstruction for NVIDIA PaddleOCR & PDF.js (with tilt deskew & X-overlap columns)
+      reconstructPaddleOcrBlocks(detections, imgHeight, imgWidth, deskew = true) {
         const items = [];
         for (const det of (detections || [])) {
           const text = det?.text || det?.text_prediction?.text || '';
@@ -6460,6 +6635,7 @@
             text: String(text).replace(/\s+/g, ' ').trim(),
             cx: (minX + maxX) / 2,
             cy: (minY + maxY) / 2,
+            dcy: (minY + maxY) / 2,
             x1: minX,
             x2: maxX,
             bh: Math.max(8, maxY - minY)
@@ -6469,62 +6645,80 @@
 
         const sortedHeights = items.map(it => it.bh).sort((a, b) => a - b);
         const medianH = sortedHeights[Math.floor(sortedHeights.length / 2)] || 18;
-        const rowTol = Math.max(9, medianH * 0.6);
-        const wordMergeGap = Math.max(10, medianH * 0.85);
-        const anchorTol = Math.max(26, medianH * 1.45);
 
-        // 1. Cluster detections vertically into horizontal rows
-        items.sort((a, b) => a.cy - b.cy);
-        const rawRows = [];
-        let currRow = [items[0]];
-        let currY = items[0].cy;
-        for (let i = 1; i < items.length; i++) {
-          if (Math.abs(items[i].cy - currY) > rowTol) {
-            rawRows.push(currRow);
-            currRow = [items[i]];
-            currY = items[i].cy;
-          } else {
-            currRow.push(items[i]);
-            currY = currRow.reduce((s, it) => s + it.cy, 0) / currRow.length;
-          }
-        }
-        rawRows.push(currRow);
-
-        // 2. Merge adjacent words belonging to the same cell within each row
-        const hasAr = (t) => /[\u0600-\u06FF]/.test(String(t || ''));
-        const mergedRows = rawRows.map(r => {
-          r.sort((a, b) => a.cx - b.cx);
-          const cells = [{ text: r[0].text, x1: r[0].x1, x2: r[0].x2, cx: r[0].cx }];
-          for (let i = 1; i < r.length; i++) {
-            const prev = cells[cells.length - 1];
-            const gap = r[i].x1 - prev.x2;
-            if (gap < wordMergeGap) {
-              const rtlPair = hasAr(prev.text) || hasAr(r[i].text);
-              prev.text = (rtlPair ? `${r[i].text} ${prev.text}` : `${prev.text} ${r[i].text}`).trim();
-              prev.x2 = Math.max(prev.x2, r[i].x2);
-              prev.cx = (prev.x1 + prev.x2) / 2;
-            } else {
-              cells.push({ text: r[i].text, x1: r[i].x1, x2: r[i].x2, cx: r[i].cx });
+        // 0. Linear tilt deskew estimation from horizontal neighbor pairs
+        if (deskew && items.length >= 6) {
+          const slopes = [];
+          for (let i = 0; i < items.length; i++) {
+            for (let j = i + 1; j < items.length; j++) {
+              const dx = items[j].cx - items[i].cx;
+              const dy = items[j].cy - items[i].cy;
+              if (Math.abs(dx) > 45 && Math.abs(dy) < medianH * 1.15) {
+                slopes.push(dy / dx);
+              }
             }
           }
-          return cells;
-        });
+          if (slopes.length >= 4) {
+            slopes.sort((a, b) => a - b);
+            const medSlope = Math.max(-0.18, Math.min(0.18, slopes[Math.floor(slopes.length / 2)]));
+            items.forEach(it => { it.dcy = it.cy - medSlope * (it.cx - imgWidth / 2); });
+          }
+        }
 
-        // 3. Discover global X-column anchors from multi-cell rows
+        const rowTol = Math.max(9, medianH * 0.74);
+        const anchorTol = Math.max(24, medianH * 1.35);
+
+        // 1. Cluster detections vertically into horizontal rows using deskewed dcy
+        items.sort((a, b) => a.dcy - b.dcy);
+        const rawRows = [];
+        let currRow = [items[0]];
+        let currY = items[0].dcy;
+        for (let i = 1; i < items.length; i++) {
+          if (Math.abs(items[i].dcy - currY) > rowTol) {
+            rawRows.push({ rows: currRow, cy: currY });
+            currRow = [items[i]];
+            currY = items[i].dcy;
+          } else {
+            currRow.push(items[i]);
+            currY = currRow.reduce((s, it) => s + it.dcy, 0) / currRow.length;
+          }
+        }
+        rawRows.push({ rows: currRow, cy: currY });
+
+        // Keep cell boxes sorted L->R within each row (preserving exact X bounds for column projection)
+        const hasAr = (t) => /[\u0600-\u06FF]/.test(String(t || ''));
+        const mergedRows = rawRows.map(entry => ({
+          cy: entry.cy,
+          cells: entry.rows
+            .slice()
+            .sort((a, b) => a.cx - b.cx)
+            .map(it => ({ text: it.text, x1: it.x1, x2: it.x2, cx: it.cx }))
+        }));
+
+        // 2. Discover global X-column anchors from multi-cell rows using interval overlap + center distance
         const anchors = [];
-        mergedRows.filter(r => r.length >= 2).forEach(r => {
-          r.forEach(cell => {
-            let best = null, bestDist = Infinity;
+        mergedRows.filter(r => r.cells.length >= 2).forEach(r => {
+          r.cells.forEach(cell => {
+            const cellW = Math.max(8, cell.x2 - cell.x1);
+            let best = null, bestScore = -Infinity;
             for (const a of anchors) {
-              const d = Math.abs(cell.cx - a.cx);
-              if (d < anchorTol && d < bestDist) { bestDist = d; best = a; }
+              const aW = Math.max(8, a.x2 - a.x1);
+              const overlap = Math.min(cell.x2, a.x2) - Math.max(cell.x1, a.x1);
+              const overlapRatio = overlap / Math.min(cellW, aW);
+              const dist = Math.abs(cell.cx - a.cx);
+              if (overlapRatio >= 0.25 || dist < anchorTol) {
+                const sc = overlapRatio * 100 - dist;
+                if (sc > bestScore) { bestScore = sc; best = a; }
+              }
             }
             if (best) {
               best.sum += cell.cx;
               best.count += 1;
               best.cx = best.sum / best.count;
+              best.x1 = Math.min(best.x1, cell.x1);
+              best.x2 = Math.max(best.x2, cell.x2);
             } else {
-              anchors.push({ cx: cell.cx, sum: cell.cx, count: 1 });
+              anchors.push({ cx: cell.cx, x1: cell.x1, x2: cell.x2, sum: cell.cx, count: 1 });
             }
           });
         });
@@ -6533,21 +6727,56 @@
         const tables = [];
         const lines = [];
         let currTable = [];
+        let lastTableCy = -Infinity;
         const numCols = anchors.length;
 
-        for (const cells of mergedRows) {
+        const matchAnchorIdx = (cell) => {
+          const cellW = Math.max(8, cell.x2 - cell.x1);
+          let bestIdx = 0, bestScore = -Infinity;
+          for (let c = 0; c < numCols; c++) {
+            const a = anchors[c];
+            const overlap = Math.max(0, Math.min(cell.x2, a.x2) - Math.max(cell.x1, a.x1));
+            const overlapRatio = overlap / Math.min(cellW, Math.max(8, a.x2 - a.x1));
+            const dist = Math.abs(cell.cx - a.cx);
+            const sc = overlapRatio * 120 - dist;
+            if (sc > bestScore) { bestScore = sc; bestIdx = c; }
+          }
+          return bestIdx;
+        };
+
+        const appendCellText = (existing, addition) => {
+          if (!existing) return addition;
+          const rtlPair = hasAr(existing) || hasAr(addition);
+          return rtlPair ? `${addition} ${existing}` : `${existing} ${addition}`;
+        };
+
+        for (const rObj of mergedRows) {
+          const cells = rObj.cells;
           if (cells.length >= 2 && numCols >= 2) {
             const gridRow = Array(numCols).fill('');
             cells.forEach(cell => {
-              let bestIdx = 0, bestDist = Infinity;
-              for (let c = 0; c < numCols; c++) {
-                const d = Math.abs(cell.cx - anchors[c].cx);
-                if (d < bestDist) { bestDist = d; bestIdx = c; }
-              }
-              gridRow[bestIdx] = gridRow[bestIdx] ? `${gridRow[bestIdx]} ${cell.text}` : cell.text;
+              const idx = matchAnchorIdx(cell);
+              gridRow[idx] = appendCellText(gridRow[idx], cell.text);
             });
             lines.push(gridRow.filter(Boolean).join(' | '));
             currTable.push(gridRow);
+            lastTableCy = rObj.cy;
+          } else if (cells.length === 1 && currTable.length > 0 && numCols >= 2 && (rObj.cy - lastTableCy) <= medianH * 2.4) {
+            // Wrapped sub-line inside an existing table cell (e.g. "100" + "Mbps", or multi-line Arabic text)
+            const single = cells[0];
+            const idx = matchAnchorIdx(single);
+            const a = anchors[idx];
+            const fitsCol = (single.x2 >= a.x1 - medianH && single.x1 <= a.x2 + medianH) || Math.abs(single.cx - a.cx) <= anchorTol * 1.5;
+            if (fitsCol) {
+              const prevRow = currTable[currTable.length - 1];
+              prevRow[idx] = appendCellText(prevRow[idx], single.text);
+              lastTableCy = rObj.cy;
+              lines.push(single.text);
+            } else {
+              if (currTable.length > 1) tables.push(currTable);
+              currTable = [];
+              lines.push(single.text);
+            }
           } else {
             if (currTable.length > 1) tables.push(currTable);
             currTable = [];
@@ -6844,10 +7073,11 @@
           } else {
             if (lastNameCol >= 0 && firstNameCol >= 0) {
               rawName = `${row[lastNameCol] || ''} ${row[firstNameCol] || ''}`.replace(/\s+/g, ' ').trim();
-            } else if (fullNameCol >= 0) {
-              rawName = row[fullNameCol] || '';
+            } else if (fullNameCol >= 0 && row[fullNameCol]) {
+              rawName = row[fullNameCol];
             } else {
-              rawName = row.find((_, idx) => !used.has(idx) && /[A-Za-z\u0600-\u06FF]/.test(row[idx])) || '';
+              const nameParts = row.filter((v, idx) => (!used.has(idx) || idx === fullNameCol) && v && /[A-Za-z\u0600-\u06FF]/.test(v));
+              rawName = (/[\u0600-\u06FF]/.test(nameParts.join(' ')) ? nameParts.slice().reverse() : nameParts).join(' ').replace(/\s+/g, ' ').trim();
             }
 
             // If number wasn't separated or contains noise, extract cleanly
@@ -6920,13 +7150,61 @@
           });
         }
 
+        // Extract declared student total from footer rows or document lines (e.g. "عدد التلاميذ : 27")
+        let declaredTotal = null;
+        const totalRx = /(?:عدد\s*التلاميذ|عدد\s*الطلبة|المجموع|total(?:\s*[eé]l[eè]ves|\s*students)?|effectif)\s*[:：\-]?\s*(\d{1,3})/i;
+        for (const row of rawDataRows) {
+          const joined = this.normalizeDigits(row.join(' '));
+          const tm = joined.match(totalRx);
+          if (tm) { declaredTotal = parseInt(tm[1], 10); break; }
+        }
+        if (declaredTotal === null) {
+          for (const l of (lines || [])) {
+            const tm = this.normalizeDigits(l).match(totalRx);
+            if (tm) { declaredTotal = parseInt(tm[1], 10); break; }
+          }
+        }
+
+        // Sequence check + duplicate detection + row-level deterministic warnings
+        const seenNums = new Map();
+        mapped.forEach(r => seenNums.set(r.num, (seenNums.get(r.num) || 0) + 1));
+
+        let warnedCount = 0;
+        mapped.forEach(r => {
+          const w = [];
+          if ((seenNums.get(r.num) || 0) > 1) w.push('N° dupliqué');
+          if (resolvedMode === 'roster') {
+            if (!r.name || r.name.length < 4 || /[-–_]$/.test(r.name)) w.push('Nom incomplet');
+            if ((dobCol >= 0 || yearCol >= 0) && !r.dob) w.push('Date manquante');
+            else if (r.dob && !this.normalizeDob(r.dob)) w.push('Date invalide');
+            if ((genderCol >= 0 || maleCol >= 0) && !r.gender) w.push('Genre manquant');
+          } else if (!r.matchedStudentId) {
+            w.push('Élève non apparié');
+          }
+          r.warnings = w;
+          if (w.length > 0) warnedCount++;
+        });
+
+        const numsSorted = mapped.map(r => r.num).filter(n => n > 0 && n <= 300).sort((a, b) => a - b);
+        const maxSeq = Math.max(declaredTotal || 0, numsSorted[numsSorted.length - 1] || 0);
+        const presentNumSet = new Set(numsSorted);
+        const missingNums = [];
+        for (let k = 1; k <= maxSeq; k++) {
+          if (!presentNumSet.has(k)) missingNums.push(k);
+        }
+        const duplicateNums = [...seenNums.entries()].filter(([, cnt]) => cnt > 1).map(([n]) => n);
+
+        if (declaredTotal !== null) notes.push(`Total déclaré : ${declaredTotal} (extraits : ${mapped.length})`);
+        if (missingNums.length > 0 && missingNums.length <= 10) notes.push(`N° manquants : ${missingNums.join(', ')}`);
         if (existingStudents.length > 0) notes.push(`${matchedCount}/${mapped.length} apparié(s)`);
+
         return {
           detectedMode: resolvedMode,
           summary: `${mapped.length} élève(s) extrait(s) (${resolvedMode})`,
           notes,
           rows: mapped,
-          classHint
+          classHint,
+          validation: { declaredTotal, missingNums, duplicateNums, warnedCount }
         };
       },
 
@@ -6961,36 +7239,69 @@
           };
 
           const modelChoice = document.getElementById('scanModelChoice')?.value || 'baidu_paddleocr';
+          const enhancePhoto = document.getElementById('scanEnhanceOpt')?.checked ?? true;
+          const deskewPage = document.getElementById('scanDeskewOpt')?.checked ?? true;
           const isNvidia = modelChoice === 'nvidia_paddleocr';
-          const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, isNvidia ? 180000 : 1200000);
-          this.setProgress(22, 'Envoi vers PaddleOCR...');
-
-          const scanMode = document.getElementById('scanTargetMode')?.value || 'auto';
+          const scanMode = this.preferredMode || 'auto';
           let extracted = { tables: [], lines: [], rawText: '' };
           const modelLabel = isNvidia ? 'PaddleOCR (NVIDIA)' : 'PaddleOCR (Baidu)';
 
           if (isNvidia) {
-            this.startSmoothProgress(28, 72, 'Analyse PaddleOCR (NVIDIA)...');
-            const resp = await fetch(`${proxyUrl}/paddleocr`, {
-              method: 'POST',
-              headers: authHeaders,
-              body: JSON.stringify({
-                input: [{ type: 'image_url', url: `data:image/jpeg;base64,${ocrImg.base64}` }]
-              })
-            });
-            const data = await resp.json().catch(() => ({}));
-            this.stopSmoothProgress();
-            if (!resp.ok) {
-              const hint = resp.status === 403
-                ? 'Clé NVIDIA refusée (403). Utilisez PaddleOCR (Baidu).'
-                : (data.detail || `PaddleOCR NVIDIA HTTP ${resp.status}`);
-              throw new Error(hint);
+            this.setProgress(16, 'Prétraitement haute netteté...');
+            const prep = await this.prepareNvidiaSlices(this.imageBlob, enhancePhoto);
+            const allDetections = [];
+            this.startSmoothProgress(26, 74, `Analyse PaddleOCR NVIDIA (${prep.slices.length} passe${prep.slices.length > 1 ? 's' : ''})...`);
+
+            for (let sIdx = 0; sIdx < prep.slices.length; sIdx++) {
+              const sl = prep.slices[sIdx];
+              const resp = await fetch(`${proxyUrl}/paddleocr`, {
+                method: 'POST',
+                headers: authHeaders,
+                body: JSON.stringify({
+                  input: [{ type: 'image_url', url: `data:image/jpeg;base64,${sl.base64}` }]
+                })
+              });
+              const data = await resp.json().catch(() => ({}));
+              if (!resp.ok) {
+                this.stopSmoothProgress();
+                const hint = resp.status === 403
+                  ? 'Clé NVIDIA refusée (403). Utilisez PaddleOCR (Baidu).'
+                  : (data.detail || `PaddleOCR NVIDIA HTTP ${resp.status}`);
+                throw new Error(hint);
+              }
+              const dets = data?.data?.[0]?.text_detections || [];
+              // Remap slice-local bounding boxes to global page coordinates & deduplicate overlap
+              const sx = sl.sliceScaleX ? (sl.width * sl.sliceScaleX) : sl.width;
+              const sy = sl.sliceScaleY ? (sl.height * sl.sliceScaleY) : sl.height;
+              for (const d of dets) {
+                const pts = d?.bounding_box?.points || (Array.isArray(d?.box) ? d.box : null);
+                if (!pts) { allDetections.push(d); continue; }
+                const normPts = pts.map(p => {
+                  const rawX = typeof p.x === 'number' ? p.x : (Array.isArray(p) ? p[0] : 0);
+                  const rawY = typeof p.y === 'number' ? p.y : (Array.isArray(p) ? p[1] : 0);
+                  const lx = rawX <= 1.05 ? rawX * sx : rawX * (sl.sliceScaleX || 1);
+                  const ly = (rawY <= 1.05 ? rawY * sy : rawY * (sl.sliceScaleY || 1)) + sl.yOffset;
+                  return { x: lx, y: ly };
+                });
+                const txt = String(d?.text || d?.text_prediction?.text || '').trim();
+                const cy = normPts.reduce((acc, p) => acc + p.y, 0) / normPts.length;
+                const cx = normPts.reduce((acc, p) => acc + p.x, 0) / normPts.length;
+                const dup = allDetections.some(prev => {
+                  const prevTxt = String(prev?.text || prev?.text_prediction?.text || '').trim();
+                  return prevTxt === txt && Math.abs(prev._cy - cy) < 14 && Math.abs(prev._cx - cx) < 28;
+                });
+                if (!dup) {
+                  allDetections.push({ text: txt, bounding_box: { points: normPts }, _cx: cx, _cy: cy });
+                }
+              }
             }
-            const detections = data?.data?.[0]?.text_detections || [];
-            this.setProgress(80, 'Extraction des tableaux...');
-            const recon = this.reconstructPaddleOcrBlocks(detections, ocrImg.height, ocrImg.width);
+            this.stopSmoothProgress();
+            this.setProgress(80, 'Reconstruction des tableaux...');
+            const recon = this.reconstructPaddleOcrBlocks(allDetections, prep.fullH, prep.fullW, deskewPage);
             extracted = { tables: recon.tables, lines: recon.lines, rawText: recon.lines.join('\n') };
           } else {
+            const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 1200000, enhancePhoto);
+            this.setProgress(22, 'Envoi vers PaddleOCR...');
             this.startSmoothProgress(28, 75, 'Analyse PaddleOCR (Baidu)...');
             const resp = await fetch(`${proxyUrl}/baidu-paddleocr`, {
               method: 'POST',
@@ -6998,8 +7309,8 @@
               body: JSON.stringify({
                 file: ocrImg.base64,
                 fileType: 1,
-                useDocOrientationClassify: false,
-                useDocUnwarping: false,
+                useDocOrientationClassify: Boolean(deskewPage),
+                useDocUnwarping: Boolean(deskewPage),
                 useChartRecognition: false
               })
             });
@@ -7013,7 +7324,7 @@
             extracted = this.parseBaiduLayoutResults(layouts);
           }
 
-          this.setProgress(92, 'Comparaison et classement...');
+          this.setProgress(92, 'Comparaison et validation...');
           const mapped = this.mapExtractedToPredefined(extracted.tables, extracted.lines, scanMode);
 
           this.lastResult = {
@@ -7022,7 +7333,8 @@
             rawText: extracted.rawText,
             comparisonNotes: mapped.notes,
             summary: mapped.summary,
-            classHint: mapped.classHint || ''
+            classHint: mapped.classHint || '',
+            validation: mapped.validation || null
           };
           this.detectedMode = mapped.detectedMode;
           this.editableRows = mapped.rows;
@@ -7139,6 +7451,27 @@
           this.toggleNewClassInput();
         }
 
+        const valStrip = document.getElementById('scanValidationStrip');
+        if (valStrip) {
+          const val = data.validation || {};
+          const badges = [];
+          if (val.declaredTotal !== null && val.declaredTotal !== undefined) {
+            const ok = val.declaredTotal === this.editableRows.length;
+            badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-bold ${ok ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300'}">${ok ? '✓' : '⚠'} Total : ${this.editableRows.length}/${val.declaredTotal}</span>`);
+          }
+          if (Array.isArray(val.missingNums) && val.missingNums.length > 0) {
+            const lbl = val.missingNums.length <= 5 ? val.missingNums.join(', ') : `${val.missingNums.length} manquant(s)`;
+            badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300">⚠ N° : ${lbl}</span>`);
+          } else if (this.editableRows.length > 0) {
+            badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300">✓ Suite N° OK</span>`);
+          }
+          if (val.warnedCount > 0) {
+            badges.push(`<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300">⚠ ${val.warnedCount} à vérifier</span>`);
+          }
+          valStrip.innerHTML = badges.join('');
+          valStrip.classList.toggle('hidden', badges.length === 0);
+        }
+
         this.renderEditableTable();
         document.getElementById('scanResultBox')?.classList.remove('hidden');
         document.getElementById('scanApplyBtn')?.classList.toggle('hidden', this.editableRows.length === 0);
@@ -7177,21 +7510,28 @@
                 </tr>
               </thead>
               <tbody>
-                ${this.editableRows.map((r, i) => `
-                  <tr class="border-b border-slate-100 dark:border-slate-800">
+                ${this.editableRows.map((r, i) => {
+                  const hasWarn = Array.isArray(r.warnings) && r.warnings.length > 0;
+                  const warnTip = hasWarn ? ` title="${escapeHtml(r.warnings.join(' · '))}"` : '';
+                  const badDob = hasWarn && r.warnings.some(w => w.includes('Date'));
+                  const badName = hasWarn && r.warnings.some(w => w.includes('Nom'));
+                  const badGen = hasWarn && r.warnings.some(w => w.includes('Genre'));
+                  return `
+                  <tr${warnTip} class="border-b border-slate-100 dark:border-slate-800 ${hasWarn ? 'bg-amber-50/70 dark:bg-amber-950/20' : ''}">
                     <td class="p-1 text-center"><input type="checkbox" ${r._selected ? 'checked' : ''} onchange="TableScannerManager.editableRows[${i}]._selected = this.checked"></td>
-                    <td class="p-1"><input type="number" value="${escapeHtml(r.num)}" oninput="TableScannerManager.editableRows[${i}].num = parseInt(this.value)||0" class="w-11 px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></td>
-                    <td class="p-1"><input type="text" value="${escapeHtml(r.name)}" oninput="TableScannerManager.editableRows[${i}].name = this.value" class="w-full min-w-[140px] px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-ar font-bold"></td>
-                    <td class="p-1"><input type="text" value="${escapeHtml(r.dob)}" oninput="TableScannerManager.editableRows[${i}].dob = this.value" class="w-full px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></td>
+                    <td class="p-1"><input type="number" value="${escapeHtml(r.num)}" oninput="TableScannerManager.editableRows[${i}].num = parseInt(this.value)||0" class="w-11 px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border ${hasWarn && r.warnings.includes('N° dupliqué') ? 'border-rose-400' : 'border-slate-200 dark:border-slate-700'}"></td>
+                    <td class="p-1"><input type="text" value="${escapeHtml(r.name)}" oninput="TableScannerManager.editableRows[${i}].name = this.value" class="w-full min-w-[140px] px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border ${badName ? 'border-amber-400' : 'border-slate-200 dark:border-slate-700'} font-ar font-bold">${hasWarn ? `<div class="text-[9px] font-bold text-amber-600 dark:text-amber-400 mt-0.5">${escapeHtml(r.warnings.join(' · '))}</div>` : ''}</td>
+                    <td class="p-1"><input type="text" value="${escapeHtml(r.dob)}" oninput="TableScannerManager.editableRows[${i}].dob = this.value" class="w-full px-1.5 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border ${badDob ? 'border-amber-400' : 'border-slate-200 dark:border-slate-700'}"></td>
                     <td class="p-1">
-                      <select onchange="TableScannerManager.editableRows[${i}].gender = this.value" class="w-full px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                      <select onchange="TableScannerManager.editableRows[${i}].gender = this.value" class="w-full px-1 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border ${badGen ? 'border-amber-400' : 'border-slate-200 dark:border-slate-700'}">
                         <option value="" ${!r.gender ? 'selected' : ''}>-</option>
                         <option value="ذكر" ${r.gender === 'ذكر' ? 'selected' : ''}>ذكر</option>
                         <option value="أنثى" ${r.gender === 'أنثى' ? 'selected' : ''}>أنثى</option>
                       </select>
                     </td>
                   </tr>
-                `).join('')}
+                `;
+                }).join('')}
               </tbody>
             </table>
           `;
@@ -7345,8 +7685,7 @@
     };
 
     function openScanTableModal(defaultTarget = '') {
-      const targetEl = document.getElementById('scanTargetMode');
-      if (targetEl && defaultTarget) targetEl.value = defaultTarget;
+      TableScannerManager.preferredMode = defaultTarget || 'auto';
       document.getElementById('scanTableModal')?.classList.remove('hidden');
     }
 
