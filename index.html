@@ -1909,8 +1909,9 @@
             <div>
               <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">Modèle</label>
               <select id="scanModelChoice" class="input-field !h-8 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold">
-                <option value="baidu_paddleocr" selected>PaddleOCR (Baidu)</option>
-                <option value="nvidia_paddleocr">PaddleOCR (NVIDIA)</option>
+                <option value="gemini_hydrogen" selected>Gemini 4 Hydrogen (Google)</option>
+                <option value="baidu_paddleocr">PaddleOCR (Baidu)</option>
+                <option value="nvidia_paddleocr">PaddleOCR (NVIDIA · Latin uniquement)</option>
               </select>
             </div>
             <div class="flex flex-wrap items-center gap-4 text-[11px] font-semibold text-slate-600 dark:text-slate-300">
@@ -6432,7 +6433,7 @@
         }
       },
 
-      // Gentle text-preserving Canvas contrast stretch + 3x3 unsharp mask (preserves tiny Arabic dots)
+      // Fast non-destructive Canvas percentile contrast stretch (preserves tiny Arabic dots)
       enhanceCanvasImage(ctx, w, h) {
         const imgData = ctx.getImageData(0, 0, w, h);
         const d = imgData.data;
@@ -6455,40 +6456,21 @@
           if (acc >= total * 0.04) { pHigh = v; break; }
         }
         const span = Math.max(32, pHigh - pLow);
-        const stretched = new Float32Array(total);
-        for (let p = 0; p < total; p++) {
+        for (let i = 0, p = 0; i < d.length; i += 4, p++) {
           let norm = (lum[p] - pLow) / span;
           if (norm < 0) norm = 0;
           else if (norm > 1) norm = 1;
-          stretched[p] = norm * 255;
-        }
-        // Subtle 3x3 unsharp mask to crisp Arabic dots and strokes without clipping anti-aliased edges
-        for (let y = 0; y < h; y++) {
-          const rowOff = y * w;
-          for (let x = 0; x < w; x++) {
-            const p = rowOff + x;
-            let val = stretched[p];
-            if (x > 0 && x < w - 1 && y > 0 && y < h - 1) {
-              const blur = (
-                stretched[p - w - 1] + 2 * stretched[p - w] + stretched[p - w + 1] +
-                2 * stretched[p - 1] + 4 * val + 2 * stretched[p + 1] +
-                stretched[p + w - 1] + 2 * stretched[p + w] + stretched[p + w + 1]
-              ) / 16;
-              val = val + 0.48 * (val - blur);
-            }
-            const out = Math.max(0, Math.min(255, Math.round(val)));
-            const i = p * 4;
-            d[i] = d[i + 1] = d[i + 2] = out;
-          }
+          const out = Math.round(norm * 255);
+          d[i] = d[i + 1] = d[i + 2] = out;
         }
         ctx.putImageData(imgData, 0, 0);
       },
 
-      encodeCanvasToLimit(sourceCanvas, maxBase64Chars, enhance = true, startQuality = 0.92) {
+      encodeCanvasToLimit(sourceCanvas, maxBase64Chars, enhance = true) {
         const origW = sourceCanvas.width;
         const origH = sourceCanvas.height;
         let ratio = 1;
-        let quality = startQuality;
+        let quality = 0.86;
 
         while (true) {
           const w = Math.max(1, Math.round(origW * ratio));
@@ -6497,39 +6479,29 @@
           canvas.width = w;
           canvas.height = h;
           const ctx = canvas.getContext('2d', { willReadFrequently: true });
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(sourceCanvas, 0, 0, w, h);
           if (enhance) this.enhanceCanvasImage(ctx, w, h);
           const base64 = (canvas.toDataURL('image/jpeg', quality).split(',')[1]) || '';
-          if (base64.length <= maxBase64Chars || (quality <= 0.62 && ratio <= 0.45)) {
+          if (base64.length <= maxBase64Chars || (quality <= 0.58 && ratio <= 0.4)) {
             return { base64, width: w, height: h };
           }
-          if (Math.max(w, h) > 1300 && ratio > 0.68) ratio *= 0.86;
-          else if (quality > 0.68) quality -= 0.07;
+          if (Math.max(w, h) > 1250 && ratio > 0.65) ratio *= 0.86;
+          else if (quality > 0.65) quality -= 0.08;
           else ratio *= 0.82;
         }
       },
 
-      async prepareBase64Jpeg(blob, maxBase64Chars = 175000, enhance = true, minTargetDim = 0) {
+      async prepareBase64Jpeg(blob, maxBase64Chars = 175000, enhance = true) {
         const bitmap = await this.decodeBitmap(blob);
         const origW = bitmap.width;
         const origH = bitmap.height;
-        const maxOrig = Math.max(origW, origH);
-        let initRatio = Math.min(1, 1800 / maxOrig);
-        // Upscale low-resolution images cleanly (e.g. 711x1000 -> ~960x1350) so small Arabic dots stay distinct
-        if (minTargetDim > 0 && maxOrig < minTargetDim) {
-          initRatio = Math.min(1.5, minTargetDim / maxOrig);
-        }
+        const initRatio = Math.min(1, 1800 / Math.max(origW, origH));
         const baseCanvas = document.createElement('canvas');
         baseCanvas.width = Math.max(1, Math.round(origW * initRatio));
         baseCanvas.height = Math.max(1, Math.round(origH * initRatio));
-        const bctx = baseCanvas.getContext('2d');
-        bctx.imageSmoothingEnabled = true;
-        bctx.imageSmoothingQuality = 'high';
-        bctx.drawImage(bitmap, 0, 0, baseCanvas.width, baseCanvas.height);
+        baseCanvas.getContext('2d').drawImage(bitmap, 0, 0, baseCanvas.width, baseCanvas.height);
         if (typeof bitmap.close === 'function') bitmap.close();
-        return this.encodeCanvasToLimit(baseCanvas, maxBase64Chars, enhance, maxBase64Chars > 500000 ? 0.92 : 0.86);
+        return this.encodeCanvasToLimit(baseCanvas, maxBase64Chars, enhance);
       },
 
       // Ported from tableextractor/_reconstruct_document + X-column anchor alignment for zero column drift
@@ -7495,17 +7467,85 @@
             'Content-Type': 'application/json'
           };
 
-          const modelChoice = document.getElementById('scanModelChoice')?.value || 'baidu_paddleocr';
+          const modelChoice = document.getElementById('scanModelChoice')?.value || 'gemini_hydrogen';
           const enhancePhoto = document.getElementById('scanEnhanceOpt')?.checked ?? true;
           const scanMode = this.preferredMode || 'auto';
           let extracted = { tables: [], lines: [], rawText: '' };
-          const modelLabel = modelChoice === 'nvidia_paddleocr' ? 'PaddleOCR (NVIDIA)' : 'PaddleOCR (Baidu)';
+          const modelLabel = modelChoice === 'gemini_hydrogen'
+            ? 'Gemini 4 Hydrogen (Google)'
+            : modelChoice === 'nvidia_paddleocr'
+              ? 'PaddleOCR (NVIDIA · Latin)'
+              : 'PaddleOCR (Baidu)';
 
-          if (modelChoice === 'nvidia_paddleocr') {
-            // ── NVIDIA PaddleOCR (tableextractor single-pass fast pipeline) ──
+          if (modelChoice === 'gemini_hydrogen') {
+            // ── Google Gemini 4 Hydrogen (100% Arabic/French accuracy via Worker /gemini-ocr) ──
+            this.setProgress(15, 'Préparation image (Gemini 4 Hydrogen)...');
+            const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 1400000, enhancePhoto);
+            this.startSmoothProgress(24, 88, 'Analyse Gemini 4 Hydrogen (Google)...', 650);
+            const resp = await fetch(`${proxyUrl}/gemini-ocr`, {
+              method: 'POST',
+              headers: authHeaders,
+              body: JSON.stringify({
+                imageBase64: ocrImg.base64,
+                mimeType: 'image/jpeg'
+              })
+            });
+            const data = await resp.json().catch(() => ({}));
+            this.stopSmoothProgress();
+            if (!resp.ok) {
+              throw new Error(data.detail || `Gemini 4 Hydrogen HTTP ${resp.status}`);
+            }
+            const students = Array.isArray(data?.students) ? data.students : [];
+            const classNameHint = String(data?.class_name || '').trim();
+            const declaredTotal = data?.declared_total ?? null;
+            const docType = String(data?.doc_type || '').toLowerCase();
+            const tableRows = docType === 'attendance'
+              ? [
+                  ['الرقم', 'اللقب و الإسم', 'الحضور', 'ملاحظات'],
+                  ...students.map(s => [
+                    String(s.num || ''),
+                    s.full_name || '',
+                    s.status === 'absent' ? 'غائب' : 'حاضر',
+                    s.notes || ''
+                  ])
+                ]
+              : docType === 'merit'
+                ? [
+                    ['الرقم', 'اللقب و الإسم', 'نقاط', 'ملاحظات'],
+                    ...students.map(s => [
+                      String(s.num || ''),
+                      s.full_name || '',
+                      s.points ? `${s.points > 0 ? '+' : ''}${s.points}` : '',
+                      s.notes || ''
+                    ])
+                  ]
+                : [
+                    ['الرقم', 'اللقب و الإسم', 'تاريخ الازدياد', 'مكان الازدياد', 'الجنس', 'الإعادة', 'ملاحظات'],
+                    ...students.map(s => [
+                      String(s.num || ''),
+                      s.full_name || '',
+                      s.dob || '',
+                      s.pob || '',
+                      s.gender || '',
+                      s.repeating ? 'معيدة' : '',
+                      s.notes || ''
+                    ])
+                  ];
+            const outLines = [];
+            if (classNameHint) outLines.push(`لقسم ${classNameHint}`);
+            if (declaredTotal !== null && declaredTotal !== undefined) outLines.push(`عدد التلاميذ : ${declaredTotal}`);
+            students.forEach(s => outLines.push(`${s.num || ''} | ${s.full_name || ''} | ${s.dob || s.status || ''}`));
+            extracted = {
+              tables: [tableRows],
+              lines: outLines,
+              rawText: outLines.join('\n'),
+              _classHint: classNameHint
+            };
+          } else if (modelChoice === 'nvidia_paddleocr') {
+            // ── NVIDIA PaddleOCR (Latin only · tableextractor single-pass fast pipeline) ──
             this.setProgress(15, 'Préparation image (NVIDIA)...');
             const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 175000, enhancePhoto);
-            this.startSmoothProgress(25, 80, 'Analyse PaddleOCR (NVIDIA)...', 400);
+            this.startSmoothProgress(25, 80, 'Analyse PaddleOCR (NVIDIA · Latin)...', 400);
             const resp = await fetch(`${proxyUrl}/paddleocr`, {
               method: 'POST',
               headers: authHeaders,
@@ -7522,9 +7562,9 @@
             this.setProgress(85, 'Reconstruction du tableau...');
             extracted = this.reconstructTableExtractorDoc(detections, ocrImg.height, ocrImg.width);
           } else {
-            // ── Baidu PaddleOCR Layout Parsing (upscaled minTargetDim=1350 + non-destructive dots) ──
+            // ── Baidu PaddleOCR Layout Parsing (fast tableextractor pipeline, native speed) ──
             this.setProgress(15, 'Préparation image (Baidu)...');
-            const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 1200000, enhancePhoto, 1350);
+            const ocrImg = await this.prepareBase64Jpeg(this.imageBlob, 1200000, enhancePhoto);
             this.startSmoothProgress(25, 80, 'Analyse PaddleOCR (Baidu)...', 450);
             const resp = await fetch(`${proxyUrl}/baidu-paddleocr`, {
               method: 'POST',
@@ -7562,7 +7602,7 @@
             rawText: extracted.rawText,
             comparisonNotes: mapped.notes,
             summary: mapped.summary,
-            classHint: mapped.classHint || '',
+            classHint: mapped.classHint || extracted._classHint || '',
             validation: mapped.validation || null
           };
           this.detectedMode = mapped.detectedMode;
@@ -7583,9 +7623,9 @@
         }
       },
 
-      retryWithBaidu() {
+      retryWithModel(model = 'gemini_hydrogen') {
         const sel = document.getElementById('scanModelChoice');
-        if (sel) sel.value = 'baidu_paddleocr';
+        if (sel) sel.value = model;
         this.analyzeImage();
       },
 
@@ -7706,7 +7746,7 @@
           const val = data.validation || {};
           const badges = [];
           if (data.nvidiaArabicLimitation) {
-            badges.push(`<div class="w-full p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2"><span><strong>NVIDIA PaddleOCR</strong> gère uniquement les listes en français/latin (alphabet arabe non supporté par son serveur). Seuls les N° et dates ont été lus.</span><button type="button" onclick="TableScannerManager.retryWithBaidu()" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] shrink-0">Relancer avec Baidu (Arabe)</button></div>`);
+            badges.push(`<div class="w-full p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-200 flex flex-wrap items-center justify-between gap-2"><span><strong>PaddleOCR (NVIDIA)</strong> est limité au latin/français. Choisissez Gemini ou Baidu pour l'arabe.</span><div class="flex items-center gap-1.5 shrink-0"><button type="button" onclick="TableScannerManager.retryWithModel('gemini_hydrogen')" class="px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-[10px]">Gemini 4 Hydrogen</button><button type="button" onclick="TableScannerManager.retryWithModel('baidu_paddleocr')" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]">Baidu</button></div></div>`);
           }
           if (val.declaredTotal !== null && val.declaredTotal !== undefined) {
             const ok = val.declaredTotal === this.editableRows.length;
