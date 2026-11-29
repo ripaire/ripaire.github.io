@@ -314,6 +314,61 @@
           <span>Données isolées & chiffrées</span>
         </div>
       </div>
+
+      <!-- Pending Administrator Approval State -->
+      <div id="authGatePending" class="hidden p-6 text-center space-y-4 text-xs">
+        <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/70 flex items-center justify-center mx-auto text-2xl">
+          <i class="fa-solid fa-hourglass-half"></i>
+        </div>
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase tracking-wide">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+            En attente d'approbation
+          </span>
+          <h2 class="text-base font-black text-slate-900 dark:text-white">Compte en cours de validation</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto">
+            Votre demande d'accès a bien été enregistrée. L'administrateur doit approuver votre compte avant d'accéder au service.
+          </p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2 text-[11px]">
+          <i class="fa-regular fa-user text-indigo-500"></i>
+          <span id="pendingAccountEmail" class="font-bold text-slate-700 dark:text-slate-200 truncate max-w-[260px]"></span>
+        </div>
+        <p class="text-[10px] text-slate-400">
+          L'accès s'ouvrira automatiquement dès validation par l'administrateur.
+        </p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="AccessApprovalManager.refreshStatus()" class="btn !h-10 bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
+            <i class="fa-solid fa-rotate"></i>
+            <span>Vérifier</span>
+          </button>
+          <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn !h-10 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Déconnexion</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rejected Access State -->
+      <div id="authGateRejected" class="hidden p-6 text-center space-y-4 text-xs">
+        <div class="w-14 h-14 rounded-2xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/70 flex items-center justify-center mx-auto text-2xl">
+          <i class="fa-solid fa-ban"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-base font-black text-slate-900 dark:text-white">Accès non autorisé</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto">
+            Votre demande d'accès a été refusée ou suspendue par l'administrateur.
+          </p>
+        </div>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2 text-[11px]">
+          <i class="fa-regular fa-user text-rose-500"></i>
+          <span id="rejectedAccountEmail" class="font-bold text-slate-700 dark:text-slate-200 truncate max-w-[260px]"></span>
+        </div>
+        <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn w-full !h-10 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Changer de compte</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -342,6 +397,11 @@
 
         <!-- Primary Quick Actions Only -->
         <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openAccessApprovalsModal()" id="headerAdminApprovalsBtn" class="hidden relative btn btn-sm bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-950/80 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800 px-2.5" title="Gestion des accès & approbations">
+            <i class="fa-solid fa-user-shield text-xs"></i>
+            <span class="hidden sm:inline">Accès</span>
+            <span id="headerAdminPendingBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black inline-flex items-center justify-center">0</span>
+          </button>
           <button onclick="openCloudAccountModal()" id="headerCloudBtn" class="btn btn-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 px-2.5" title="Compte Cloud, Google Drive & Versions">
             <span id="headerCloudDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
             <i id="headerCloudIcon" class="fa-solid fa-cloud text-xs text-emerald-500"></i>
@@ -1851,6 +1911,31 @@
         <button type="button" onclick="resolveCloudConflict('cancel')" class="btn w-full bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
           Annuler (Rester en local)
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- ADMIN ACCESS APPROVALS MODAL                                              -->
+  <!-- ========================================================================= -->
+  <div id="accessApprovalsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 hidden">
+    <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[88vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-violet-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Gestion des Accès</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Approuver ou refuser les nouveaux comptes</p>
+          </div>
+        </div>
+        <button onclick="closeAccessApprovalsModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div id="accessApprovalsList" class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs bg-slate-50/50 dark:bg-[#090d16]/50">
+        <p class="text-center text-slate-400 py-6">Chargement des demandes...</p>
       </div>
     </div>
   </div>
@@ -4747,6 +4832,8 @@
         const gate = document.getElementById('authGateScreen');
         const loading = document.getElementById('authGateLoading');
         const controls = document.getElementById('authGateControls');
+        const pending = document.getElementById('authGatePending');
+        const rejected = document.getElementById('authGateRejected');
         const shell = document.getElementById('authenticatedAppShell');
         if (!gate || !loading || !controls || !shell) return;
 
@@ -4759,25 +4846,34 @@
           gate.classList.remove('hidden');
           loading.classList.toggle('hidden', state !== 'loading');
           controls.classList.toggle('hidden', state !== 'login');
+          pending?.classList.toggle('hidden', state !== 'pending');
+          rejected?.classList.toggle('hidden', state !== 'rejected');
+          const idLabel = this.user?.email || this.user?.displayName || this.user?.uid || '';
+          const pEl = document.getElementById('pendingAccountEmail');
+          const rEl = document.getElementById('rejectedAccountEmail');
+          if (pEl) pEl.innerText = idLabel;
+          if (rEl) rEl.innerText = idLabel;
           document.body.classList.add('overflow-hidden');
         }
       },
 
       async init() {
         this.getDeviceId();
+        this.isAdmin = false;
+        this.isSessionActive = false;
         this.showAuthGate('loading');
 
         window.removeEventListener('online', this._onlineHandler);
         window.removeEventListener('offline', this._offlineHandler);
         this._onlineHandler = () => {
-          if (this.user && this.hasPendingPush()) {
+          if (this.user && this.isSessionActive && this.hasPendingPush()) {
             this.pushToCloud(true);
           }
-          if (this.user) GoogleDriveBackupManager.onOnline();
+          if (this.user && this.isSessionActive) GoogleDriveBackupManager.onOnline();
           updateCloudStatusUI();
         };
         this._offlineHandler = () => {
-          if (this.user) {
+          if (this.user && this.isSessionActive) {
             this.syncStatus = 'offline';
             updateCloudStatusUI();
           }
@@ -4801,35 +4897,31 @@
 
           this.unsubscribeAuth = this.auth.onAuthStateChanged(async (user) => {
             this.user = user || null;
+            this.isSessionActive = false;
             if (this.unsubscribeSnapshot) {
               this.unsubscribeSnapshot();
               this.unsubscribeSnapshot = null;
             }
             clearTimeout(this.pushTimer);
+            AccessApprovalManager.clearAllWatchers();
 
             if (user) {
-              this.syncStatus = navigator.onLine ? 'syncing' : 'offline';
-              await db.setActiveUserUid(user.uid);
-              if (db.cache.semesterConfig) {
-                activeBilanSemester = db.cache.semesterConfig.activeSemester || 1;
+              this.showAuthGate('loading');
+              const access = await AccessApprovalManager.ensureAndCheckAccess(user);
+              AccessApprovalManager.watchUserAccess(user);
+              if (access.status !== 'approved') {
+                this.isAdmin = false;
+                this.syncStatus = 'idle';
+                await db.setActiveUserUid(null);
+                closeCloudAccountModal();
+                closeSettingsModal();
+                this.showAuthGate(access.status === 'rejected' ? 'rejected' : 'pending');
+                updateCloudStatusUI();
+                return;
               }
-              if (db.cache.preferences?.theme) {
-                setTheme(db.cache.preferences.theme, false);
-              }
-              const classes = db.getClasses();
-              currentClass = classes.length > 0 ? classes[0].id : null;
-              updateFilterKpiStyles();
-
-              await this.syncOnLogin(user);
-              this.attachRealtimeListener(user);
-
-              GoogleDriveBackupManager.onUserSignedIn(user);
-              VersionHistoryManager.initForUser(user);
-
-              renderApp();
-              updateCloudStatusUI();
-              this.showAuthGate('authenticated');
+              await this.completeApprovedSignIn(user, access.role === 'admin');
             } else {
+              this.isAdmin = false;
               this.syncStatus = 'idle';
               this.lastSyncAt = null;
               GoogleDriveBackupManager.clearSession();
@@ -4839,6 +4931,7 @@
               selectedStudentIds.clear();
               closeCloudAccountModal();
               closeSettingsModal();
+              closeAccessApprovalsModal();
               this.showAuthGate('login');
               updateCloudStatusUI();
             }
@@ -4849,6 +4942,36 @@
           this.showAuthGate('login');
           this.showAuthError('Erreur d\'initialisation Firebase : ' + (err?.message || err));
         }
+      },
+
+      async completeApprovedSignIn(user, isAdmin) {
+        if (!user || this.user?.uid !== user.uid) return;
+        this.isAdmin = Boolean(isAdmin || user.uid === AccessApprovalManager.BOOTSTRAP_ADMIN_UID);
+        this.isSessionActive = true;
+        this.syncStatus = navigator.onLine ? 'syncing' : 'offline';
+
+        await db.setActiveUserUid(user.uid);
+        if (db.cache.semesterConfig) {
+          activeBilanSemester = db.cache.semesterConfig.activeSemester || 1;
+        }
+        if (db.cache.preferences?.theme) {
+          setTheme(db.cache.preferences.theme, false);
+        }
+        const classes = db.getClasses();
+        currentClass = classes.length > 0 ? classes[0].id : null;
+        updateFilterKpiStyles();
+
+        await this.syncOnLogin(user);
+        this.attachRealtimeListener(user);
+
+        GoogleDriveBackupManager.onUserSignedIn(user);
+        VersionHistoryManager.initForUser(user);
+        if (this.isAdmin) AccessApprovalManager.startAdminWatcher();
+        else AccessApprovalManager.stopAdminWatcher();
+
+        renderApp();
+        updateCloudStatusUI();
+        this.showAuthGate('authenticated');
       },
 
       getUserDocRef(uid) {
@@ -5116,7 +5239,7 @@
           if (cred && cred.accessToken) {
             GoogleDriveBackupManager.setSessionToken(cred.accessToken, result.user?.email || '');
           }
-          showToast('Connexion Google réussie (Firebase + Drive) !');
+          showToast('Vérification de l\'accès en cours...');
         } catch (err) {
           console.error('Google Sign-In error:', err);
           this.showAuthError(this.getFriendlyAuthError(err));
@@ -5131,10 +5254,10 @@
         try {
           if (this.authMode === 'register') {
             await this.auth.createUserWithEmailAndPassword(email, password);
-            showToast('Compte créé et connecté !');
+            showToast('Compte créé, vérification d\'accès...');
           } else {
             await this.auth.signInWithEmailAndPassword(email, password);
-            showToast('Connexion réussie !');
+            showToast('Vérification de l\'accès en cours...');
           }
         } catch (err) {
           console.error('Email auth error:', err);
@@ -5207,11 +5330,249 @@
 
       getFriendlyFirestoreError(err) {
         if (err?.code === 'permission-denied') {
-          return 'Accès Firestore refusé : vérifiez vos règles de sécurité Firebase.';
+          return 'Accès Firestore refusé : compte en attente d\'approbation ou règles de sécurité.';
         }
         return err?.message || 'Erreur de synchronisation Firestore.';
       }
     };
+
+    const AccessApprovalManager = {
+      BOOTSTRAP_ADMIN_UID: 'o7Y0i3dIobPnKOUA8jG7YyYsh6r1',
+      CACHE_PREFIX: 'att_access_cache_',
+      userUnsub: null,
+      adminUnsub: null,
+      requests: [],
+
+      getCacheKey(uid) {
+        return this.CACHE_PREFIX + (uid || 'anon');
+      },
+
+      readCache(uid) {
+        try {
+          return JSON.parse(localStorage.getItem(this.getCacheKey(uid)) || 'null');
+        } catch {
+          return null;
+        }
+      },
+
+      writeCache(uid, status, role) {
+        if (!uid) return;
+        try {
+          localStorage.setItem(this.getCacheKey(uid), JSON.stringify({ status, role, ts: Date.now() }));
+        } catch {}
+      },
+
+      clearAllWatchers() {
+        if (this.userUnsub) {
+          this.userUnsub();
+          this.userUnsub = null;
+        }
+        this.stopAdminWatcher();
+      },
+
+      stopAdminWatcher() {
+        if (this.adminUnsub) {
+          this.adminUnsub();
+          this.adminUnsub = null;
+        }
+        this.requests = [];
+        document.getElementById('headerAdminApprovalsBtn')?.classList.add('hidden');
+      },
+
+      async ensureAndCheckAccess(user) {
+        const isBootstrap = user.uid === this.BOOTSTRAP_ADMIN_UID;
+        if (!FirebaseSyncManager.firestore) {
+          return isBootstrap ? { status: 'approved', role: 'admin' } : { status: 'pending', role: 'user' };
+        }
+        if (!navigator.onLine) {
+          if (isBootstrap) return { status: 'approved', role: 'admin' };
+          const cached = this.readCache(user.uid);
+          if (cached && cached.status === 'approved') {
+            return { status: 'approved', role: cached.role || 'user' };
+          }
+          return { status: 'pending', role: 'user' };
+        }
+
+        const docRef = FirebaseSyncManager.firestore.collection('access_requests').doc(user.uid);
+        try {
+          const snap = await docRef.get();
+          if (!snap.exists) {
+            const payload = {
+              uid: user.uid,
+              email: String(user.email || '').slice(0, 254),
+              displayName: String(user.displayName || '').slice(0, 120),
+              photoUrl: String(user.photoURL || '').slice(0, 500),
+              status: isBootstrap ? 'approved' : 'pending',
+              role: isBootstrap ? 'admin' : 'user',
+              requestedAt: firebase.firestore.FieldValue.serverTimestamp(),
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            await docRef.set(payload);
+            this.writeCache(user.uid, payload.status, payload.role);
+            return { status: payload.status, role: payload.role };
+          }
+          const data = snap.data() || {};
+          if (isBootstrap && (data.status !== 'approved' || data.role !== 'admin')) {
+            await docRef.update({
+              status: 'approved',
+              role: 'admin',
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            this.writeCache(user.uid, 'approved', 'admin');
+            return { status: 'approved', role: 'admin' };
+          }
+          const status = data.status || 'pending';
+          const role = data.role || 'user';
+          this.writeCache(user.uid, status, role);
+          return { status, role };
+        } catch (err) {
+          console.error('Access check error:', err);
+          if (isBootstrap) return { status: 'approved', role: 'admin' };
+          return { status: 'pending', role: 'user' };
+        }
+      },
+
+      watchUserAccess(user) {
+        if (this.userUnsub) {
+          this.userUnsub();
+          this.userUnsub = null;
+        }
+        if (!FirebaseSyncManager.firestore || !user) return;
+        const docRef = FirebaseSyncManager.firestore.collection('access_requests').doc(user.uid);
+        this.userUnsub = docRef.onSnapshot(async (snap) => {
+          if (!snap.exists || FirebaseSyncManager.user?.uid !== user.uid) return;
+          const data = snap.data() || {};
+          const isBootstrap = user.uid === this.BOOTSTRAP_ADMIN_UID;
+          const status = isBootstrap ? 'approved' : (data.status || 'pending');
+          const role = isBootstrap ? 'admin' : (data.role || 'user');
+          this.writeCache(user.uid, status, role);
+
+          if (status === 'approved' && !FirebaseSyncManager.isSessionActive) {
+            showToast('Compte approuvé ! Bienvenue.');
+            await FirebaseSyncManager.completeApprovedSignIn(user, role === 'admin');
+          } else if (status !== 'approved' && FirebaseSyncManager.isSessionActive) {
+            FirebaseSyncManager.isSessionActive = false;
+            FirebaseSyncManager.isAdmin = false;
+            this.stopAdminWatcher();
+            if (FirebaseSyncManager.unsubscribeSnapshot) {
+              FirebaseSyncManager.unsubscribeSnapshot();
+              FirebaseSyncManager.unsubscribeSnapshot = null;
+            }
+            await db.setActiveUserUid(null);
+            closeCloudAccountModal();
+            closeSettingsModal();
+            closeAccessApprovalsModal();
+            FirebaseSyncManager.showAuthGate(status === 'rejected' ? 'rejected' : 'pending');
+            showToast('Votre accès a été modifié par l\'administrateur.', 'error');
+          } else if (status !== 'approved' && !FirebaseSyncManager.isSessionActive) {
+            FirebaseSyncManager.showAuthGate(status === 'rejected' ? 'rejected' : 'pending');
+          }
+        }, (err) => {
+          console.warn('watchUserAccess listener warning:', err);
+        });
+      },
+
+      async refreshStatus() {
+        const user = FirebaseSyncManager.user;
+        if (!user) return;
+        const access = await this.ensureAndCheckAccess(user);
+        if (access.status === 'approved') {
+          showToast('Compte approuvé ! Chargement...');
+          await FirebaseSyncManager.completeApprovedSignIn(user, access.role === 'admin');
+        } else if (access.status === 'rejected') {
+          FirebaseSyncManager.showAuthGate('rejected');
+          showToast('Votre demande a été refusée.', 'error');
+        } else {
+          FirebaseSyncManager.showAuthGate('pending');
+          showToast('Toujours en attente d\'approbation.');
+        }
+      },
+
+      startAdminWatcher() {
+        document.getElementById('headerAdminApprovalsBtn')?.classList.remove('hidden');
+        if (this.adminUnsub || !FirebaseSyncManager.firestore) return;
+        this.adminUnsub = FirebaseSyncManager.firestore.collection('access_requests').onSnapshot((qs) => {
+          const list = [];
+          qs.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+          const order = { pending: 0, approved: 1, rejected: 2 };
+          list.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+          this.requests = list;
+          const pendingCount = list.filter(r => r.status === 'pending').length;
+          const badge = document.getElementById('headerAdminPendingBadge');
+          if (badge) {
+            badge.innerText = String(pendingCount);
+            badge.classList.toggle('hidden', pendingCount === 0);
+          }
+          if (!document.getElementById('accessApprovalsModal')?.classList.contains('hidden')) {
+            this.renderAdminList();
+          }
+        }, (err) => {
+          console.warn('Admin access watcher error:', err);
+        });
+      },
+
+      renderAdminList() {
+        const box = document.getElementById('accessApprovalsList');
+        if (!box) return;
+        if (!this.requests || this.requests.length === 0) {
+          box.innerHTML = '<p class="text-center text-slate-400 py-8">Aucune demande d\'accès pour le moment.</p>';
+          return;
+        }
+        const badgeHtml = (st) => {
+          if (st === 'approved') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300">Approuvé</span>';
+          if (st === 'rejected') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300">Refusé</span>';
+          return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300">En attente</span>';
+        };
+        box.innerHTML = this.requests.map(r => {
+          const isSelfAdmin = r.uid === this.BOOTSTRAP_ADMIN_UID;
+          const name = escapeHtml(r.displayName || r.email || r.uid);
+          const email = escapeHtml(r.email || '');
+          return `
+            <div class="p-3 rounded-xl bg-white dark:bg-[#0f172a] border ${r.status === 'pending' ? 'border-amber-300 dark:border-amber-700/80 shadow-xs' : 'border-slate-200 dark:border-slate-800'} flex items-center justify-between gap-3">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-slate-900 dark:text-white truncate">${name}</span>
+                  ${badgeHtml(r.status)}
+                  ${r.role === 'admin' ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300">Admin</span>' : ''}
+                </div>
+                ${email ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${email}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${isSelfAdmin ? '<span class="text-[10px] font-bold text-slate-400 px-2">Propriétaire</span>' : `
+                  ${r.status !== 'approved' ? `<button type="button" onclick="AccessApprovalManager.setDecision('${escapeHtml(r.uid)}', 'approved')" class="btn btn-sm !h-8 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px]"><i class="fa-solid fa-check"></i> Approuver</button>` : ''}
+                  ${r.status !== 'rejected' ? `<button type="button" onclick="AccessApprovalManager.setDecision('${escapeHtml(r.uid)}', 'rejected')" class="btn btn-sm !h-8 px-2.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px]"><i class="fa-solid fa-xmark"></i> Refuser</button>` : ''}
+                `}
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      async setDecision(uid, status) {
+        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isAdmin) return;
+        if (uid === this.BOOTSTRAP_ADMIN_UID) return;
+        try {
+          await FirebaseSyncManager.firestore.collection('access_requests').doc(uid).update({
+            status,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showToast(status === 'approved' ? 'Utilisateur approuvé !' : 'Accès refusé.');
+        } catch (err) {
+          console.error('setDecision error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        }
+      }
+    };
+
+    function openAccessApprovalsModal() {
+      if (!FirebaseSyncManager.isAdmin) return;
+      AccessApprovalManager.renderAdminList();
+      document.getElementById('accessApprovalsModal')?.classList.remove('hidden');
+    }
+
+    function closeAccessApprovalsModal() {
+      document.getElementById('accessApprovalsModal')?.classList.add('hidden');
+    }
 
     const GoogleDriveBackupManager = {
       DEFAULT_FOLDER_NAME: 'Attendance Tracker Backups',
