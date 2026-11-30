@@ -198,7 +198,7 @@
       <div class="absolute -bottom-24 -right-24 w-80 h-80 rounded-full bg-sky-500/15 dark:bg-sky-500/15 blur-3xl"></div>
     </div>
 
-    <div class="relative w-full max-w-md bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden animate-pop">
+    <div class="relative w-full max-w-md my-auto bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-xl rounded-3xl border border-slate-200/90 dark:border-slate-800 shadow-2xl overflow-hidden animate-pop">
       <!-- Top Gradient Accent Strip -->
       <div class="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-sky-500 to-violet-600"></div>
 
@@ -312,6 +312,35 @@
         </div>
       </div>
 
+      <!-- One-Time Teaching Field / Subject Selection State -->
+      <div id="authGateSubjectSetup" class="hidden p-5 sm:p-6 space-y-3.5 text-xs">
+        <div class="text-center space-y-1.5">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 border border-indigo-200 dark:border-indigo-800/70 flex items-center justify-center mx-auto text-xl">
+            <i class="fa-solid fa-chalkboard-user"></i>
+          </div>
+          <h2 class="text-base font-black text-slate-900 dark:text-white">
+            Matière enseignée <span class="font-ar text-indigo-600 dark:text-indigo-400">· المادة</span>
+          </h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+            Choisissez votre spécialité une seule fois avant d'accéder à la plateforme.
+          </p>
+          <p id="subjectAccountEmail" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate"></p>
+        </div>
+
+        <div id="subjectSelectionGrid" dir="rtl" class="grid grid-cols-2 gap-1.5 max-h-[260px] overflow-y-auto pr-1 py-0.5 font-ar"></div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn !h-10 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span class="hidden sm:inline">Quitter</span>
+          </button>
+          <button type="button" id="saveSubjectChoiceBtn" onclick="AccessApprovalManager.submitTeachingSubject()" disabled class="col-span-2 btn !h-10 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-45 text-white shadow-sm">
+            <i class="fa-solid fa-check"></i>
+            <span>Confirmer et continuer</span>
+          </button>
+        </div>
+      </div>
+
       <!-- Pending Administrator Approval State -->
       <div id="authGatePending" class="hidden p-6 text-center space-y-4 text-xs">
         <div class="w-14 h-14 rounded-2xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-800/70 flex items-center justify-center mx-auto text-2xl">
@@ -327,9 +356,12 @@
             Votre demande d'accès a bien été enregistrée. L'administrateur doit approuver votre compte avant d'accéder au service.
           </p>
         </div>
-        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2 text-[11px]">
-          <i class="fa-regular fa-user text-indigo-500"></i>
-          <span id="pendingAccountEmail" class="font-bold text-slate-700 dark:text-slate-200 truncate max-w-[260px]"></span>
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-1.5 text-[11px]">
+          <div class="flex items-center justify-center gap-2 max-w-full">
+            <i class="fa-regular fa-user text-indigo-500 shrink-0"></i>
+            <span id="pendingAccountEmail" class="font-bold text-slate-700 dark:text-slate-200 truncate max-w-[260px]"></span>
+          </div>
+          <span id="pendingAccountSubject" class="hidden font-ar px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[11px] font-bold"></span>
         </div>
         <p class="text-[10px] text-slate-400">
           L'accès s'ouvrira automatiquement dès validation par l'administrateur.
@@ -360,6 +392,33 @@
         <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2 text-[11px]">
           <i class="fa-regular fa-user text-rose-500"></i>
           <span id="rejectedAccountEmail" class="font-bold text-slate-700 dark:text-slate-200 truncate max-w-[260px]"></span>
+        </div>
+        <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn w-full !h-10 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Changer de compte</span>
+        </button>
+      </div>
+
+      <!-- Definitively Banned Email State -->
+      <div id="authGateBanned" class="hidden p-6 text-center space-y-4 text-xs">
+        <div class="w-14 h-14 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400 border border-rose-300 dark:border-rose-800 flex items-center justify-center mx-auto text-2xl">
+          <i class="fa-solid fa-user-slash"></i>
+        </div>
+        <div class="space-y-1.5">
+          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 border border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold uppercase tracking-wide">
+            Banni définitivement
+          </span>
+          <h2 class="text-base font-black text-slate-900 dark:text-white">Adresse e-mail bannie</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto">
+            Cette adresse e-mail a été bannie définitivement par l'administrateur et ne peut plus accéder au service.
+          </p>
+        </div>
+        <div class="p-3 rounded-xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 flex flex-col items-center justify-center gap-1 text-[11px]">
+          <div class="flex items-center justify-center gap-2 max-w-full">
+            <i class="fa-solid fa-ban text-rose-600 shrink-0"></i>
+            <span id="bannedAccountEmail" class="font-bold text-slate-800 dark:text-slate-100 truncate max-w-[260px]"></span>
+          </div>
+          <p id="bannedReasonText" class="hidden text-[10px] text-rose-600 dark:text-rose-300 font-semibold"></p>
         </div>
         <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn w-full !h-10 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
           <i class="fa-solid fa-right-from-bracket"></i>
@@ -1754,7 +1813,7 @@
   </div>
 
   <!-- ========================================================================= -->
-  <!-- ADMIN ACCESS APPROVALS MODAL                                              -->
+  <!-- ADMIN ACCESS APPROVALS & EMAIL BAN MODAL                                  -->
   <!-- ========================================================================= -->
   <div id="accessApprovalsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 hidden">
     <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-lg w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[88vh]">
@@ -1765,15 +1824,45 @@
           </div>
           <div class="min-w-0">
             <h3 class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Gestion des Accès</h3>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Approuver ou refuser les nouveaux comptes</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">Approuver, refuser, supprimer ou bannir des comptes</p>
           </div>
         </div>
         <button onclick="closeAccessApprovalsModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 shrink-0">
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
+      <div class="px-4 pt-2.5 pb-2 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] grid grid-cols-2 gap-1.5 text-xs">
+        <button type="button" id="accessTabBtn_users" onclick="AccessApprovalManager.switchAdminTab('users')" class="btn btn-sm !h-8 rounded-lg bg-violet-600 text-white shadow-xs">
+          <i class="fa-solid fa-users text-[11px]"></i>
+          <span>Comptes</span>
+          <span id="accessTabUsersCount" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-black">0</span>
+        </button>
+        <button type="button" id="accessTabBtn_banned" onclick="AccessApprovalManager.switchAdminTab('banned')" class="btn btn-sm !h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+          <i class="fa-solid fa-gavel text-[11px]"></i>
+          <span>E-mails bannis</span>
+          <span id="accessTabBannedCount" class="px-1.5 py-0.2 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-black">0</span>
+        </button>
+      </div>
       <div id="accessApprovalsList" class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs bg-slate-50/50 dark:bg-[#090d16]/50">
         <p class="text-center text-slate-400 py-6">Chargement des demandes...</p>
+      </div>
+      <div id="accessBannedPanel" class="hidden p-4 overflow-y-auto flex-1 space-y-3 text-xs bg-slate-50/50 dark:bg-[#090d16]/50">
+        <form onsubmit="event.preventDefault(); AccessApprovalManager.banEmailManual();" class="p-3 rounded-xl bg-white dark:bg-[#0f172a] border border-rose-200 dark:border-rose-900/70 space-y-2">
+          <p class="text-[11px] font-extrabold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-ban"></i> Bannir une adresse e-mail définitivement
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="email" id="manualBanEmailInput" required placeholder="enseignant@exemple.com" class="input-field !h-8 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <input type="text" id="manualBanReasonInput" maxlength="200" placeholder="Motif (optionnel)" class="input-field !h-8 text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          </div>
+          <button type="submit" class="btn btn-sm w-full !h-8 bg-rose-600 hover:bg-rose-700 text-white text-[11px]">
+            <i class="fa-solid fa-gavel"></i>
+            <span>Bannir définitivement cet e-mail</span>
+          </button>
+        </form>
+        <div id="accessBannedList" class="space-y-2">
+          <p class="text-center text-slate-400 py-6">Aucun e-mail banni.</p>
+        </div>
       </div>
     </div>
   </div>
@@ -4664,12 +4753,14 @@
         });
       },
 
-      showAuthGate(state) {
+      showAuthGate(state, opts = {}) {
         const gate = document.getElementById('authGateScreen');
         const loading = document.getElementById('authGateLoading');
         const controls = document.getElementById('authGateControls');
+        const subjectSetup = document.getElementById('authGateSubjectSetup');
         const pending = document.getElementById('authGatePending');
         const rejected = document.getElementById('authGateRejected');
+        const banned = document.getElementById('authGateBanned');
         const shell = document.getElementById('authenticatedAppShell');
         if (!gate || !loading || !controls || !shell) return;
 
@@ -4682,15 +4773,50 @@
           gate.classList.remove('hidden');
           loading.classList.toggle('hidden', state !== 'loading');
           controls.classList.toggle('hidden', state !== 'login');
+          subjectSetup?.classList.toggle('hidden', state !== 'subject');
           pending?.classList.toggle('hidden', state !== 'pending');
           rejected?.classList.toggle('hidden', state !== 'rejected');
+          banned?.classList.toggle('hidden', state !== 'banned');
           const idLabel = this.user?.email || this.user?.displayName || this.user?.uid || '';
+          const sEl = document.getElementById('subjectAccountEmail');
           const pEl = document.getElementById('pendingAccountEmail');
+          const pSubj = document.getElementById('pendingAccountSubject');
           const rEl = document.getElementById('rejectedAccountEmail');
+          const bEl = document.getElementById('bannedAccountEmail');
+          const bReason = document.getElementById('bannedReasonText');
+          if (sEl) sEl.innerText = idLabel;
           if (pEl) pEl.innerText = idLabel;
+          if (pSubj) {
+            const subj = opts.teachingSubject || AccessApprovalManager.readCache(this.user?.uid)?.teachingSubject || '';
+            pSubj.innerText = subj;
+            pSubj.classList.toggle('hidden', !subj);
+          }
           if (rEl) rEl.innerText = idLabel;
+          if (bEl) bEl.innerText = idLabel;
+          if (bReason) {
+            const reason = opts.banReason || '';
+            bReason.innerText = reason ? `Motif : ${reason}` : '';
+            bReason.classList.toggle('hidden', !reason);
+          }
           document.body.classList.add('overflow-hidden');
         }
+      },
+
+      async clearSessionForGate() {
+        this.isSessionActive = false;
+        this.isAdmin = false;
+        this.syncStatus = 'idle';
+        AccessApprovalManager.stopAdminWatcher();
+        if (this.unsubscribeSnapshot) {
+          this.unsubscribeSnapshot();
+          this.unsubscribeSnapshot = null;
+        }
+        clearTimeout(this.pushTimer);
+        await db.setActiveUserUid(null);
+        closeCloudAccountModal();
+        closeSettingsModal();
+        closeAccessApprovalsModal();
+        updateCloudStatusUI();
       },
 
       async init() {
@@ -4744,17 +4870,7 @@
               this.showAuthGate('loading');
               const access = await AccessApprovalManager.ensureAndCheckAccess(user);
               AccessApprovalManager.watchUserAccess(user);
-              if (access.status !== 'approved') {
-                this.isAdmin = false;
-                this.syncStatus = 'idle';
-                await db.setActiveUserUid(null);
-                closeCloudAccountModal();
-                closeSettingsModal();
-                this.showAuthGate(access.status === 'rejected' ? 'rejected' : 'pending');
-                updateCloudStatusUI();
-                return;
-              }
-              await this.completeApprovedSignIn(user, access.role === 'admin');
+              await AccessApprovalManager.applyGateForAccess(user, access);
             } else {
               this.isAdmin = false;
               this.syncStatus = 'idle';
@@ -5166,9 +5282,39 @@
     const AccessApprovalManager = {
       BOOTSTRAP_ADMIN_UID: 'o7Y0i3dIobPnKOUA8jG7YyYsh6r1',
       CACHE_PREFIX: 'att_access_cache_',
+      TEACHING_SUBJECTS: [
+        'الرياضيات',
+        'اللغة العربية',
+        'اللغة الفرنسية',
+        'اللغة الإنجليزية',
+        'التاريخ والجغرافيا',
+        'العلوم الفيزيائية',
+        'علوم الطبيعة والحياة',
+        'التربية الإسلامية',
+        'الإقتصاد والمناجمنت',
+        'التسيير المحاسبي والمالي',
+        'القانون',
+        'الهندسة المدنية',
+        'الهندسة الميكانيكية',
+        'هندسة الطرائق',
+        'الهندسة الكهربائية',
+        'اللغة الألمانية',
+        'اللغة الإسبانية',
+        'الفلسفة',
+        'اللغة الإيطالية'
+      ],
       userUnsub: null,
+      banUnsub: null,
       adminUnsub: null,
+      adminBanUnsub: null,
       requests: [],
+      bannedEmails: [],
+      selectedSubject: '',
+      activeAdminTab: 'users',
+
+      normalizeEmail(email) {
+        return String(email || '').trim().toLowerCase();
+      },
 
       getCacheKey(uid) {
         return this.CACHE_PREFIX + (uid || 'anon');
@@ -5182,10 +5328,16 @@
         }
       },
 
-      writeCache(uid, status, role) {
+      writeCache(uid, status, role, teachingSubject = '', banReason = '') {
         if (!uid) return;
         try {
-          localStorage.setItem(this.getCacheKey(uid), JSON.stringify({ status, role, ts: Date.now() }));
+          localStorage.setItem(this.getCacheKey(uid), JSON.stringify({
+            status,
+            role,
+            teachingSubject: teachingSubject || '',
+            banReason: banReason || '',
+            ts: Date.now()
+          }));
         } catch {}
       },
 
@@ -5193,6 +5345,10 @@
         if (this.userUnsub) {
           this.userUnsub();
           this.userUnsub = null;
+        }
+        if (this.banUnsub) {
+          this.banUnsub();
+          this.banUnsub = null;
         }
         this.stopAdminWatcher();
       },
@@ -5202,22 +5358,100 @@
           this.adminUnsub();
           this.adminUnsub = null;
         }
+        if (this.adminBanUnsub) {
+          this.adminBanUnsub();
+          this.adminBanUnsub = null;
+        }
         this.requests = [];
+        this.bannedEmails = [];
         document.getElementById('headerAdminApprovalsBtn')?.classList.add('hidden');
+      },
+
+      renderSubjectGrid() {
+        const grid = document.getElementById('subjectSelectionGrid');
+        const btn = document.getElementById('saveSubjectChoiceBtn');
+        if (!grid) return;
+        grid.innerHTML = this.TEACHING_SUBJECTS.map((subj, idx) => {
+          const isSelected = this.selectedSubject === subj;
+          return `
+            <button type="button" onclick="AccessApprovalManager.selectSubject(${idx})" class="px-2.5 py-2 rounded-xl border text-right text-[12px] font-bold transition-all flex items-center justify-between gap-1.5 ${isSelected
+              ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm ring-2 ring-indigo-500/30'
+              : 'bg-slate-50 hover:bg-indigo-50/70 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border-slate-200 dark:border-slate-700'}">
+              <span class="truncate">${escapeHtml(subj)}</span>
+              <i class="fa-solid ${isSelected ? 'fa-circle-check text-white' : 'fa-circle text-slate-300 dark:text-slate-600'} text-[11px] shrink-0"></i>
+            </button>
+          `;
+        }).join('');
+        if (btn) btn.disabled = !this.selectedSubject;
+      },
+
+      selectSubject(idx) {
+        const subj = this.TEACHING_SUBJECTS[idx];
+        if (!subj) return;
+        this.selectedSubject = subj;
+        this.renderSubjectGrid();
+      },
+
+      async submitTeachingSubject() {
+        const user = FirebaseSyncManager.user;
+        if (!user || !FirebaseSyncManager.firestore || !this.selectedSubject) return;
+        const btn = document.getElementById('saveSubjectChoiceBtn');
+        if (btn) btn.disabled = true;
+        try {
+          const docRef = FirebaseSyncManager.firestore.collection('access_requests').doc(user.uid);
+          await docRef.update({
+            teachingSubject: this.selectedSubject,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          const cached = this.readCache(user.uid) || {};
+          const nextAccess = {
+            status: cached.status || 'pending',
+            role: cached.role || 'user',
+            teachingSubject: this.selectedSubject,
+            banReason: ''
+          };
+          this.writeCache(user.uid, nextAccess.status, nextAccess.role, nextAccess.teachingSubject);
+          showToast('Matière enregistrée !');
+          await this.applyGateForAccess(user, nextAccess);
+        } catch (err) {
+          console.error('submitTeachingSubject error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        } finally {
+          if (btn) btn.disabled = !this.selectedSubject;
+        }
       },
 
       async ensureAndCheckAccess(user) {
         const isBootstrap = user.uid === this.BOOTSTRAP_ADMIN_UID;
         if (!FirebaseSyncManager.firestore) {
-          return isBootstrap ? { status: 'approved', role: 'admin' } : { status: 'pending', role: 'user' };
+          return isBootstrap
+            ? { status: 'approved', role: 'admin', teachingSubject: '' }
+            : { status: 'pending', role: 'user', teachingSubject: '' };
         }
         if (!navigator.onLine) {
-          if (isBootstrap) return { status: 'approved', role: 'admin' };
+          if (isBootstrap) return { status: 'approved', role: 'admin', teachingSubject: '' };
           const cached = this.readCache(user.uid);
-          if (cached && cached.status === 'approved') {
-            return { status: 'approved', role: cached.role || 'user' };
+          if (cached?.status === 'banned') {
+            return { status: 'banned', role: 'user', teachingSubject: '', banReason: cached.banReason || '' };
           }
-          return { status: 'pending', role: 'user' };
+          if (cached?.status === 'approved') {
+            return { status: 'approved', role: cached.role || 'user', teachingSubject: cached.teachingSubject || '' };
+          }
+          return { status: 'pending', role: 'user', teachingSubject: cached?.teachingSubject || '' };
+        }
+
+        const emailKey = this.normalizeEmail(user.email);
+        if (!isBootstrap && emailKey) {
+          try {
+            const banSnap = await FirebaseSyncManager.firestore.collection('banned_emails').doc(emailKey).get();
+            if (banSnap.exists) {
+              const reason = banSnap.data()?.reason || '';
+              this.writeCache(user.uid, 'banned', 'user', '', reason);
+              return { status: 'banned', role: 'user', teachingSubject: '', banReason: reason };
+            }
+          } catch (banErr) {
+            console.warn('Ban lookup warning:', banErr);
+          }
         }
 
         const docRef = FirebaseSyncManager.firestore.collection('access_requests').doc(user.uid);
@@ -5231,31 +5465,73 @@
               photoUrl: String(user.photoURL || '').slice(0, 500),
               status: isBootstrap ? 'approved' : 'pending',
               role: isBootstrap ? 'admin' : 'user',
+              teachingSubject: '',
               requestedAt: firebase.firestore.FieldValue.serverTimestamp(),
               updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             };
             await docRef.set(payload);
-            this.writeCache(user.uid, payload.status, payload.role);
-            return { status: payload.status, role: payload.role };
+            this.writeCache(user.uid, payload.status, payload.role, '');
+            return { status: payload.status, role: payload.role, teachingSubject: '' };
           }
           const data = snap.data() || {};
+          const teachingSubject = String(data.teachingSubject || '');
           if (isBootstrap && (data.status !== 'approved' || data.role !== 'admin')) {
             await docRef.update({
               status: 'approved',
               role: 'admin',
               updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             });
-            this.writeCache(user.uid, 'approved', 'admin');
-            return { status: 'approved', role: 'admin' };
+            this.writeCache(user.uid, 'approved', 'admin', teachingSubject);
+            return { status: 'approved', role: 'admin', teachingSubject };
           }
           const status = data.status || 'pending';
           const role = data.role || 'user';
-          this.writeCache(user.uid, status, role);
-          return { status, role };
+          this.writeCache(user.uid, status, role, teachingSubject);
+          return { status, role, teachingSubject };
         } catch (err) {
           console.error('Access check error:', err);
-          if (isBootstrap) return { status: 'approved', role: 'admin' };
-          return { status: 'pending', role: 'user' };
+          if (isBootstrap) return { status: 'approved', role: 'admin', teachingSubject: '' };
+          return { status: 'pending', role: 'user', teachingSubject: '' };
+        }
+      },
+
+      async applyGateForAccess(user, access) {
+        if (!user || FirebaseSyncManager.user?.uid !== user.uid) return;
+        const isBootstrap = user.uid === this.BOOTSTRAP_ADMIN_UID;
+        const status = access?.status || 'pending';
+        const role = access?.role || (isBootstrap ? 'admin' : 'user');
+        const teachingSubject = String(access?.teachingSubject || '');
+
+        if (status === 'banned' && !isBootstrap) {
+          await FirebaseSyncManager.clearSessionForGate();
+          FirebaseSyncManager.showAuthGate('banned', { banReason: access?.banReason || '' });
+          return;
+        }
+        if (status === 'rejected' && !isBootstrap) {
+          await FirebaseSyncManager.clearSessionForGate();
+          FirebaseSyncManager.showAuthGate('rejected');
+          return;
+        }
+        // Mandatory one-time teaching specialty selection for teachers before entering service
+        if (!isBootstrap && !teachingSubject) {
+          if (FirebaseSyncManager.isSessionActive) {
+            await FirebaseSyncManager.clearSessionForGate();
+          } else {
+            await db.setActiveUserUid(null);
+            updateCloudStatusUI();
+          }
+          this.selectedSubject = '';
+          this.renderSubjectGrid();
+          FirebaseSyncManager.showAuthGate('subject');
+          return;
+        }
+        if (status !== 'approved' && !isBootstrap) {
+          await FirebaseSyncManager.clearSessionForGate();
+          FirebaseSyncManager.showAuthGate('pending', { teachingSubject });
+          return;
+        }
+        if (!FirebaseSyncManager.isSessionActive) {
+          await FirebaseSyncManager.completeApprovedSignIn(user, role === 'admin' || isBootstrap);
         }
       },
 
@@ -5264,25 +5540,47 @@
           this.userUnsub();
           this.userUnsub = null;
         }
+        if (this.banUnsub) {
+          this.banUnsub();
+          this.banUnsub = null;
+        }
         if (!FirebaseSyncManager.firestore || !user) return;
+        const isBootstrap = user.uid === this.BOOTSTRAP_ADMIN_UID;
+        const emailKey = this.normalizeEmail(user.email);
+
+        if (!isBootstrap && emailKey) {
+          this.banUnsub = FirebaseSyncManager.firestore.collection('banned_emails').doc(emailKey).onSnapshot(async (banSnap) => {
+            if (FirebaseSyncManager.user?.uid !== user.uid) return;
+            if (banSnap.exists) {
+              const reason = banSnap.data()?.reason || '';
+              this.writeCache(user.uid, 'banned', 'user', '', reason);
+              await this.applyGateForAccess(user, { status: 'banned', role: 'user', teachingSubject: '', banReason: reason });
+              showToast('Cette adresse e-mail a été bannie définitivement.', 'error');
+            }
+          }, (err) => {
+            console.warn('banUnsub listener warning:', err);
+          });
+        }
+
         const docRef = FirebaseSyncManager.firestore.collection('access_requests').doc(user.uid);
         this.userUnsub = docRef.onSnapshot(async (snap) => {
           if (FirebaseSyncManager.user?.uid !== user.uid) return;
-          const isBootstrap = user.uid === this.BOOTSTRAP_ADMIN_UID;
           if (!snap.exists) {
             if (!isBootstrap) {
-              FirebaseSyncManager.isSessionActive = false;
-              FirebaseSyncManager.isAdmin = false;
-              this.stopAdminWatcher();
-              if (FirebaseSyncManager.unsubscribeSnapshot) {
-                FirebaseSyncManager.unsubscribeSnapshot();
-                FirebaseSyncManager.unsubscribeSnapshot = null;
+              // Check if account removal came from a definitive email ban
+              if (emailKey) {
+                try {
+                  const banSnap = await FirebaseSyncManager.firestore.collection('banned_emails').doc(emailKey).get();
+                  if (banSnap.exists) {
+                    const reason = banSnap.data()?.reason || '';
+                    this.writeCache(user.uid, 'banned', 'user', '', reason);
+                    await this.applyGateForAccess(user, { status: 'banned', role: 'user', teachingSubject: '', banReason: reason });
+                    return;
+                  }
+                } catch (_) {}
               }
+              await FirebaseSyncManager.clearSessionForGate();
               try { localStorage.removeItem(this.getCacheKey(user.uid)); } catch {}
-              await db.setActiveUserUid(null);
-              closeCloudAccountModal();
-              closeSettingsModal();
-              closeAccessApprovalsModal();
               await FirebaseSyncManager.auth?.signOut();
               showToast('Votre compte et vos données ont été supprimés.', 'error');
             }
@@ -5291,27 +5589,21 @@
           const data = snap.data() || {};
           const status = isBootstrap ? 'approved' : (data.status || 'pending');
           const role = isBootstrap ? 'admin' : (data.role || 'user');
-          this.writeCache(user.uid, status, role);
+          const teachingSubject = String(data.teachingSubject || '');
+          const cached = this.readCache(user.uid);
+          if (cached?.status === 'banned' && !isBootstrap) return;
 
-          if (status === 'approved' && !FirebaseSyncManager.isSessionActive) {
+          const wasActive = FirebaseSyncManager.isSessionActive;
+          const prevStatus = cached?.status;
+          this.writeCache(user.uid, status, role, teachingSubject);
+          await this.applyGateForAccess(user, { status, role, teachingSubject });
+
+          if (status === 'approved' && !wasActive && (isBootstrap || teachingSubject)) {
             showToast('Compte approuvé ! Bienvenue.');
-            await FirebaseSyncManager.completeApprovedSignIn(user, role === 'admin');
-          } else if (status !== 'approved' && FirebaseSyncManager.isSessionActive) {
-            FirebaseSyncManager.isSessionActive = false;
-            FirebaseSyncManager.isAdmin = false;
-            this.stopAdminWatcher();
-            if (FirebaseSyncManager.unsubscribeSnapshot) {
-              FirebaseSyncManager.unsubscribeSnapshot();
-              FirebaseSyncManager.unsubscribeSnapshot = null;
-            }
-            await db.setActiveUserUid(null);
-            closeCloudAccountModal();
-            closeSettingsModal();
-            closeAccessApprovalsModal();
-            FirebaseSyncManager.showAuthGate(status === 'rejected' ? 'rejected' : 'pending');
+          } else if (status !== 'approved' && wasActive) {
             showToast('Votre accès a été modifié par l\'administrateur.', 'error');
-          } else if (status !== 'approved' && !FirebaseSyncManager.isSessionActive) {
-            FirebaseSyncManager.showAuthGate(status === 'rejected' ? 'rejected' : 'pending');
+          } else if (prevStatus !== status && status === 'rejected') {
+            showToast('Accès refusé par l\'administrateur.', 'error');
           }
         }, (err) => {
           console.warn('watchUserAccess listener warning:', err);
@@ -5322,39 +5614,76 @@
         const user = FirebaseSyncManager.user;
         if (!user) return;
         const access = await this.ensureAndCheckAccess(user);
-        if (access.status === 'approved') {
-          showToast('Compte approuvé ! Chargement...');
-          await FirebaseSyncManager.completeApprovedSignIn(user, access.role === 'admin');
+        await this.applyGateForAccess(user, access);
+        if (access.status === 'banned') {
+          showToast('Cette adresse e-mail est bannie définitivement.', 'error');
         } else if (access.status === 'rejected') {
-          FirebaseSyncManager.showAuthGate('rejected');
           showToast('Votre demande a été refusée.', 'error');
-        } else {
-          FirebaseSyncManager.showAuthGate('pending');
+        } else if (access.status !== 'approved') {
           showToast('Toujours en attente d\'approbation.');
         }
       },
 
       startAdminWatcher() {
         document.getElementById('headerAdminApprovalsBtn')?.classList.remove('hidden');
-        if (this.adminUnsub || !FirebaseSyncManager.firestore) return;
-        this.adminUnsub = FirebaseSyncManager.firestore.collection('access_requests').onSnapshot((qs) => {
-          const list = [];
-          qs.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-          const order = { pending: 0, approved: 1, rejected: 2 };
-          list.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
-          this.requests = list;
-          const pendingCount = list.filter(r => r.status === 'pending').length;
-          const badge = document.getElementById('headerAdminPendingBadge');
-          if (badge) {
-            badge.innerText = String(pendingCount);
-            badge.classList.toggle('hidden', pendingCount === 0);
-          }
-          if (!document.getElementById('accessApprovalsModal')?.classList.contains('hidden')) {
-            this.renderAdminList();
-          }
-        }, (err) => {
-          console.warn('Admin access watcher error:', err);
-        });
+        if (!FirebaseSyncManager.firestore) return;
+        if (!this.adminUnsub) {
+          this.adminUnsub = FirebaseSyncManager.firestore.collection('access_requests').onSnapshot((qs) => {
+            const list = [];
+            qs.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+            const order = { pending: 0, approved: 1, rejected: 2 };
+            list.sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+            this.requests = list;
+            const pendingCount = list.filter(r => r.status === 'pending').length;
+            const badge = document.getElementById('headerAdminPendingBadge');
+            if (badge) {
+              badge.innerText = String(pendingCount);
+              badge.classList.toggle('hidden', pendingCount === 0);
+            }
+            const uCnt = document.getElementById('accessTabUsersCount');
+            if (uCnt) uCnt.innerText = String(list.length);
+            if (!document.getElementById('accessApprovalsModal')?.classList.contains('hidden')) {
+              this.renderAdminList();
+            }
+          }, (err) => {
+            console.warn('Admin access watcher error:', err);
+          });
+        }
+        if (!this.adminBanUnsub) {
+          this.adminBanUnsub = FirebaseSyncManager.firestore.collection('banned_emails').onSnapshot((qs) => {
+            const list = [];
+            qs.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+            list.sort((a, b) => (b.bannedAt?.toMillis?.() || 0) - (a.bannedAt?.toMillis?.() || 0));
+            this.bannedEmails = list;
+            const bCnt = document.getElementById('accessTabBannedCount');
+            if (bCnt) bCnt.innerText = String(list.length);
+            if (!document.getElementById('accessApprovalsModal')?.classList.contains('hidden')) {
+              this.renderBannedList();
+            }
+          }, (err) => {
+            console.warn('Admin ban watcher error:', err);
+          });
+        }
+      },
+
+      switchAdminTab(tab) {
+        this.activeAdminTab = tab === 'banned' ? 'banned' : 'users';
+        const isBanned = this.activeAdminTab === 'banned';
+        document.getElementById('accessApprovalsList')?.classList.toggle('hidden', isBanned);
+        document.getElementById('accessBannedPanel')?.classList.toggle('hidden', !isBanned);
+
+        const usersBtn = document.getElementById('accessTabBtn_users');
+        const bannedBtn = document.getElementById('accessTabBtn_banned');
+        if (usersBtn && bannedBtn) {
+          usersBtn.className = isBanned
+            ? 'btn btn-sm !h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
+            : 'btn btn-sm !h-8 rounded-lg bg-violet-600 text-white shadow-xs';
+          bannedBtn.className = isBanned
+            ? 'btn btn-sm !h-8 rounded-lg bg-rose-600 text-white shadow-xs'
+            : 'btn btn-sm !h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        }
+        if (isBanned) this.renderBannedList();
+        else this.renderAdminList();
       },
 
       renderAdminList() {
@@ -5369,29 +5698,68 @@
           if (st === 'rejected') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300">Refusé</span>';
           return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300">En attente</span>';
         };
-        box.innerHTML = this.requests.map(r => {
+        box.innerHTML = this.requests.map((r, idx) => {
           const isSelfAdmin = r.uid === this.BOOTSTRAP_ADMIN_UID;
           const label = r.displayName || r.email || r.uid;
           const name = escapeHtml(label);
           const email = escapeHtml(r.email || '');
           const safeUid = escapeHtml(r.uid);
+          const subj = String(r.teachingSubject || '').trim();
           return `
             <div class="p-3 rounded-xl bg-white dark:bg-[#0f172a] border ${r.status === 'pending' ? 'border-amber-300 dark:border-amber-700/80 shadow-xs' : 'border-slate-200 dark:border-slate-800'} flex flex-wrap items-center justify-between gap-2.5">
-              <div class="min-w-0 flex-1 space-y-0.5">
+              <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-extrabold text-slate-900 dark:text-white truncate">${name}</span>
                   ${badgeHtml(r.status)}
                   ${r.role === 'admin' ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300">Admin</span>' : ''}
                 </div>
-                ${email ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${email}</p>` : ''}
+                <div class="flex items-center gap-2 flex-wrap">
+                  ${email ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${email}</p>` : ''}
+                  ${subj
+                    ? `<span class="font-ar px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800">${escapeHtml(subj)}</span>`
+                    : (!isSelfAdmin ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Matière non choisie</span>' : '')}
+                </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${isSelfAdmin ? '<span class="text-[10px] font-bold text-slate-400 px-2">Propriétaire</span>' : `
                   ${r.status !== 'approved' ? `<button type="button" onclick="AccessApprovalManager.setDecision('${safeUid}', 'approved')" class="btn btn-sm !h-8 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px]" title="Approuver"><i class="fa-solid fa-check"></i> <span class="hidden sm:inline">Approuver</span></button>` : ''}
                   ${r.status !== 'rejected' ? `<button type="button" onclick="AccessApprovalManager.setDecision('${safeUid}', 'rejected')" class="btn btn-sm !h-8 px-2.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[11px]" title="Refuser"><i class="fa-solid fa-ban"></i> <span class="hidden sm:inline">Refuser</span></button>` : ''}
+                  ${r.email ? `<button type="button" onclick="AccessApprovalManager.confirmBanUserByIndex(${idx})" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-rose-950/5 hover:bg-rose-700 text-rose-700 hover:text-white dark:bg-rose-950/80 dark:hover:bg-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800 transition-colors" title="Bannir cet e-mail définitivement"><i class="fa-solid fa-gavel text-[11px]"></i></button>` : ''}
                   <button type="button" onclick="AccessApprovalManager.confirmDeleteUser('${safeUid}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white dark:bg-rose-950/60 dark:hover:bg-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-colors" title="Supprimer l'utilisateur et toutes ses données"><i class="fa-solid fa-trash text-[11px]"></i></button>
                 `}
               </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      renderBannedList() {
+        const box = document.getElementById('accessBannedList');
+        if (!box) return;
+        if (!this.bannedEmails || this.bannedEmails.length === 0) {
+          box.innerHTML = '<p class="text-center text-slate-400 py-6">Aucun e-mail banni définitivement.</p>';
+          return;
+        }
+        box.innerHTML = this.bannedEmails.map((b, idx) => {
+          const email = escapeHtml(b.email || b.id);
+          const name = escapeHtml(b.displayName || '');
+          const reason = escapeHtml(b.reason || '');
+          const dateTxt = b.bannedAt?.toDate ? b.bannedAt.toDate().toLocaleDateString('fr-FR') : '';
+          return `
+            <div class="p-3 rounded-xl bg-white dark:bg-[#0f172a] border border-rose-200 dark:border-rose-900/70 flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-slate-900 dark:text-white truncate">${email}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300">Banni</span>
+                </div>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">
+                  ${[name, reason, dateTxt].filter(Boolean).join(' • ') || 'Banni par l\'administrateur'}
+                </p>
+              </div>
+              <button type="button" onclick="AccessApprovalManager.confirmUnbanByIndex(${idx})" class="btn btn-sm !h-8 px-2.5 bg-slate-100 hover:bg-emerald-600 text-slate-700 hover:text-white dark:bg-slate-800 dark:hover:bg-emerald-600 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] transition-colors shrink-0">
+                <i class="fa-solid fa-unlock"></i>
+                <span>Débannir</span>
+              </button>
             </div>
           `;
         }).join('');
@@ -5412,6 +5780,43 @@
         }
       },
 
+      async purgeUserRecords(uid) {
+        if (!uid || uid === this.BOOTSTRAP_ADMIN_UID || !FirebaseSyncManager.firestore) return;
+        const fsDb = FirebaseSyncManager.firestore;
+        const appDocRef = fsDb.collection('users').doc(uid).collection('appdata').doc('attendance_db');
+
+        // 1. Delete all snapshots in users/{uid}/appdata/attendance_db/versions
+        const versionsSnap = await appDocRef.collection('versions').get();
+        if (!versionsSnap.empty) {
+          await Promise.all(versionsSnap.docs.map(d => d.ref.delete()));
+        }
+        // 2. Delete main attendance database document users/{uid}/appdata/attendance_db
+        await appDocRef.delete().catch(() => {});
+        // 3. Delete access request record access_requests/{uid}
+        await fsDb.collection('access_requests').doc(uid).delete().catch(() => {});
+        // 4. Delete Firebase Auth account if Worker admin endpoint is configured (non-fatal)
+        try {
+          const idToken = await FirebaseSyncManager.user?.getIdToken();
+          if (idToken) {
+            await fetch(`${DEFAULT_SCAN_PROXY_URL}/admin/delete-user`, {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${idToken}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({ uid })
+            });
+          }
+        } catch (_) {}
+        // 5. Clean any local keys matching that UID
+        try {
+          localStorage.removeItem(this.getCacheKey(uid));
+          localStorage.removeItem(FirebaseSyncManager.PENDING_KEY_PREFIX + uid);
+          localStorage.removeItem(VersionHistoryManager.LOCAL_VERSIONS_PREFIX + uid);
+          localStorage.removeItem(VersionHistoryManager.LAST_AUTO_KEY_PREFIX + uid);
+        } catch (_) {}
+      },
+
       confirmDeleteUser(uid) {
         if (!FirebaseSyncManager.isAdmin || !uid || uid === this.BOOTSTRAP_ADMIN_UID) return;
         const target = this.requests.find(r => r.uid === uid);
@@ -5427,47 +5832,90 @@
         if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isAdmin) return;
         if (!uid || uid === this.BOOTSTRAP_ADMIN_UID) return;
         try {
-          const fsDb = FirebaseSyncManager.firestore;
-          const appDocRef = fsDb.collection('users').doc(uid).collection('appdata').doc('attendance_db');
-
-          // 1. Delete all snapshots in users/{uid}/appdata/attendance_db/versions
-          const versionsSnap = await appDocRef.collection('versions').get();
-          if (!versionsSnap.empty) {
-            await Promise.all(versionsSnap.docs.map(d => d.ref.delete()));
-          }
-
-          // 2. Delete main attendance database document users/{uid}/appdata/attendance_db
-          await appDocRef.delete().catch(() => {});
-
-          // 3. Delete access request record access_requests/{uid}
-          await fsDb.collection('access_requests').doc(uid).delete();
-
-          // 4. Delete Firebase Auth account if Worker admin endpoint is configured (optional, non-fatal)
-          try {
-            const idToken = await FirebaseSyncManager.user?.getIdToken();
-            if (idToken) {
-              await fetch(`${DEFAULT_SCAN_PROXY_URL}/admin/delete-user`, {
-                method: 'POST',
-                headers: {
-                  'Authorization': `Bearer ${idToken}`,
-                  'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({ uid })
-              });
-            }
-          } catch (_) {}
-
-          // 5. Clean any local keys matching that UID
-          try {
-            localStorage.removeItem(this.getCacheKey(uid));
-            localStorage.removeItem(FirebaseSyncManager.PENDING_KEY_PREFIX + uid);
-            localStorage.removeItem(VersionHistoryManager.LOCAL_VERSIONS_PREFIX + uid);
-            localStorage.removeItem(VersionHistoryManager.LAST_AUTO_KEY_PREFIX + uid);
-          } catch (_) {}
-
+          await this.purgeUserRecords(uid);
           showToast('Utilisateur et toutes ses données supprimés !');
         } catch (err) {
           console.error('deleteUserCompletely error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        }
+      },
+
+      confirmBanUserByIndex(idx) {
+        const target = this.requests[idx];
+        if (!target || !target.email || target.uid === this.BOOTSTRAP_ADMIN_UID) return;
+        const emailKey = this.normalizeEmail(target.email);
+        openGenericConfirmModal(
+          'Bannir cet e-mail définitivement ?',
+          `Bannir définitivement "${emailKey}" (${target.displayName || 'Utilisateur'}) ? Ses données seront supprimées et cet e-mail ne pourra plus jamais accéder au service.`,
+          () => this.banEmailDefinitively(emailKey, target.uid, target.displayName || '', 'Banni par l\'administrateur')
+        );
+      },
+
+      async banEmailManual() {
+        const emailInput = document.getElementById('manualBanEmailInput');
+        const reasonInput = document.getElementById('manualBanReasonInput');
+        const emailKey = this.normalizeEmail(emailInput?.value || '');
+        const reason = String(reasonInput?.value || '').trim().slice(0, 250) || 'Banni par l\'administrateur';
+        if (!emailKey || !emailKey.includes('@')) {
+          showToast('Saisissez une adresse e-mail valide.', 'error');
+          return;
+        }
+        const ownEmail = this.normalizeEmail(FirebaseSyncManager.user?.email || '');
+        if (ownEmail && emailKey === ownEmail) {
+          showToast('Impossible de bannir votre propre e-mail administrateur.', 'error');
+          return;
+        }
+        const matchingUser = this.requests.find(r => this.normalizeEmail(r.email) === emailKey);
+        if (matchingUser?.uid === this.BOOTSTRAP_ADMIN_UID) {
+          showToast('Impossible de bannir le propriétaire.', 'error');
+          return;
+        }
+        await this.banEmailDefinitively(emailKey, matchingUser?.uid || '', matchingUser?.displayName || '', reason);
+        if (emailInput) emailInput.value = '';
+        if (reasonInput) reasonInput.value = '';
+      },
+
+      async banEmailDefinitively(emailKey, uid = '', displayName = '', reason = '') {
+        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isAdmin) return;
+        const cleanEmail = this.normalizeEmail(emailKey);
+        if (!cleanEmail || cleanEmail.length < 3 || uid === this.BOOTSTRAP_ADMIN_UID) return;
+        try {
+          await FirebaseSyncManager.firestore.collection('banned_emails').doc(cleanEmail).set({
+            email: cleanEmail,
+            displayName: String(displayName || '').slice(0, 120),
+            originalUid: String(uid || '').slice(0, 128),
+            reason: String(reason || '').slice(0, 250),
+            bannedByUid: FirebaseSyncManager.user.uid,
+            bannedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          if (uid) {
+            await this.purgeUserRecords(uid);
+          }
+          showToast(`E-mail "${cleanEmail}" banni définitivement.`);
+        } catch (err) {
+          console.error('banEmailDefinitively error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        }
+      },
+
+      confirmUnbanByIndex(idx) {
+        const target = this.bannedEmails[idx];
+        if (!target) return;
+        const emailKey = this.normalizeEmail(target.email || target.id);
+        openGenericConfirmModal(
+          'Débannir cet e-mail ?',
+          `Autoriser à nouveau "${emailKey}" à soumettre une demande d'accès ?`,
+          () => this.unbanEmail(emailKey)
+        );
+      },
+
+      async unbanEmail(emailKey) {
+        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isAdmin || !emailKey) return;
+        try {
+          await FirebaseSyncManager.firestore.collection('banned_emails').doc(emailKey).delete();
+          showToast(`E-mail "${emailKey}" débanni.`);
+        } catch (err) {
+          console.error('unbanEmail error:', err);
           showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
         }
       }
@@ -5475,7 +5923,7 @@
 
     function openAccessApprovalsModal() {
       if (!FirebaseSyncManager.isAdmin) return;
-      AccessApprovalManager.renderAdminList();
+      AccessApprovalManager.switchAdminTab(AccessApprovalManager.activeAdminTab || 'users');
       document.getElementById('accessApprovalsModal')?.classList.remove('hidden');
     }
 
