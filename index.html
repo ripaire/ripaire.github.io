@@ -5533,6 +5533,7 @@
         const isBootstrap = user.uid === this.BOOTSTRAP_ADMIN_UID;
         const status = access?.status || 'pending';
         const role = access?.role || (isBootstrap ? 'admin' : 'user');
+        const isAdminRole = isBootstrap || role === 'admin';
         const teachingSubject = String(access?.teachingSubject || '');
 
         if (status === 'banned' && !isBootstrap) {
@@ -5545,8 +5546,8 @@
           FirebaseSyncManager.showAuthGate('rejected');
           return;
         }
-        // Mandatory one-time teaching specialty selection for teachers before entering service
-        if (!isBootstrap && !teachingSubject) {
+        // Mandatory one-time teaching specialty selection ONLY for regular teachers (not SuperAdmin or delegated Admins)
+        if (!isAdminRole && !teachingSubject) {
           if (FirebaseSyncManager.isSessionActive) {
             await FirebaseSyncManager.clearSessionForGate();
           } else {
@@ -5564,7 +5565,7 @@
           return;
         }
         if (!FirebaseSyncManager.isSessionActive) {
-          await FirebaseSyncManager.completeApprovedSignIn(user, role === 'admin' || isBootstrap);
+          await FirebaseSyncManager.completeApprovedSignIn(user, isAdminRole);
         }
       },
 
@@ -5628,10 +5629,24 @@
 
           const wasActive = FirebaseSyncManager.isSessionActive;
           const prevStatus = cached?.status;
+          const prevRole = cached?.role;
           this.writeCache(user.uid, status, role, teachingSubject);
           await this.applyGateForAccess(user, { status, role, teachingSubject });
 
-          if (status === 'approved' && !wasActive && (isBootstrap || teachingSubject)) {
+          // Update live admin watcher if SuperAdmin promoted/demoted this account mid-session
+          if (FirebaseSyncManager.isSessionActive) {
+            const nextIsAdmin = isBootstrap || role === 'admin';
+            if (FirebaseSyncManager.isAdmin !== nextIsAdmin) {
+              FirebaseSyncManager.isAdmin = nextIsAdmin;
+              if (nextIsAdmin) this.startAdminWatcher();
+              else this.stopAdminWatcher();
+              if (prevRole !== role) {
+                showToast(nextIsAdmin ? 'Vous avez été nommé Administrateur.' : 'Rôle Administrateur retiré.');
+              }
+            }
+          }
+
+          if (status === 'approved' && !wasActive && (isBootstrap || role === 'admin' || teachingSubject)) {
             showToast('Compte approuvé ! Bienvenue.');
           } else if (status !== 'approved' && wasActive) {
             showToast('Votre accès a été modifié par l\'administrateur.', 'error');
@@ -5756,9 +5771,11 @@
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                   ${email ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${email}</p>` : ''}
-                  ${subj
-                    ? `<span class="font-ar px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800">${escapeHtml(subj)}</span>`
-                    : (!isSelfSuperAdmin ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Matière non choisie</span>' : '')}
+                  ${isDelegatedAdmin
+                    ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">Administration (hors enseignants)</span>'
+                    : (subj
+                      ? `<span class="font-ar px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800">${escapeHtml(subj)}</span>`
+                      : (!isSelfSuperAdmin ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Matière non choisie</span>' : ''))}
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
@@ -5846,11 +5863,15 @@
         if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isSuperAdmin) return;
         if (!uid || uid === this.BOOTSTRAP_ADMIN_UID || !['admin', 'user'].includes(role)) return;
         try {
-          await FirebaseSyncManager.firestore.collection('access_requests').doc(uid).update({
+          const updatePayload = {
             role,
             updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          showToast(role === 'admin' ? 'Rôle Admin délégué !' : 'Rôle Admin retiré.');
+          };
+          if (role === 'admin') {
+            updatePayload.teachingSubject = '';
+          }
+          await FirebaseSyncManager.firestore.collection('access_requests').doc(uid).update(updatePayload);
+          showToast(role === 'admin' ? 'Rôle Admin délégué (statut enseignant retiré) !' : 'Rôle Admin retiré.');
         } catch (err) {
           console.error('setUserRole error:', err);
           showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
