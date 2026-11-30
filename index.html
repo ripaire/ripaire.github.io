@@ -2136,6 +2136,7 @@
           classes: [],
           students: [],
           attendance: {},
+          attendanceMeta: {},
           notes: [],
           semesterConfig: getDefaultSemesterConfig(),
           preferences: {
@@ -2173,6 +2174,7 @@
           classes: Array.isArray(data.classes) ? data.classes : [],
           students: Array.isArray(data.students) ? data.students : [],
           attendance: (data.attendance && typeof data.attendance === 'object' && !Array.isArray(data.attendance)) ? data.attendance : {},
+          attendanceMeta: (data.attendanceMeta && typeof data.attendanceMeta === 'object' && !Array.isArray(data.attendanceMeta)) ? data.attendanceMeta : {},
           notes: Array.isArray(data.notes) ? data.notes : [],
           semesterConfig: { ...empty.semesterConfig, ...semCfg },
           preferences: {
@@ -2336,6 +2338,11 @@
         Object.keys(this.cache.attendance).forEach(date => {
           studentIds.forEach(sid => delete this.cache.attendance[date][sid]);
         });
+        if (this.cache.attendanceMeta && typeof this.cache.attendanceMeta === 'object') {
+          Object.keys(this.cache.attendanceMeta).forEach(date => {
+            if (this.cache.attendanceMeta[date]) delete this.cache.attendanceMeta[date][id];
+          });
+        }
         this.cache.notes = this.cache.notes.filter(n => !studentIds.includes(n.student_id));
         this.save();
       }
@@ -2349,6 +2356,23 @@
       }
       getAttendance(date) { return this.cache.attendance[date] || {}; }
 
+      stampClassAttendanceMeta(classId, date) {
+        if (!classId || !date) return;
+        if (!this.cache.attendanceMeta || typeof this.cache.attendanceMeta !== 'object') {
+          this.cache.attendanceMeta = {};
+        }
+        if (!this.cache.attendanceMeta[date] || typeof this.cache.attendanceMeta[date] !== 'object') {
+          this.cache.attendanceMeta[date] = {};
+        }
+        const nowIso = new Date().toISOString();
+        const existing = this.cache.attendanceMeta[date][classId];
+        if (!existing || !existing.takenAt) {
+          this.cache.attendanceMeta[date][classId] = { takenAt: nowIso, updatedAt: nowIso };
+        } else {
+          existing.updatedAt = nowIso;
+        }
+      }
+
       ensureClassSessionInitialized(classId, date) {
         if (!this.cache.attendance[date]) this.cache.attendance[date] = {};
         const classStudents = this.getStudents(classId);
@@ -2357,6 +2381,7 @@
             this.cache.attendance[date][s.id] = 'present';
           }
         });
+        this.stampClassAttendanceMeta(classId, date);
       }
 
       setAttendance(studentId, date, status) {
@@ -2364,12 +2389,14 @@
         if (st) this.ensureClassSessionInitialized(st.class_id, date);
         if (!this.cache.attendance[date]) this.cache.attendance[date] = {};
         this.cache.attendance[date][studentId] = status;
+        if (st) this.stampClassAttendanceMeta(st.class_id, date);
         this.save();
       }
 
       markAllClassPresent(classId, date) {
         if (!this.cache.attendance[date]) this.cache.attendance[date] = {};
         this.getStudents(classId).forEach(s => this.cache.attendance[date][s.id] = 'present');
+        this.stampClassAttendanceMeta(classId, date);
         this.save();
       }
 
@@ -4705,6 +4732,8 @@
       unsubscribeAuth: null,
       isApplyingRemote: false,
       isPushing: false,
+      isAdmin: false,
+      isSuperAdmin: false,
       pendingConflict: null,
       authMode: 'login',
       deviceId: null,
@@ -4805,6 +4834,7 @@
       async clearSessionForGate() {
         this.isSessionActive = false;
         this.isAdmin = false;
+        this.isSuperAdmin = false;
         this.syncStatus = 'idle';
         AccessApprovalManager.stopAdminWatcher();
         if (this.unsubscribeSnapshot) {
@@ -4822,6 +4852,7 @@
       async init() {
         this.getDeviceId();
         this.isAdmin = false;
+        this.isSuperAdmin = false;
         this.isSessionActive = false;
         this.showAuthGate('loading');
 
@@ -4873,6 +4904,7 @@
               await AccessApprovalManager.applyGateForAccess(user, access);
             } else {
               this.isAdmin = false;
+              this.isSuperAdmin = false;
               this.syncStatus = 'idle';
               this.lastSyncAt = null;
               VersionHistoryManager.clearSession();
@@ -4896,7 +4928,8 @@
 
       async completeApprovedSignIn(user, isAdmin) {
         if (!user || this.user?.uid !== user.uid) return;
-        this.isAdmin = Boolean(isAdmin || user.uid === AccessApprovalManager.BOOTSTRAP_ADMIN_UID);
+        this.isSuperAdmin = user.uid === AccessApprovalManager.BOOTSTRAP_ADMIN_UID;
+        this.isAdmin = Boolean(isAdmin || this.isSuperAdmin);
         this.isSessionActive = true;
         this.syncStatus = navigator.onLine ? 'syncing' : 'offline';
 
@@ -5626,6 +5659,7 @@
 
       startAdminWatcher() {
         document.getElementById('headerAdminApprovalsBtn')?.classList.remove('hidden');
+        document.getElementById('accessTabBtn_banned')?.classList.toggle('hidden', !FirebaseSyncManager.isSuperAdmin);
         if (!FirebaseSyncManager.firestore) return;
         if (!this.adminUnsub) {
           this.adminUnsub = FirebaseSyncManager.firestore.collection('access_requests').onSnapshot((qs) => {
@@ -5649,7 +5683,7 @@
             console.warn('Admin access watcher error:', err);
           });
         }
-        if (!this.adminBanUnsub) {
+        if (FirebaseSyncManager.isSuperAdmin && !this.adminBanUnsub) {
           this.adminBanUnsub = FirebaseSyncManager.firestore.collection('banned_emails').onSnapshot((qs) => {
             const list = [];
             qs.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
@@ -5667,20 +5701,22 @@
       },
 
       switchAdminTab(tab) {
-        this.activeAdminTab = tab === 'banned' ? 'banned' : 'users';
+        const allowBannedTab = FirebaseSyncManager.isSuperAdmin;
+        this.activeAdminTab = (allowBannedTab && tab === 'banned') ? 'banned' : 'users';
         const isBanned = this.activeAdminTab === 'banned';
         document.getElementById('accessApprovalsList')?.classList.toggle('hidden', isBanned);
         document.getElementById('accessBannedPanel')?.classList.toggle('hidden', !isBanned);
 
         const usersBtn = document.getElementById('accessTabBtn_users');
         const bannedBtn = document.getElementById('accessTabBtn_banned');
+        if (bannedBtn) bannedBtn.classList.toggle('hidden', !allowBannedTab);
         if (usersBtn && bannedBtn) {
           usersBtn.className = isBanned
             ? 'btn btn-sm !h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
             : 'btn btn-sm !h-8 rounded-lg bg-violet-600 text-white shadow-xs';
-          bannedBtn.className = isBanned
+          bannedBtn.className = (!allowBannedTab ? 'hidden ' : '') + (isBanned
             ? 'btn btn-sm !h-8 rounded-lg bg-rose-600 text-white shadow-xs'
-            : 'btn btn-sm !h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+            : 'btn btn-sm !h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300');
         }
         if (isBanned) this.renderBannedList();
         else this.renderAdminList();
@@ -5693,40 +5729,46 @@
           box.innerHTML = '<p class="text-center text-slate-400 py-8">Aucune demande d\'accès pour le moment.</p>';
           return;
         }
+        const canSuperManage = FirebaseSyncManager.isSuperAdmin;
         const badgeHtml = (st) => {
           if (st === 'approved') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300">Approuvé</span>';
           if (st === 'rejected') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950/60 dark:text-rose-300">Refusé</span>';
           return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950/60 dark:text-amber-300">En attente</span>';
         };
         box.innerHTML = this.requests.map((r, idx) => {
-          const isSelfAdmin = r.uid === this.BOOTSTRAP_ADMIN_UID;
+          const isSelfSuperAdmin = r.uid === this.BOOTSTRAP_ADMIN_UID;
+          const isDelegatedAdmin = !isSelfSuperAdmin && r.role === 'admin';
           const label = r.displayName || r.email || r.uid;
           const name = escapeHtml(label);
           const email = escapeHtml(r.email || '');
           const safeUid = escapeHtml(r.uid);
           const subj = String(r.teachingSubject || '').trim();
+          const canApproveTeacher = canSuperManage || r.role === 'user';
           return `
             <div class="p-3 rounded-xl bg-white dark:bg-[#0f172a] border ${r.status === 'pending' ? 'border-amber-300 dark:border-amber-700/80 shadow-xs' : 'border-slate-200 dark:border-slate-800'} flex flex-wrap items-center justify-between gap-2.5">
               <div class="min-w-0 flex-1 space-y-1">
                 <div class="flex items-center gap-2 flex-wrap">
                   <span class="font-extrabold text-slate-900 dark:text-white truncate">${name}</span>
                   ${badgeHtml(r.status)}
-                  ${r.role === 'admin' ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300">Admin</span>' : ''}
+                  ${isSelfSuperAdmin
+                    ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/80 dark:text-amber-300 border border-amber-200 dark:border-amber-800">SuperAdmin</span>'
+                    : (isDelegatedAdmin ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-violet-100 text-violet-700 dark:bg-violet-950/70 dark:text-violet-300">Admin</span>' : '')}
                 </div>
                 <div class="flex items-center gap-2 flex-wrap">
                   ${email ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${email}</p>` : ''}
                   ${subj
                     ? `<span class="font-ar px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800">${escapeHtml(subj)}</span>`
-                    : (!isSelfAdmin ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Matière non choisie</span>' : '')}
+                    : (!isSelfSuperAdmin ? '<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">Matière non choisie</span>' : '')}
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                ${isSelfAdmin ? '<span class="text-[10px] font-bold text-slate-400 px-2">Propriétaire</span>' : `
+              <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                ${isSelfSuperAdmin ? '<span class="text-[10px] font-bold text-amber-600 dark:text-amber-400 px-2">SuperAdmin</span>' : (!canApproveTeacher ? '<span class="text-[10px] font-semibold text-slate-400 px-2">Admin délégué</span>' : `
                   ${r.status !== 'approved' ? `<button type="button" onclick="AccessApprovalManager.setDecision('${safeUid}', 'approved')" class="btn btn-sm !h-8 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px]" title="Approuver"><i class="fa-solid fa-check"></i> <span class="hidden sm:inline">Approuver</span></button>` : ''}
                   ${r.status !== 'rejected' ? `<button type="button" onclick="AccessApprovalManager.setDecision('${safeUid}', 'rejected')" class="btn btn-sm !h-8 px-2.5 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[11px]" title="Refuser"><i class="fa-solid fa-ban"></i> <span class="hidden sm:inline">Refuser</span></button>` : ''}
-                  ${r.email ? `<button type="button" onclick="AccessApprovalManager.confirmBanUserByIndex(${idx})" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-rose-950/5 hover:bg-rose-700 text-rose-700 hover:text-white dark:bg-rose-950/80 dark:hover:bg-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800 transition-colors" title="Bannir cet e-mail définitivement"><i class="fa-solid fa-gavel text-[11px]"></i></button>` : ''}
-                  <button type="button" onclick="AccessApprovalManager.confirmDeleteUser('${safeUid}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white dark:bg-rose-950/60 dark:hover:bg-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-colors" title="Supprimer l'utilisateur et toutes ses données"><i class="fa-solid fa-trash text-[11px]"></i></button>
-                `}
+                  ${canSuperManage && r.status === 'approved' ? `<button type="button" onclick="AccessApprovalManager.confirmSetUserRole(${idx}, '${isDelegatedAdmin ? 'user' : 'admin'}')" class="btn btn-sm !h-8 px-2 ${isDelegatedAdmin ? 'bg-violet-100 hover:bg-violet-200 text-violet-800 border-violet-300 dark:bg-violet-950/70 dark:text-violet-200 dark:border-violet-800' : 'bg-slate-100 hover:bg-violet-600 text-slate-700 hover:text-white border-slate-200 dark:bg-slate-800 dark:hover:bg-violet-600 dark:text-slate-200 dark:border-slate-700'} border text-[11px] transition-colors" title="${isDelegatedAdmin ? 'Retirer le rôle Admin' : 'Déléguer le rôle Admin (Administration)'}"><i class="fa-solid fa-user-tie"></i> <span class="hidden sm:inline">${isDelegatedAdmin ? 'Retirer Admin' : 'Admin'}</span></button>` : ''}
+                  ${canSuperManage && r.email ? `<button type="button" onclick="AccessApprovalManager.confirmBanUserByIndex(${idx})" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-rose-950/5 hover:bg-rose-700 text-rose-700 hover:text-white dark:bg-rose-950/80 dark:hover:bg-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-800 transition-colors" title="Bannir cet e-mail définitivement"><i class="fa-solid fa-gavel text-[11px]"></i></button>` : ''}
+                  ${canSuperManage ? `<button type="button" onclick="AccessApprovalManager.confirmDeleteUser('${safeUid}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white dark:bg-rose-950/60 dark:hover:bg-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800 transition-colors" title="Supprimer l'utilisateur et toutes ses données"><i class="fa-solid fa-trash text-[11px]"></i></button>` : ''}
+                `)}
               </div>
             </div>
           `;
@@ -5768,6 +5810,11 @@
       async setDecision(uid, status) {
         if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isAdmin) return;
         if (uid === this.BOOTSTRAP_ADMIN_UID) return;
+        const target = this.requests.find(r => r.uid === uid);
+        if (!FirebaseSyncManager.isSuperAdmin && target?.role !== 'user') {
+          showToast('Seul le SuperAdmin peut modifier un compte Admin.', 'error');
+          return;
+        }
         try {
           await FirebaseSyncManager.firestore.collection('access_requests').doc(uid).update({
             status,
@@ -5776,6 +5823,36 @@
           showToast(status === 'approved' ? 'Utilisateur approuvé !' : 'Accès refusé.');
         } catch (err) {
           console.error('setDecision error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        }
+      },
+
+      confirmSetUserRole(idx, nextRole) {
+        if (!FirebaseSyncManager.isSuperAdmin) return;
+        const target = this.requests[idx];
+        if (!target || target.uid === this.BOOTSTRAP_ADMIN_UID) return;
+        const label = target.displayName || target.email || target.uid;
+        const isPromoting = nextRole === 'admin';
+        openGenericConfirmModal(
+          isPromoting ? 'Déléguer le rôle Admin ?' : 'Retirer le rôle Admin ?',
+          isPromoting
+            ? `Autoriser "${label}" à accéder à l'interface Administration (lecture des présences/absences) et à approuver/refuser les enseignants ?`
+            : `Retirer les privilèges Admin de "${label}" (reviendra au rôle enseignant simple) ?`,
+          () => this.setUserRole(target.uid, nextRole)
+        );
+      },
+
+      async setUserRole(uid, role) {
+        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isSuperAdmin) return;
+        if (!uid || uid === this.BOOTSTRAP_ADMIN_UID || !['admin', 'user'].includes(role)) return;
+        try {
+          await FirebaseSyncManager.firestore.collection('access_requests').doc(uid).update({
+            role,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+          showToast(role === 'admin' ? 'Rôle Admin délégué !' : 'Rôle Admin retiré.');
+        } catch (err) {
+          console.error('setUserRole error:', err);
           showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
         }
       },
@@ -5818,7 +5895,7 @@
       },
 
       confirmDeleteUser(uid) {
-        if (!FirebaseSyncManager.isAdmin || !uid || uid === this.BOOTSTRAP_ADMIN_UID) return;
+        if (!FirebaseSyncManager.isSuperAdmin || !uid || uid === this.BOOTSTRAP_ADMIN_UID) return;
         const target = this.requests.find(r => r.uid === uid);
         const label = target?.displayName || target?.email || uid;
         openGenericConfirmModal(
@@ -5829,7 +5906,7 @@
       },
 
       async deleteUserCompletely(uid) {
-        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isAdmin) return;
+        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isSuperAdmin) return;
         if (!uid || uid === this.BOOTSTRAP_ADMIN_UID) return;
         try {
           await this.purgeUserRecords(uid);
@@ -5841,33 +5918,35 @@
       },
 
       confirmBanUserByIndex(idx) {
+        if (!FirebaseSyncManager.isSuperAdmin) return;
         const target = this.requests[idx];
         if (!target || !target.email || target.uid === this.BOOTSTRAP_ADMIN_UID) return;
         const emailKey = this.normalizeEmail(target.email);
         openGenericConfirmModal(
           'Bannir cet e-mail définitivement ?',
           `Bannir définitivement "${emailKey}" (${target.displayName || 'Utilisateur'}) ? Ses données seront supprimées et cet e-mail ne pourra plus jamais accéder au service.`,
-          () => this.banEmailDefinitively(emailKey, target.uid, target.displayName || '', 'Banni par l\'administrateur')
+          () => this.banEmailDefinitively(emailKey, target.uid, target.displayName || '', 'Banni par le SuperAdmin')
         );
       },
 
       async banEmailManual() {
+        if (!FirebaseSyncManager.isSuperAdmin) return;
         const emailInput = document.getElementById('manualBanEmailInput');
         const reasonInput = document.getElementById('manualBanReasonInput');
         const emailKey = this.normalizeEmail(emailInput?.value || '');
-        const reason = String(reasonInput?.value || '').trim().slice(0, 250) || 'Banni par l\'administrateur';
+        const reason = String(reasonInput?.value || '').trim().slice(0, 250) || 'Banni par le SuperAdmin';
         if (!emailKey || !emailKey.includes('@')) {
           showToast('Saisissez une adresse e-mail valide.', 'error');
           return;
         }
         const ownEmail = this.normalizeEmail(FirebaseSyncManager.user?.email || '');
         if (ownEmail && emailKey === ownEmail) {
-          showToast('Impossible de bannir votre propre e-mail administrateur.', 'error');
+          showToast('Impossible de bannir votre propre e-mail SuperAdmin.', 'error');
           return;
         }
         const matchingUser = this.requests.find(r => this.normalizeEmail(r.email) === emailKey);
         if (matchingUser?.uid === this.BOOTSTRAP_ADMIN_UID) {
-          showToast('Impossible de bannir le propriétaire.', 'error');
+          showToast('Impossible de bannir le SuperAdmin.', 'error');
           return;
         }
         await this.banEmailDefinitively(emailKey, matchingUser?.uid || '', matchingUser?.displayName || '', reason);
@@ -5876,7 +5955,7 @@
       },
 
       async banEmailDefinitively(emailKey, uid = '', displayName = '', reason = '') {
-        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isAdmin) return;
+        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isSuperAdmin) return;
         const cleanEmail = this.normalizeEmail(emailKey);
         if (!cleanEmail || cleanEmail.length < 3 || uid === this.BOOTSTRAP_ADMIN_UID) return;
         try {
@@ -5899,6 +5978,7 @@
       },
 
       confirmUnbanByIndex(idx) {
+        if (!FirebaseSyncManager.isSuperAdmin) return;
         const target = this.bannedEmails[idx];
         if (!target) return;
         const emailKey = this.normalizeEmail(target.email || target.id);
@@ -5910,7 +5990,7 @@
       },
 
       async unbanEmail(emailKey) {
-        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isAdmin || !emailKey) return;
+        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.isSuperAdmin || !emailKey) return;
         try {
           await FirebaseSyncManager.firestore.collection('banned_emails').doc(emailKey).delete();
           showToast(`E-mail "${emailKey}" débanni.`);
