@@ -517,6 +517,12 @@
           <button onclick="openSettingsModal()" class="hidden sm:inline-flex btn btn-sm btn-icon-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700" title="Centre de Contrôle & Paramètres">
             <i class="fa-solid fa-sliders text-xs"></i>
           </button>
+
+          <!-- User Profile Avatar Button (matches PPT) -->
+          <button onclick="openAccountProfileModal()" id="headerProfileBtn" class="relative w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden shrink-0 transition" title="Mon compte">
+            <span id="headerProfileAvatar" class="w-full h-full flex items-center justify-center text-[11px] font-extrabold">U</span>
+            <span id="headerProfileBackupDot" class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-slate-900"></span>
+          </button>
         </div>
 
       </div>
@@ -2251,6 +2257,63 @@
         </div>
       </div>
       <div id="docViewerBody" class="p-4 overflow-y-auto flex-1 space-y-3 text-xs bg-slate-50/40 dark:bg-slate-950/40"></div>
+    </div>
+  </div>
+
+  <!-- USER PROFILE / ACCOUNT MODAL (ported from PPT) -->
+  <div id="accountProfileModal" class="fixed inset-0 z-[58] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 hidden" onclick="if(event.target===this) closeAccountProfileModal()">
+    <div class="w-full max-w-sm bg-white dark:bg-[#0f172a] rounded-3xl p-5 shadow-2xl border border-slate-200/80 dark:border-slate-800 space-y-4 animate-pop">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white" data-i18n="accountModalTitle">Mon compte</h3>
+        <button type="button" onclick="closeAccountProfileModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-3 py-3 border-y border-slate-100 dark:border-slate-800">
+        <div id="profileModalAvatar" class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-base shrink-0 overflow-hidden">U</div>
+        <div class="min-w-0 flex-1">
+          <p id="profileModalName" class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Utilisateur</p>
+          <p id="profileModalEmail" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            <span id="profileModalRoleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">Enseignant</span>
+            <span id="profileModalSubjectBadge" class="hidden font-ar text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 space-y-1.5 text-[11px]">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-shield-halved text-emerald-500"></i>
+            <span data-i18n="smartBackupTitle">Sauvegarde automatique</span>
+          </span>
+          <span id="profileSmartBackupBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">Active</span>
+        </div>
+        <p id="profileSmartBackupDetail" class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">Cloud + Drive automatique</p>
+      </div>
+
+      <div class="space-y-2">
+        <button type="button" id="profileAdminBtn" onclick="closeAccountProfileModal(); openAccessApprovalsModal();" class="hidden w-full py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/60 hover:bg-violet-100 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-user-shield"></i>
+          <span data-i18n="adminAccessBtn">Gestion des Accès</span>
+          <span id="profileAdminPendingBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold">0</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="closeAccountProfileModal(); openCloudAccountModal('firebase');" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-cloud text-indigo-500"></i>
+            <span data-i18n="cloudVersionsBtn">Cloud &amp; Drive</span>
+          </button>
+          <button type="button" onclick="closeAccountProfileModal(); openSettingsModal();" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-sliders text-slate-500"></i>
+            <span data-i18n="settingsShortBtn">Paramètres</span>
+          </button>
+        </div>
+        <button type="button" onclick="closeAccountProfileModal(); FirebaseSyncManager.signOut();" class="w-full py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-semibold transition flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span data-i18n="signOutBtn">Se déconnecter</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -5132,6 +5195,7 @@
           this.unsubscribeSnapshot = null;
         }
         clearTimeout(this.pushTimer);
+        if (typeof GoogleDriveManager !== 'undefined') GoogleDriveManager.stopSmartAutoLoop();
         await db.setActiveUserUid(null);
         closeCloudAccountModal();
         closeSettingsModal();
@@ -5249,6 +5313,8 @@
 
         VersionHistoryManager.initForUser(user);
         GoogleDriveManager.initForUser(user);
+        GoogleDriveManager.startSmartAutoLoop();
+        GoogleDriveManager.scheduleSmartBackup({ immediate: true });
         document.getElementById('settingsSuperAdminBrandingCard')?.classList.toggle('hidden', !this.isSuperAdmin);
         document.getElementById('adminRegLockBar')?.classList.toggle('hidden', !this.isSuperAdmin);
         AppSettingsManager.syncUI();
@@ -5305,8 +5371,13 @@
             if (localHasData) {
               await this.pushToCloud(true);
             } else {
-              this.syncStatus = 'synced';
-              this.lastSyncAt = new Date().toISOString();
+              const restored = await GoogleDriveManager.tryAutoRestoreIfEmpty();
+              if (restored) {
+                await this.pushToCloud(false);
+              } else {
+                this.syncStatus = 'synced';
+                this.lastSyncAt = new Date().toISOString();
+              }
             }
           }
         } catch (err) {
@@ -5375,6 +5446,7 @@
         if (this.isApplyingRemote || !this.user || !this.firestore) return;
         this.setPendingPush(true);
         clearTimeout(this.pushTimer);
+        if (typeof GoogleDriveManager !== 'undefined') GoogleDriveManager.scheduleSmartBackup();
         if (!navigator.onLine) {
           this.syncStatus = 'offline';
           updateCloudStatusUI();
@@ -5502,8 +5574,11 @@
         document.getElementById('cloudConflictModal').classList.remove('hidden');
       },
 
-      buildGoogleProvider(loginHint = '') {
+      buildGoogleProvider(loginHint = '', includeDrive = true) {
         const provider = new firebase.auth.GoogleAuthProvider();
+        if (includeDrive && typeof GoogleDriveManager !== 'undefined') {
+          provider.addScope(GoogleDriveManager.SCOPE);
+        }
         const custom = { prompt: 'select_account' };
         if (loginHint) custom.login_hint = loginHint;
         provider.setCustomParameters(custom);
@@ -5518,8 +5593,12 @@
         }
         try {
           this.clearAuthError();
-          const provider = this.buildGoogleProvider();
-          await this.auth.signInWithPopup(provider);
+          const provider = this.buildGoogleProvider('', true);
+          const result = await this.auth.signInWithPopup(provider);
+          const cred = result?.credential || firebase.auth.GoogleAuthProvider.credentialFromResult(result);
+          if (cred?.accessToken && typeof GoogleDriveManager !== 'undefined') {
+            GoogleDriveManager.capturePendingToken(result?.user?.uid || '', cred.accessToken);
+          }
           showToast('Vérification de l\'accès en cours...');
         } catch (err) {
           console.error('Google Sign-In error:', err);
@@ -6789,6 +6868,89 @@
           ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 shrink-0'
           : 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0';
         setFbInfo.innerText = `Connecté : ${user.email || user.displayName || user.uid}`;
+      }
+
+      // 4. Header Profile Avatar + Account Modal sync
+      syncAccountProfileUI();
+    }
+
+    function openAccountProfileModal() {
+      syncAccountProfileUI();
+      document.getElementById('accountProfileModal')?.classList.remove('hidden');
+    }
+
+    function closeAccountProfileModal() {
+      document.getElementById('accountProfileModal')?.classList.add('hidden');
+    }
+
+    function syncAccountProfileUI() {
+      const user = FirebaseSyncManager.user;
+      const headAvatar = document.getElementById('headerProfileAvatar');
+      const headDot = document.getElementById('headerProfileBackupDot');
+      const modAvatar = document.getElementById('profileModalAvatar');
+      const modName = document.getElementById('profileModalName');
+      const modEmail = document.getElementById('profileModalEmail');
+      const modRole = document.getElementById('profileModalRoleBadge');
+      const modSubj = document.getElementById('profileModalSubjectBadge');
+      const modAdminBtn = document.getElementById('profileAdminBtn');
+      const modPendingBadge = document.getElementById('profileAdminPendingBadge');
+      const modBackupBadge = document.getElementById('profileSmartBackupBadge');
+      const modBackupDetail = document.getElementById('profileSmartBackupDetail');
+
+      if (!user) return;
+      const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Enseignant');
+      const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'U';
+      const avatarHtml = user.photoURL
+        ? `<img src="${escapeHtml(user.photoURL)}" alt="Avatar" class="w-full h-full object-cover" referrerpolicy="no-referrer">`
+        : escapeHtml(initials);
+
+      if (headAvatar) headAvatar.innerHTML = avatarHtml;
+      if (modAvatar) modAvatar.innerHTML = avatarHtml;
+      if (modName) modName.textContent = displayName;
+      if (modEmail) modEmail.textContent = user.email || user.uid;
+
+      const isSuper = FirebaseSyncManager.isSuperAdmin;
+      const isAdm = FirebaseSyncManager.isAdmin;
+      if (modRole) {
+        modRole.textContent = isSuper ? AttI18n.t('roleSuperAdmin') : (isAdm ? AttI18n.t('roleAdmin') : AttI18n.t('roleTeacher'));
+        modRole.className = isSuper
+          ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
+          : (isAdm
+            ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300'
+            : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300');
+      }
+
+      const cached = AccessApprovalManager.readCache(user.uid);
+      const subj = String(cached?.teachingSubject || '').trim();
+      if (modSubj) {
+        modSubj.textContent = subj;
+        modSubj.classList.toggle('hidden', !subj || (!isSuper && isAdm));
+      }
+
+      if (modAdminBtn) modAdminBtn.classList.toggle('hidden', !isAdm);
+      if (modPendingBadge) {
+        const pCount = (AccessApprovalManager.requests || []).filter(r => r.status === 'pending').length;
+        modPendingBadge.textContent = String(pCount);
+        modPendingBadge.classList.toggle('hidden', pCount === 0);
+      }
+
+      const driveSt = typeof GoogleDriveManager !== 'undefined' ? GoogleDriveManager.getSmartBackupSummary() : { active: false, label: '' };
+      const cloudOk = FirebaseSyncManager.syncStatus === 'synced';
+      if (headDot) {
+        headDot.className = `absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
+          driveSt.active && cloudOk ? 'bg-emerald-500' : (cloudOk ? 'bg-sky-500' : 'bg-amber-500')
+        }`;
+      }
+      if (modBackupBadge) {
+        modBackupBadge.textContent = driveSt.active ? AttI18n.t('smartBackupDriveActive') : AttI18n.t('smartBackupCloudOnly');
+        modBackupBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${
+          driveSt.active
+            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
+            : 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
+        }`;
+      }
+      if (modBackupDetail) {
+        modBackupDetail.textContent = driveSt.label || AttI18n.t('smartBackupHint');
       }
     }
 
@@ -8589,6 +8751,18 @@
           uploadingLabel: 'Envoi vers Google Drive...',
           loadingViewer: 'Chargement de l\'aperçu...',
           legacyNotice: 'Aperçu natif limité pour cet ancien format binaire ; utilisez Télécharger pour ouvrir le fichier complet.',
+          accountModalTitle: 'Mon compte',
+          roleSuperAdmin: 'SuperAdmin',
+          roleAdmin: 'Admin',
+          roleTeacher: 'Enseignant',
+          smartBackupTitle: 'Sauvegarde automatique',
+          smartBackupDriveActive: 'Cloud + Drive Auto',
+          smartBackupCloudOnly: 'Cloud Auto',
+          smartBackupHint: 'Vos données sont sauvegardées automatiquement sans action requise.',
+          adminAccessBtn: 'Gestion des Accès',
+          cloudVersionsBtn: 'Cloud & Drive',
+          settingsShortBtn: 'Paramètres',
+          signOutBtn: 'Se déconnecter',
         },
         en: {
           appTitle: 'Attendance Tracker',
@@ -8641,6 +8815,18 @@
           uploadingLabel: 'Uploading to Google Drive...',
           loadingViewer: 'Loading preview...',
           legacyNotice: 'Native preview is limited for legacy binary formats; click Download to open the full file.',
+          accountModalTitle: 'My Account',
+          roleSuperAdmin: 'SuperAdmin',
+          roleAdmin: 'Admin',
+          roleTeacher: 'Teacher',
+          smartBackupTitle: 'Smart Auto-Backup',
+          smartBackupDriveActive: 'Cloud + Drive Auto',
+          smartBackupCloudOnly: 'Cloud Auto',
+          smartBackupHint: 'Your attendance data is backed up automatically with zero manual effort.',
+          adminAccessBtn: 'Access Management',
+          cloudVersionsBtn: 'Cloud & Drive',
+          settingsShortBtn: 'Settings',
+          signOutBtn: 'Sign Out',
         },
         ar: {
           appTitle: 'متابعة الحضور',
@@ -8693,6 +8879,18 @@
           uploadingLabel: 'جاري الرفع إلى Google Drive...',
           loadingViewer: 'جاري تحميل المعاينة...',
           legacyNotice: 'المعاينة المباشرة محدودة لهذه الصيغة القديمة؛ اضغط تنزيل لفتح الملف كاملاً.',
+          accountModalTitle: 'حسابي',
+          roleSuperAdmin: 'المدير العام',
+          roleAdmin: 'إدارة',
+          roleTeacher: 'أستاذ',
+          smartBackupTitle: 'النسخ الاحتياطي الذكي التلقائي',
+          smartBackupDriveActive: 'سحابة + Drive تلقائي',
+          smartBackupCloudOnly: 'سحابة تلقائي',
+          smartBackupHint: 'يتم حفظ بياناتك تلقائياً دون أي تدخل منك.',
+          adminAccessBtn: 'إدارة الصلاحيات',
+          cloudVersionsBtn: 'السحابة و Drive',
+          settingsShortBtn: 'الإعدادات',
+          signOutBtn: 'تسجيل الخروج',
         },
       },
 
@@ -9122,26 +9320,258 @@
     };
 
     // =========================================================================
-    // GOOGLE DRIVE STORAGE (IDENTICAL TO PPT: FIREBASE GOOGLEAUTHPROVIDER)
+    // GOOGLE DRIVE STORAGE + SMART AUTOMATIC BACKUP ENGINE
     // =========================================================================
     const GoogleDriveManager = {
       SCOPE: 'https://www.googleapis.com/auth/drive.file',
       FOLDER_NAME: 'Attendance Tracker',
+      AUTO_LATEST_NAME: 'attendance-smart-latest.json',
+      DAILY_PREFIX: 'attendance-daily-',
       TOKEN_KEY_PREFIX: 'att_gdrive_token_',
       FOLDER_KEY_PREFIX: 'att_gdrive_folder_',
+      AUTO_SIG_PREFIX: 'att_gdrive_auto_sig_',
+      AUTO_AT_PREFIX: 'att_gdrive_auto_at_',
+      AUTO_FILE_ID_PREFIX: 'att_gdrive_auto_file_',
+      DAILY_DAY_PREFIX: 'att_gdrive_daily_day_',
+      MIN_INTERVAL_MS: 90 * 1000,
+      LOOP_INTERVAL_MS: 12 * 60 * 1000,
+      pendingLoginAuth: null, // { uid, token }
+      autoTimer: null,
+      autoLoopTimer: null,
+      autoInFlight: false,
+      lastAttemptAt: 0,
       state: { connected: false, accessToken: '', expiresAt: 0, folderId: '', usedBytes: 0, limitBytes: 0, error: '' },
 
+      capturePendingToken(uid, token) {
+        if (!token) return;
+        this.pendingLoginAuth = { uid: uid || '', token };
+        if (uid) {
+          this.storeToken(uid, token, 3500);
+        }
+      },
+
       initForUser(user) {
+        this.stopSmartAutoLoop();
         if (!user?.uid) {
           this.state = { connected: false, accessToken: '', expiresAt: 0, folderId: '', usedBytes: 0, limitBytes: 0, error: '' };
           this.syncUI();
           return;
         }
-        this.restoreToken(user.uid);
+        if (this.pendingLoginAuth?.token && (!this.pendingLoginAuth.uid || this.pendingLoginAuth.uid === user.uid)) {
+          const tok = this.pendingLoginAuth.token;
+          this.pendingLoginAuth = null;
+          this.storeToken(user.uid, tok, 3500);
+        } else {
+          this.restoreToken(user.uid);
+        }
         if (this.state.connected) {
           this.ensureRootFolder(this.state.accessToken).then(() => this.loadQuota()).catch(() => {});
         }
         this.syncUI();
+      },
+
+      getLastAutoAt(uid = FirebaseSyncManager.user?.uid) {
+        if (!uid) return '';
+        try { return localStorage.getItem(this.AUTO_AT_PREFIX + uid) || ''; } catch { return ''; }
+      },
+
+      getSmartBackupSummary() {
+        const uid = FirebaseSyncManager.user?.uid;
+        const lastAutoAt = this.getLastAutoAt(uid);
+        const cloudAt = FirebaseSyncManager.lastSyncAt;
+        const driveActive = Boolean(this.state.connected && this.state.expiresAt > Date.now());
+        const fmt = (iso) => {
+          if (!iso) return '';
+          try { return new Date(iso).toLocaleString(AttI18n.lang === 'ar' ? 'ar-DZ' : (AttI18n.lang === 'en' ? 'en-GB' : 'fr-FR')); } catch { return iso; }
+        };
+        const parts = [];
+        if (cloudAt) parts.push(`Cloud : ${fmt(cloudAt)}`);
+        if (lastAutoAt) parts.push(`Drive : ${fmt(lastAutoAt)}`);
+        return {
+          active: driveActive,
+          lastAutoAt,
+          label: parts.join(' • '),
+        };
+      },
+
+      startSmartAutoLoop() {
+        this.stopSmartAutoLoop();
+        this.autoLoopTimer = setInterval(() => {
+          if (!document.hidden) this.runSmartBackup({ silent: true });
+        }, this.LOOP_INTERVAL_MS);
+        this._visHandler = () => {
+          if (document.hidden) {
+            this.runSmartBackup({ silent: true, forceThrottleBypass: true });
+          } else {
+            this.scheduleSmartBackup({ immediate: true });
+          }
+        };
+        document.addEventListener('visibilitychange', this._visHandler);
+      },
+
+      stopSmartAutoLoop() {
+        clearTimeout(this.autoTimer);
+        this.autoTimer = null;
+        if (this.autoLoopTimer) {
+          clearInterval(this.autoLoopTimer);
+          this.autoLoopTimer = null;
+        }
+        if (this._visHandler) {
+          document.removeEventListener('visibilitychange', this._visHandler);
+          this._visHandler = null;
+        }
+      },
+
+      scheduleSmartBackup({ immediate = false } = {}) {
+        clearTimeout(this.autoTimer);
+        if (!FirebaseSyncManager.user || !FirebaseSyncManager.isSessionActive) return;
+        this.autoTimer = setTimeout(() => {
+          this.runSmartBackup({ silent: true });
+        }, immediate ? 2000 : 10000);
+      },
+
+      async findFileInFolder(token, folderId, exactName) {
+        const q = encodeURIComponent(`'${folderId}' in parents and name='${exactName}' and trashed=false`);
+        const resp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=1&fields=files(id,name,modifiedTime)`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!resp.ok) throw new Error(`Drive find HTTP ${resp.status}`);
+        const data = await resp.json();
+        return data?.files?.[0] || null;
+      },
+
+      async upsertJsonFile(token, folderId, filename, jsonText, cachedFileId = '') {
+        let targetId = cachedFileId;
+        if (!targetId) {
+          const existing = await this.findFileInFolder(token, folderId, filename);
+          if (existing?.id) targetId = existing.id;
+        }
+        if (targetId) {
+          const patchResp = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(targetId)}?uploadType=media&fields=id,name`, {
+            method: 'PATCH',
+            headers: {
+              Authorization: `Bearer ${token}`,
+              'Content-Type': 'application/json; charset=UTF-8',
+            },
+            body: jsonText,
+          });
+          if (patchResp.status === 404) {
+            targetId = '';
+          } else if (!patchResp.ok) {
+            throw new Error(`Drive patch HTTP ${patchResp.status}`);
+          } else {
+            return await patchResp.json();
+          }
+        }
+        const fileObj = new File([jsonText], filename, { type: 'application/json' });
+        return await this.uploadFile(token, folderId, fileObj);
+      },
+
+      async pruneOldDailyBackups(token, folderId, keepDays = 7) {
+        try {
+          const q = encodeURIComponent(`'${folderId}' in parents and name contains '${this.DAILY_PREFIX}' and trashed=false`);
+          const resp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime desc&pageSize=30&fields=files(id,name)`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!resp.ok) return;
+          const files = (await resp.json())?.files || [];
+          for (let i = keepDays; i < files.length; i++) {
+            await this.deleteFile(files[i].id);
+          }
+        } catch {}
+      },
+
+      async runSmartBackup({ silent = true, forceThrottleBypass = false } = {}) {
+        const user = FirebaseSyncManager.user;
+        if (!user?.uid || !navigator.onLine || this.autoInFlight) return false;
+        if (!db.hasUserData()) return false;
+
+        const token = await this.ensureActiveToken();
+        if (!token) return false;
+
+        const uid = user.uid;
+        const sig = FirebaseSyncManager.stateSignature(db.cache);
+        let prevSig = '';
+        try { prevSig = localStorage.getItem(this.AUTO_SIG_PREFIX + uid) || ''; } catch {}
+        if (sig === prevSig) return false;
+
+        const now = Date.now();
+        if (!forceThrottleBypass && now - this.lastAttemptAt < this.MIN_INTERVAL_MS) {
+          return false;
+        }
+
+        this.autoInFlight = true;
+        this.lastAttemptAt = now;
+        try {
+          const folderId = await this.ensureRootFolder(token);
+          const jsonText = JSON.stringify(db.exportCleanState(), null, 2);
+          let cachedAutoId = '';
+          try { cachedAutoId = localStorage.getItem(this.AUTO_FILE_ID_PREFIX + uid) || ''; } catch {}
+
+          const up = await this.upsertJsonFile(token, folderId, this.AUTO_LATEST_NAME, jsonText, cachedAutoId);
+          if (up?.id) {
+            try { localStorage.setItem(this.AUTO_FILE_ID_PREFIX + uid, up.id); } catch {}
+          }
+
+          // Smart rolling daily checkpoint (1 file per day, max 7 days retained)
+          const todayKey = new Date().toISOString().slice(0, 10);
+          let lastDaily = '';
+          try { lastDaily = localStorage.getItem(this.DAILY_DAY_PREFIX + uid) || ''; } catch {}
+          if (lastDaily !== todayKey) {
+            await this.upsertJsonFile(token, folderId, `${this.DAILY_PREFIX}${todayKey}.json`, jsonText);
+            try { localStorage.setItem(this.DAILY_DAY_PREFIX + uid, todayKey); } catch {}
+            await this.pruneOldDailyBackups(token, folderId, 7);
+          }
+
+          const nowIso = new Date().toISOString();
+          try {
+            localStorage.setItem(this.AUTO_SIG_PREFIX + uid, sig);
+            localStorage.setItem(this.AUTO_AT_PREFIX + uid, nowIso);
+          } catch {}
+          if (db.cache.preferences) {
+            db.cache.preferences.lastDriveBackupDate = nowIso;
+          }
+          await this.loadQuota();
+          syncAccountProfileUI();
+          this.syncUI();
+          if (!silent) showToast(AttI18n.t('toastSaved'));
+          return true;
+        } catch (err) {
+          if (String(err?.message || '').includes('401')) {
+            this.state.connected = false;
+            this.state.accessToken = '';
+            this.syncUI();
+          }
+          if (!silent) showToast(err?.message || 'Erreur Drive', 'error');
+          return false;
+        } finally {
+          this.autoInFlight = false;
+        }
+      },
+
+      async tryAutoRestoreIfEmpty() {
+        if (db.hasUserData() || !navigator.onLine) return false;
+        const token = await this.ensureActiveToken();
+        if (!token) return false;
+        try {
+          const folderId = await this.ensureRootFolder(token);
+          const latest = await this.findFileInFolder(token, folderId, this.AUTO_LATEST_NAME);
+          if (!latest?.id) return false;
+          const dlResp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(latest.id)}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!dlResp.ok) return false;
+          const parsed = await dlResp.json();
+          if (!parsed || !Array.isArray(parsed.classes) || parsed.classes.length === 0) return false;
+          if (db.applyRemoteState(parsed)) {
+            const classes = db.getClasses();
+            currentClass = classes.length > 0 ? classes[0].id : null;
+            renderApp();
+            showToast(AttI18n.t('toastSaved'));
+            return true;
+          }
+        } catch {}
+        return false;
       },
 
       storeToken(uid, token, expiresInSec = 3500) {
@@ -9191,6 +9621,7 @@
           this.storeToken(user.uid, token, 3500);
           await this.ensureRootFolder(token);
           await this.loadQuota();
+          this.scheduleSmartBackup({ immediate: true });
           showToast(AttI18n.t('toastSaved'));
           return token;
         } catch (err) {
@@ -9353,17 +9784,11 @@
         const token = (await this.ensureActiveToken()) || (await this.connect());
         if (!token) return;
         try {
-          const folderId = await this.ensureRootFolder(token);
-          const dateTag = new Date().toISOString().slice(0, 10);
-          const jsonText = JSON.stringify(db.exportCleanState(), null, 2);
-          const fileObj = new File([jsonText], `attendance-backup-${dateTag}.json`, { type: 'application/json' });
-          await this.uploadFile(token, folderId, fileObj);
-          if (db.cache.preferences) {
-            db.cache.preferences.lastDriveBackupDate = new Date().toISOString();
-            db.save();
+          const uid = FirebaseSyncManager.user?.uid;
+          if (uid) {
+            try { localStorage.removeItem(this.AUTO_SIG_PREFIX + uid); } catch {}
           }
-          await this.loadQuota();
-          showToast(AttI18n.t('toastSaved'));
+          await this.runSmartBackup({ silent: false, forceThrottleBypass: true });
         } catch (err) {
           showToast(err?.message || 'Erreur Drive', 'error');
         }
@@ -9424,9 +9849,13 @@
         const st = this.state;
 
         if (statusEl) {
-          statusEl.textContent = st.error || (st.connected ? AttI18n.t('gdriveConnectedMsg') : AttI18n.t('gdriveNotConnectedMsg'));
+          const sum = this.getSmartBackupSummary();
+          statusEl.textContent = st.error || (st.connected
+            ? `${AttI18n.t('gdriveConnectedMsg')}${sum.lastAutoAt ? ' • ' + sum.label : ''}`
+            : AttI18n.t('gdriveNotConnectedMsg'));
           statusEl.className = `py-2 border-y border-slate-100 dark:border-slate-800 text-xs font-semibold ${st.error ? 'text-rose-600 dark:text-rose-400' : st.connected ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`;
         }
+        if (typeof syncAccountProfileUI === 'function') syncAccountProfileUI();
         if (btnLbl) btnLbl.textContent = st.connected ? AttI18n.t('gdriveRefreshBtn') : AttI18n.t('gdriveConnectBtn');
         if (discBtn) discBtn.classList.toggle('hidden', !st.connected);
         if (quotaBox) {
