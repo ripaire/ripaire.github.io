@@ -3,16 +3,26 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Attendance Tracker">
   <title>Attendance Tracker | Suivi de Présence & Mérite</title>
+  <link id="app-favicon" rel="icon" type="image/png" href="./icon-192.png">
+  <link id="app-apple-icon" rel="apple-touch-icon" href="./icon-512.png">
+  <link id="app-manifest" rel="manifest" href="./manifest.webmanifest">
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <!-- SheetJS for Excel (.xlsx/.xls/.csv) export and import -->
+  <!-- SheetJS for Excel (.xlsx/.xls/.csv) export, import, and in-app viewer -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <!-- PDF.js for direct lossless UTF-8 digital PDF table import -->
+  <!-- PDF.js for direct lossless UTF-8 digital PDF table import and in-app viewer -->
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <!-- In-app Word (.docx) & PowerPoint (.pptx) viewers -->
+  <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <!-- Firebase SDK (Compat v10 for single-file client Auth & Firestore Sync) -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -202,24 +212,29 @@
       <!-- Top Gradient Accent Strip -->
       <div class="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-sky-500 to-violet-600"></div>
 
-      <!-- Theme Toggle on Login Gate -->
-      <button type="button" onclick="setTheme(currentTheme === 'dark' ? 'light' : 'dark', false)" class="absolute top-4 right-4 btn btn-sm btn-icon-sm bg-slate-100/80 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70" title="Changer le thème">
+      <!-- Language & Theme Toggles on Login Gate -->
+      <div class="absolute top-3.5 left-4 flex items-center gap-1 p-0.5 rounded-lg bg-slate-100/90 dark:bg-slate-800/90 border border-slate-200/80 dark:border-slate-700/80 text-[10px] font-extrabold">
+        <button type="button" onclick="AttI18n.setLang('fr')" data-lang-btn="fr" class="px-1.5 py-0.5 rounded-md transition-colors">FR</button>
+        <button type="button" onclick="AttI18n.setLang('en')" data-lang-btn="en" class="px-1.5 py-0.5 rounded-md transition-colors">EN</button>
+        <button type="button" onclick="AttI18n.setLang('ar')" data-lang-btn="ar" class="px-1.5 py-0.5 rounded-md transition-colors font-ar">AR</button>
+      </div>
+      <button type="button" onclick="setTheme(currentTheme === 'dark' ? 'light' : 'dark', false)" class="absolute top-3.5 right-4 btn btn-sm btn-icon-sm bg-slate-100/80 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700/70" title="Changer le thème">
         <i class="fa-solid fa-circle-half-stroke text-xs"></i>
       </button>
 
       <!-- Hero Header -->
-      <div class="px-6 pt-7 pb-5 text-center border-b border-slate-100 dark:border-slate-800/80 space-y-3">
-        <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center mx-auto text-2xl shadow-lg shadow-indigo-500/25 ring-4 ring-indigo-50 dark:ring-indigo-950/60">
+      <div class="px-6 pt-9 pb-5 text-center border-b border-slate-100 dark:border-slate-800/80 space-y-3">
+        <div id="authGateLogoBox" class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center mx-auto text-2xl shadow-lg shadow-indigo-500/25 ring-4 ring-indigo-50 dark:ring-indigo-950/60 overflow-hidden">
           <i class="fa-solid fa-feather-pointed"></i>
         </div>
         <div class="space-y-1">
-          <h1 class="text-xl font-black text-slate-900 dark:text-white tracking-tight">Attendance Tracker</h1>
+          <h1 id="authGateTitle" class="text-xl font-black text-slate-900 dark:text-white tracking-tight">Attendance Tracker</h1>
           <p class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5">
-            <span>Suivi de Présence & Mérite</span>
+            <span data-i18n="appSubtitle">Suivi de Présence &amp; Mérite</span>
             <span class="px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 border border-indigo-200/80 dark:border-indigo-800/70 text-[10px]" id="authGateVersionBadge">v2.0.0</span>
           </p>
         </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto">
+        <p data-i18n="authHeroDesc" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto">
           Gérez vos classes, synchronisez vos données en temps réel et scannez vos feuilles papier par IA.
         </p>
         <!-- Compact Capability Pills -->
@@ -273,11 +288,17 @@
 
           <div class="p-3.5 pt-2.5 space-y-3 border-t border-slate-200/80 dark:border-slate-800 bg-white/70 dark:bg-[#0f172a]/70">
             <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900">
-              <button type="button" id="fbAuthModeBtn_login" onclick="setFirebaseAuthMode('login')" class="btn btn-sm !h-8 !rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs">Connexion</button>
-              <button type="button" id="fbAuthModeBtn_register" onclick="setFirebaseAuthMode('register')" class="btn btn-sm !h-8 !rounded-lg text-slate-500 dark:text-slate-400">Créer un compte</button>
+              <button type="button" id="fbAuthModeBtn_login" onclick="setFirebaseAuthMode('login')" data-i18n="authLoginTab" class="btn btn-sm !h-8 !rounded-lg bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs">Connexion</button>
+              <button type="button" id="fbAuthModeBtn_register" onclick="setFirebaseAuthMode('register')" data-i18n="authRegisterTab" class="btn btn-sm !h-8 !rounded-lg text-slate-500 dark:text-slate-400">Créer un compte</button>
             </div>
 
-            <form onsubmit="submitFirebaseEmailAuth(event)" class="space-y-3">
+            <div id="authRegisterClosedBox" class="hidden py-3 text-center space-y-3 border-y border-amber-200/80 dark:border-amber-800/70">
+              <p class="text-xs font-bold text-amber-700 dark:text-amber-300" data-i18n="registrationClosedTitle">Inscriptions fermées</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="registrationClosedBody">Les nouvelles inscriptions sont temporairement désactivées par l'administrateur. Contactez-le pour obtenir un accès :</p>
+              <div class="admin-social-links flex items-center justify-center gap-2 flex-wrap"></div>
+            </div>
+
+            <form id="fbAuthEmailForm" onsubmit="submitFirebaseEmailAuth(event)" class="space-y-3">
               <div>
                 <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1">Adresse E-mail</label>
                 <div class="relative">
@@ -422,7 +443,25 @@
         </div>
         <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn w-full !h-10 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
           <i class="fa-solid fa-right-from-bracket"></i>
-          <span>Changer de compte</span>
+          <span data-i18n="switchAccount">Changer de compte</span>
+        </button>
+      </div>
+
+      <!-- Registration Closed State (for first-time Google Sign-In when registrationDisabled === true) -->
+      <div id="authGateRegClosed" class="hidden p-6 text-center space-y-4 text-xs">
+        <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-800 flex items-center justify-center mx-auto text-2xl">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <div class="space-y-1.5">
+          <h2 class="text-base font-black text-slate-900 dark:text-white" data-i18n="registrationClosedTitle">Inscriptions fermées</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto" data-i18n="registrationClosedBody">
+            Les nouvelles inscriptions sont temporairement désactivées par l'administrateur. Contactez-le pour obtenir un accès :
+          </p>
+        </div>
+        <div class="admin-social-links flex items-center justify-center gap-2 flex-wrap"></div>
+        <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn w-full !h-10 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span data-i18n="switchAccount">Changer de compte</span>
         </button>
       </div>
     </div>
@@ -437,11 +476,11 @@
 
         <!-- App Brand & School Name (Full readable space) -->
         <div onclick="openSettingsModal()" class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer group" title="Modifier le nom de l'établissement">
-          <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0">
+          <div id="headerLogoBox" class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0 overflow-hidden">
             <i class="fa-solid fa-feather-pointed text-sm"></i>
           </div>
           <div class="min-w-0 leading-tight">
-            <span class="block font-extrabold text-sm text-slate-900 dark:text-white tracking-tight truncate">Attendance Tracker</span>
+            <span id="headerAppTitle" class="block font-extrabold text-sm text-slate-900 dark:text-white tracking-tight truncate">Attendance Tracker</span>
             <div class="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
               <i class="fa-solid fa-school text-[9px] text-indigo-500 shrink-0"></i>
               <span id="headerSchoolName" class="font-ar font-semibold truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
@@ -752,6 +791,57 @@
       </div>
 
       <div class="p-3.5 sm:p-4 overflow-y-auto overflow-x-hidden flex-1 space-y-3 text-xs bg-slate-100/70 dark:bg-[#090d16]/60">
+
+        <!-- SECTION 0: LANGUE, PWA & MARQUE DE L'APPLICATION -->
+        <section class="bg-white dark:bg-[#0f172a] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+          <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 border-b border-slate-100 dark:border-slate-800 pb-2">
+            <i class="fa-solid fa-language"></i>
+            <span data-i18n="settingsLangPwaTitle">0. Langue &amp; Application (PWA)</span>
+          </h4>
+
+          <!-- Language Selector (FR / EN / AR RTL) -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" onclick="AttI18n.setLang('fr')" data-lang-btn="fr" class="btn btn-sm border text-xs">Français</button>
+            <button type="button" onclick="AttI18n.setLang('en')" data-lang-btn="en" class="btn btn-sm border text-xs">English</button>
+            <button type="button" onclick="AttI18n.setLang('ar')" data-lang-btn="ar" class="btn btn-sm border text-xs font-ar">العربية</button>
+          </div>
+
+          <!-- Chrome / Mobile PWA Install -->
+          <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-100" data-i18n="pwaSectionTitle">Installer l'application</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate" data-i18n="pwaInstallDesc">Accès rapide hors ligne sur bureau &amp; mobile</p>
+            </div>
+            <span id="pwaInstalledBadge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shrink-0" data-i18n="pwaInstalledBadge">Installée</span>
+            <button id="pwaInstallBtn" type="button" onclick="AppSettingsManager.installPwaApp()" class="btn btn-sm bg-slate-900 hover:bg-slate-800 dark:bg-indigo-600 dark:hover:bg-indigo-700 text-white shrink-0">
+              <i class="fa-solid fa-download text-[11px]"></i>
+              <span data-i18n="installAppBtn">Installer</span>
+            </button>
+          </div>
+
+          <!-- SuperAdmin Global Branding -->
+          <div id="settingsSuperAdminBrandingCard" class="hidden pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <p class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600 dark:text-violet-400" data-i18n="adminBrandingSection">SuperAdmin · Identité globale de l'application</p>
+            <input type="text" id="adminAppNameInput" maxlength="80" placeholder="Nom personnalisé de l'app (optionnel)" data-i18n-placeholder="customAppNamePlaceholder" class="input-field bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-bold">
+            <div class="flex items-center gap-2.5">
+              <div id="adminLogoPreviewBox" class="w-11 h-11 rounded-xl bg-indigo-600 text-white flex items-center justify-center border border-slate-200 dark:border-slate-700 shrink-0 overflow-hidden">
+                <i class="fa-solid fa-feather-pointed"></i>
+              </div>
+              <input type="file" id="adminLogoFileInput" accept="image/*" class="hidden" onchange="AppSettingsManager.onAdminLogoFileSelected(event)">
+              <button type="button" onclick="document.getElementById('adminLogoFileInput').click()" class="btn btn-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                <i class="fa-solid fa-image"></i>
+                <span data-i18n="chooseLogoBtn">Changer logo</span>
+              </button>
+              <button type="button" onclick="AppSettingsManager.resetDraftLogo()" class="btn btn-sm bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700" title="Logo par défaut">
+                <i class="fa-solid fa-rotate-left"></i>
+              </button>
+              <button type="button" id="adminSaveBrandingBtn" onclick="AppSettingsManager.saveAdminSettings()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white ml-auto">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span data-i18n="saveAction">Enregistrer</span>
+              </button>
+            </div>
+          </div>
+        </section>
 
         <!-- SECTION 1: IDENTITÉ DE L'ÉTABLISSEMENT -->
         <section class="bg-white dark:bg-[#0f172a] p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
@@ -1550,6 +1640,37 @@
           <h4 class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Historique des observations (+ / -)</h4>
           <div id="profileNotesList" class="space-y-1.5 font-ar"></div>
         </div>
+
+        <!-- Student Attachments / Absence Justifications (Google Drive & Links) -->
+        <div id="profileAttachmentsBox" class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
+              <i class="fa-solid fa-paperclip"></i>
+              <span data-i18n="studentJustificationsTitle">Justificatifs &amp; Documents (Drive)</span>
+            </h4>
+            <div class="flex items-center gap-1">
+              <input type="file" id="profileAttFileInput" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,video/*,.mp4,.webm,.mov" class="hidden" onchange="AttachmentViewerManager.handleFilesSelected(event)">
+              <button type="button" onclick="document.getElementById('profileAttFileInput').click()" class="btn btn-sm !h-7 px-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px]">
+                <i class="fa-solid fa-file-arrow-up"></i>
+                <span data-i18n="addFileBtn">+ Fichier</span>
+              </button>
+              <button type="button" onclick="AttachmentViewerManager.openVideoLinkModal()" class="btn btn-sm !h-7 px-2 bg-sky-50 hover:bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[10px]">
+                <i class="fa-solid fa-link"></i>
+                <span data-i18n="addVideoLinkBtn">+ Lien</span>
+              </button>
+            </div>
+          </div>
+          <div id="profileAttUploadProgress" class="hidden p-2 rounded-lg bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 space-y-1">
+            <div class="flex items-center justify-between text-[10px] font-bold text-indigo-700 dark:text-indigo-300">
+              <span id="profileAttUploadLabel" class="truncate">Envoi vers Drive...</span>
+              <span id="profileAttUploadPct" class="tabular-nums">0%</span>
+            </div>
+            <div class="w-full h-1.5 bg-indigo-100 dark:bg-indigo-900 rounded-full overflow-hidden">
+              <div id="profileAttUploadBar" class="h-full bg-indigo-600 transition-all duration-150" style="width:0%"></div>
+            </div>
+          </div>
+          <div id="profileAttachmentsList" class="space-y-1.5"></div>
+        </div>
       </div>
 
       <div class="px-4 py-3 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
@@ -1671,10 +1792,14 @@
 
       <!-- Modal Tabs -->
       <div class="px-3 pt-2.5 pb-2 bg-white dark:bg-[#0f172a] border-b border-slate-100 dark:border-slate-800">
-        <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900">
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900">
           <button type="button" id="cloudTabBtn_firebase" onclick="switchCloudModalTab('firebase')" class="btn btn-sm !h-8 bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-xs">
             <i class="fa-solid fa-fire"></i>
             <span>Firebase</span>
+          </button>
+          <button type="button" id="cloudTabBtn_gdrive" onclick="switchCloudModalTab('gdrive')" class="btn btn-sm !h-8 text-slate-500 dark:text-slate-400">
+            <i class="fa-brands fa-google-drive"></i>
+            <span>Drive</span>
           </button>
           <button type="button" id="cloudTabBtn_versions" onclick="switchCloudModalTab('versions')" class="btn btn-sm !h-8 text-slate-500 dark:text-slate-400">
             <i class="fa-solid fa-clock-rotate-left"></i>
@@ -1729,7 +1854,57 @@
           </div>
         </div>
 
-        <!-- TAB 2: VERSION MANAGEMENT & ROLLBACK -->
+        <!-- TAB 2: GOOGLE DRIVE (PPT FIREBASE OAUTH DRIVE.FILE INTEGRATION) -->
+        <div id="cloudTabPanel_gdrive" class="hidden space-y-3">
+          <div class="p-3.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="gdriveIntro">
+              Connectez votre Google Drive pour sauvegarder la base JSON et stocker vos justificatifs/documents (dossier privé « Attendance Tracker »).
+            </p>
+            <p id="gdriveStatusLine" class="py-2 border-y border-slate-100 dark:border-slate-800 text-xs font-semibold text-amber-700 dark:text-amber-400">
+              Google Drive non connecté pour cette session.
+            </p>
+            <div id="gdriveQuotaBox" class="hidden space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                <span id="gdriveQuotaText">0 o</span>
+                <span id="gdriveQuotaPct" class="tabular-nums text-indigo-600 dark:text-indigo-400 font-bold">0%</span>
+              </div>
+              <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                <div id="gdriveQuotaBar" class="h-full rounded-full transition-all duration-300 bg-indigo-600" style="width:0%"></div>
+              </div>
+            </div>
+
+            <button type="button" id="gdriveConnectBtn" onclick="GoogleDriveManager.handleConnectOrRefresh()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
+              <span class="w-5 h-5 rounded-md bg-white flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
+                  <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
+                  <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
+                  <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
+                  <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
+                  <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
+                </svg>
+              </span>
+              <span id="gdriveConnectBtnLabel" data-i18n="gdriveConnectBtn">Connecter Google Drive</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="GoogleDriveManager.backupDatabaseToDrive()" class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span class="truncate" data-i18n="gdriveBackupBtn">Sauvegarder DB</span>
+              </button>
+              <button type="button" onclick="GoogleDriveManager.restoreDatabaseFromDrive()" class="btn btn-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                <i class="fa-solid fa-cloud-arrow-down"></i>
+                <span class="truncate" data-i18n="gdriveRestoreBtn">Restaurer DB</span>
+              </button>
+            </div>
+
+            <button type="button" id="gdriveDisconnectBtn" onclick="GoogleDriveManager.confirmDisconnect()" class="hidden w-full py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-semibold transition">
+              <span data-i18n="gdriveDisconnectBtn">Déconnecter Google Drive</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 3: VERSION MANAGEMENT & ROLLBACK -->
         <div id="cloudTabPanel_versions" class="hidden space-y-3">
           <div class="p-3.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-xs space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -1831,17 +2006,28 @@
           <i class="fa-solid fa-xmark text-sm"></i>
         </button>
       </div>
-      <div class="px-4 pt-2.5 pb-2 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] grid grid-cols-2 gap-1.5 text-xs">
+      <div class="px-4 pt-2.5 pb-2 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] space-y-2 text-xs">
+        <div id="adminRegLockBar" class="hidden p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="adminRegLockBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">Inscriptions ouvertes</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-i18n="adminRegLockHint">Autoriser les nouveaux comptes</span>
+          </div>
+          <button type="button" id="adminRegLockSwitch" onclick="AppSettingsManager.toggleRegistrationDisabled()" role="switch" aria-checked="false" class="w-10 h-5.5 p-0.5 rounded-full bg-slate-300 dark:bg-slate-700 flex items-center justify-start transition-colors shrink-0">
+            <span class="w-4 h-4 rounded-full bg-white shadow-xs"></span>
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5">
         <button type="button" id="accessTabBtn_users" onclick="AccessApprovalManager.switchAdminTab('users')" class="btn btn-sm !h-8 rounded-lg bg-violet-600 text-white shadow-xs">
           <i class="fa-solid fa-users text-[11px]"></i>
-          <span>Comptes</span>
+          <span data-i18n="accountsTab">Comptes</span>
           <span id="accessTabUsersCount" class="px-1.5 py-0.2 rounded-full bg-white/20 text-[10px] font-black">0</span>
         </button>
         <button type="button" id="accessTabBtn_banned" onclick="AccessApprovalManager.switchAdminTab('banned')" class="btn btn-sm !h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
           <i class="fa-solid fa-gavel text-[11px]"></i>
-          <span>E-mails bannis</span>
+          <span data-i18n="bannedEmailsTab">E-mails bannis</span>
           <span id="accessTabBannedCount" class="px-1.5 py-0.2 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-black">0</span>
         </button>
+        </div>
       </div>
       <div id="accessApprovalsList" class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs bg-slate-50/50 dark:bg-[#090d16]/50">
         <p class="text-center text-slate-400 py-6">Chargement des demandes...</p>
@@ -2023,6 +2209,51 @@
     </div>
   </div>
 
+  <!-- VIDEO LINK MODAL -->
+  <div id="videoLinkModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 hidden">
+    <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70">
+        <h3 class="text-sm font-extrabold" data-i18n="addVideoLinkTitle">Ajouter un lien vidéo (YouTube / FB / IG)</h3>
+        <button type="button" onclick="AttachmentViewerManager.closeVideoLinkModal()" class="btn btn-sm btn-icon-sm bg-transparent text-slate-400">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="AttachmentViewerManager.submitVideoLink(event)" class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1">URL (YouTube, Facebook, Instagram)</label>
+          <input type="url" id="attVideoUrlInput" required placeholder="https://youtu.be/..." class="input-field bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-slate-500 uppercase mb-1" data-i18n="videoTitleLabel">Titre</label>
+          <input type="text" id="attVideoTitleInput" placeholder="Titre du lien..." class="input-field bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="AttachmentViewerManager.closeVideoLinkModal()" class="btn bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200" data-i18n="cancelAction">Annuler</button>
+          <button type="submit" class="btn bg-indigo-600 hover:bg-indigo-700 text-white" data-i18n="saveAction">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- IN-APP DOCUMENT & MEDIA VIEWER MODAL -->
+  <div id="docViewerModal" class="fixed inset-0 z-[65] flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-3 hidden">
+    <div class="bg-white dark:bg-slate-900 rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh] animate-pop">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/80">
+        <h3 id="docViewerTitle" class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">Aperçu</h3>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="docViewerDownloadBtn" class="hidden btn btn-sm bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+            <i class="fa-solid fa-download text-xs"></i>
+            <span data-i18n="downloadAction">Télécharger</span>
+          </button>
+          <button type="button" onclick="AttachmentViewerManager.closeViewer()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+      <div id="docViewerBody" class="p-4 overflow-y-auto flex-1 space-y-3 text-xs bg-slate-50/40 dark:bg-slate-950/40"></div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastNotification" class="fixed top-3 left-1/2 -translate-x-1/2 z-[70] transform -translate-y-16 opacity-0 transition-all duration-200 flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3.5 py-2 rounded-lg shadow-xl text-xs font-bold pointer-events-none">
     <span id="toastIcon" class="text-emerald-400">✓</span>
@@ -2138,6 +2369,7 @@
           attendance: {},
           attendanceMeta: {},
           notes: [],
+          attachments: [],
           semesterConfig: getDefaultSemesterConfig(),
           preferences: {
             theme: 'light',
@@ -2146,13 +2378,7 @@
             positiveTags: [...DEFAULT_POSITIVE_TAGS],
             negativeTags: [...DEFAULT_NEGATIVE_TAGS],
             lastBackupDate: null,
-            lastDriveBackupDate: null,
-            driveSync: {
-              folderId: '',
-              folderName: 'Attendance Tracker Backups',
-              syncMode: 'manual',
-              lastSyncAt: null
-            }
+            lastDriveBackupDate: null
           },
           meta: {
             updatedAt: null,
@@ -2165,7 +2391,6 @@
         const empty = this.createEmptyState();
         const data = (raw && typeof raw === 'object') ? raw : {};
         const prefs = (data.preferences && typeof data.preferences === 'object') ? data.preferences : {};
-        const driveSync = (prefs.driveSync && typeof prefs.driveSync === 'object') ? prefs.driveSync : {};
         const semCfg = (data.semesterConfig && typeof data.semesterConfig === 'object') ? data.semesterConfig : {};
         const meta = (data.meta && typeof data.meta === 'object') ? data.meta : {};
 
@@ -2176,6 +2401,7 @@
           attendance: (data.attendance && typeof data.attendance === 'object' && !Array.isArray(data.attendance)) ? data.attendance : {},
           attendanceMeta: (data.attendanceMeta && typeof data.attendanceMeta === 'object' && !Array.isArray(data.attendanceMeta)) ? data.attendanceMeta : {},
           notes: Array.isArray(data.notes) ? data.notes : [],
+          attachments: Array.isArray(data.attachments) ? data.attachments : [],
           semesterConfig: { ...empty.semesterConfig, ...semCfg },
           preferences: {
             ...empty.preferences,
@@ -2184,18 +2410,25 @@
             negativeTags: Array.isArray(prefs.negativeTags) && prefs.negativeTags.length > 0 ? prefs.negativeTags : [...DEFAULT_NEGATIVE_TAGS],
             sortOrder: prefs.sortOrder || 'num',
             cardDensity: prefs.cardDensity || 'normal',
-            driveSync: {
-              folderId: typeof driveSync.folderId === 'string' ? driveSync.folderId : '',
-              folderName: typeof driveSync.folderName === 'string' && driveSync.folderName ? driveSync.folderName : 'Attendance Tracker Backups',
-              syncMode: ['manual', 'upload_only', 'two_way', 'download_only'].includes(driveSync.syncMode) ? driveSync.syncMode : 'manual',
-              lastSyncAt: typeof driveSync.lastSyncAt === 'string' ? driveSync.lastSyncAt : null
-            }
+            lastDriveBackupDate: typeof prefs.lastDriveBackupDate === 'string' ? prefs.lastDriveBackupDate : null
           },
           meta: {
             updatedAt: typeof meta.updatedAt === 'string' ? meta.updatedAt : null,
             appVersion: APP_VERSION
           }
         };
+      }
+
+      addAttachment(att) {
+        if (!Array.isArray(this.cache.attachments)) this.cache.attachments = [];
+        this.cache.attachments.unshift(att);
+        this.save();
+      }
+
+      removeAttachment(attId) {
+        if (!Array.isArray(this.cache.attachments)) return;
+        this.cache.attachments = this.cache.attachments.filter(a => a.id !== attId);
+        this.save();
       }
 
       hasUserData() {
@@ -2496,6 +2729,8 @@
       }
 
       await db.init();
+      AttI18n.init();
+      AppSettingsManager.initPwa();
 
       // Initialize Firebase Auth Gate + Sync
       FirebaseSyncManager.init();
@@ -2944,29 +3179,77 @@
       }
     }
 
+    let editingCustomTag = null; // { type: 'positive'|'negative', idx: number }
+
     function renderSettingsCustomTagsUI() {
       const prefs = db.cache.preferences || {};
       const posTags = prefs.positiveTags || DEFAULT_POSITIVE_TAGS;
       const negTags = prefs.negativeTags || DEFAULT_NEGATIVE_TAGS;
 
+      const renderList = (tags, type, badgeCls, editCls) => tags.map((t, idx) => {
+        if (editingCustomTag && editingCustomTag.type === type && editingCustomTag.idx === idx) {
+          return `
+            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-indigo-400 text-[11px] font-bold font-ar">
+              <input type="text" id="editTagInlineInput" value="${escapeHtml(t)}" onkeydown="if(event.key==='Enter'){event.preventDefault();saveEditedNoteTag('${type}',${idx});}else if(event.key==='Escape'){editingCustomTag=null;renderSettingsCustomTagsUI();}" class="w-36 bg-transparent focus:outline-none text-slate-900 dark:text-slate-100 px-1">
+              <button type="button" onclick="saveEditedNoteTag('${type}', ${idx})" class="text-emerald-600 hover:text-emerald-700 px-1" title="Enregistrer"><i class="fa-solid fa-check"></i></button>
+              <button type="button" onclick="editingCustomTag=null; renderSettingsCustomTagsUI();" class="text-slate-400 hover:text-slate-600 px-0.5" title="Annuler"><i class="fa-solid fa-xmark"></i></button>
+            </span>
+          `;
+        }
+        return `
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg ${badgeCls} text-[11px] font-bold font-ar">
+            <span>${escapeHtml(t)}</span>
+            <button type="button" onclick="editCustomNoteTag('${type}', ${idx})" class="${editCls}" title="Modifier"><i class="fa-solid fa-pen text-[9px]"></i></button>
+            <button type="button" onclick="removeCustomNoteTag('${type}', ${idx})" class="text-slate-400 hover:text-rose-500" title="Supprimer"><i class="fa-solid fa-xmark"></i></button>
+          </span>
+        `;
+      }).join('');
+
       const posContainer = document.getElementById('settingsPosTagsList');
       if (posContainer) {
-        posContainer.innerHTML = posTags.map((t, idx) => `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold font-ar">
-            <span>${escapeHtml(t)}</span>
-            <button type="button" onclick="removeCustomNoteTag('positive', ${idx})" class="text-emerald-400 hover:text-rose-500"><i class="fa-solid fa-xmark"></i></button>
-          </span>
-        `).join('');
+        posContainer.innerHTML = renderList(
+          posTags,
+          'positive',
+          'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800',
+          'text-emerald-500 hover:text-indigo-600'
+        );
       }
 
       const negContainer = document.getElementById('settingsNegTagsList');
       if (negContainer) {
-        negContainer.innerHTML = negTags.map((t, idx) => `
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[11px] font-bold font-ar">
-            <span>${escapeHtml(t)}</span>
-            <button type="button" onclick="removeCustomNoteTag('negative', ${idx})" class="text-rose-400 hover:text-rose-600"><i class="fa-solid fa-xmark"></i></button>
-          </span>
-        `).join('');
+        negContainer.innerHTML = renderList(
+          negTags,
+          'negative',
+          'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800',
+          'text-rose-400 hover:text-indigo-600'
+        );
+      }
+
+      if (editingCustomTag) {
+        setTimeout(() => document.getElementById('editTagInlineInput')?.focus(), 20);
+      }
+    }
+
+    function editCustomNoteTag(type, idx) {
+      editingCustomTag = { type, idx };
+      renderSettingsCustomTagsUI();
+    }
+
+    function saveEditedNoteTag(type, idx) {
+      const inp = document.getElementById('editTagInlineInput');
+      const val = String(inp?.value || '').trim();
+      if (!val) return;
+      if (!db.cache.preferences) db.cache.preferences = {};
+      const listKey = type === 'positive' ? 'positiveTags' : 'negativeTags';
+      if (!Array.isArray(db.cache.preferences[listKey])) {
+        db.cache.preferences[listKey] = type === 'positive' ? [...DEFAULT_POSITIVE_TAGS] : [...DEFAULT_NEGATIVE_TAGS];
+      }
+      if (idx >= 0 && idx < db.cache.preferences[listKey].length) {
+        db.cache.preferences[listKey][idx] = val;
+        editingCustomTag = null;
+        db.save();
+        renderSettingsCustomTagsUI();
+        showToast(AttI18n.t('toastSaved'));
       }
     }
 
@@ -4244,12 +4527,16 @@
           showToast('Élève retiré de la classe');
         });
       };
+
+      if (typeof AttachmentViewerManager !== 'undefined') {
+        AttachmentViewerManager.renderStudentAttachments(student.id);
+      }
     }
 
     // MAIN RENDER LOOP
     function renderApp() {
       const schoolEl = document.getElementById('headerSchoolName');
-      if (schoolEl) schoolEl.innerText = db.cache.schoolName || 'Mon Établissement';
+      if (schoolEl) schoolEl.innerText = db.cache.schoolName || AttI18n.t('defaultSchoolName');
 
       const classes = db.getClasses();
       const onboardingEl = document.getElementById('onboardingState');
@@ -4771,6 +5058,7 @@
           students: s.students,
           attendance: s.attendance,
           notes: s.notes,
+          attachments: s.attachments,
           semesterConfig: s.semesterConfig,
           preferences: {
             theme: s.preferences.theme,
@@ -4790,6 +5078,7 @@
         const pending = document.getElementById('authGatePending');
         const rejected = document.getElementById('authGateRejected');
         const banned = document.getElementById('authGateBanned');
+        const regClosed = document.getElementById('authGateRegClosed');
         const shell = document.getElementById('authenticatedAppShell');
         if (!gate || !loading || !controls || !shell) return;
 
@@ -4806,6 +5095,7 @@
           pending?.classList.toggle('hidden', state !== 'pending');
           rejected?.classList.toggle('hidden', state !== 'rejected');
           banned?.classList.toggle('hidden', state !== 'banned');
+          regClosed?.classList.toggle('hidden', state !== 'regClosed');
           const idLabel = this.user?.email || this.user?.displayName || this.user?.uid || '';
           const sEl = document.getElementById('subjectAccountEmail');
           const pEl = document.getElementById('pendingAccountEmail');
@@ -4886,6 +5176,7 @@
             : firebase.initializeApp(FIREBASE_APP_CONFIG);
           this.auth = firebase.auth();
           this.firestore = firebase.firestore();
+          AppSettingsManager.watchAppSettings(this.firestore);
 
           this.unsubscribeAuth = this.auth.onAuthStateChanged(async (user) => {
             this.user = user || null;
@@ -4898,6 +5189,15 @@
             AccessApprovalManager.clearAllWatchers();
 
             if (user) {
+              const cachedAccess = AccessApprovalManager.readCache(user.uid);
+              const isBootstrap = user.uid === AccessApprovalManager.BOOTSTRAP_ADMIN_UID;
+              if (!navigator.onLine && (isBootstrap || cachedAccess?.status === 'approved')) {
+                AccessApprovalManager.watchUserAccess(user);
+                await AccessApprovalManager.applyGateForAccess(user, isBootstrap
+                  ? { status: 'approved', role: 'admin', teachingSubject: cachedAccess?.teachingSubject || '' }
+                  : cachedAccess);
+                return;
+              }
               this.showAuthGate('loading');
               const access = await AccessApprovalManager.ensureAndCheckAccess(user);
               AccessApprovalManager.watchUserAccess(user);
@@ -4948,6 +5248,10 @@
         this.attachRealtimeListener(user);
 
         VersionHistoryManager.initForUser(user);
+        GoogleDriveManager.initForUser(user);
+        document.getElementById('settingsSuperAdminBrandingCard')?.classList.toggle('hidden', !this.isSuperAdmin);
+        document.getElementById('adminRegLockBar')?.classList.toggle('hidden', !this.isSuperAdmin);
+        AppSettingsManager.syncUI();
         if (this.isAdmin) AccessApprovalManager.startAdminWatcher();
         else AccessApprovalManager.stopAdminWatcher();
 
@@ -5491,6 +5795,9 @@
         try {
           const snap = await docRef.get();
           if (!snap.exists) {
+            if (!isBootstrap && AppSettingsManager.settings.registrationDisabled) {
+              return { status: 'regClosed', role: 'user', teachingSubject: '' };
+            }
             const payload = {
               uid: user.uid,
               email: String(user.email || '').slice(0, 254),
@@ -5524,7 +5831,11 @@
         } catch (err) {
           console.error('Access check error:', err);
           if (isBootstrap) return { status: 'approved', role: 'admin', teachingSubject: '' };
-          return { status: 'pending', role: 'user', teachingSubject: '' };
+          const cached = this.readCache(user.uid);
+          if (cached?.status === 'approved') {
+            return { status: 'approved', role: cached.role || 'user', teachingSubject: cached.teachingSubject || '' };
+          }
+          return { status: 'pending', role: 'user', teachingSubject: cached?.teachingSubject || '' };
         }
       },
 
@@ -5539,6 +5850,11 @@
         if (status === 'banned' && !isBootstrap) {
           await FirebaseSyncManager.clearSessionForGate();
           FirebaseSyncManager.showAuthGate('banned', { banReason: access?.banReason || '' });
+          return;
+        }
+        if (status === 'regClosed' && !isBootstrap) {
+          await FirebaseSyncManager.clearSessionForGate();
+          FirebaseSyncManager.showAuthGate('regClosed');
           return;
         }
         if (status === 'rejected' && !isBootstrap) {
@@ -6320,13 +6636,14 @@
     }
 
     function switchCloudModalTab(tab) {
-      const targetTab = tab === 'versions' ? 'versions' : 'firebase';
+      const targetTab = ['firebase', 'gdrive', 'versions'].includes(tab) ? tab : 'firebase';
       activeCloudModalTab = targetTab;
       const colorMap = {
         firebase: 'text-amber-600 dark:text-amber-400',
+        gdrive: 'text-indigo-600 dark:text-indigo-400',
         versions: 'text-violet-600 dark:text-violet-400'
       };
-      ['firebase', 'versions'].forEach(t => {
+      ['firebase', 'gdrive', 'versions'].forEach(t => {
         const btn = document.getElementById('cloudTabBtn_' + t);
         const panel = document.getElementById('cloudTabPanel_' + t);
         if (btn && panel) {
@@ -6341,6 +6658,8 @@
       });
       if (targetTab === 'versions') {
         VersionHistoryManager.loadVersions();
+      } else if (targetTab === 'gdrive') {
+        GoogleDriveManager.syncUI();
       }
     }
 
@@ -6359,8 +6678,11 @@
           : 'btn btn-sm !h-7 text-slate-500 dark:text-slate-400';
       }
       if (submitLbl) {
-        submitLbl.innerText = mode === 'register' ? 'Créer un compte & Synchroniser' : 'Se connecter & Récupérer';
+        submitLbl.innerText = mode === 'register'
+          ? AttI18n.t('authRegisterSubmit')
+          : AttI18n.t('authLoginSubmit');
       }
+      AppSettingsManager.syncRegistrationLockUI();
     }
 
     function submitFirebaseEmailAuth(e) {
@@ -8208,6 +8530,1190 @@
       TableScannerManager.stopSmoothProgress();
       document.getElementById('scanTableModal')?.classList.add('hidden');
     }
+
+    // =========================================================================
+    // MULTI-LANGUAGE FR / EN / AR RTL ENGINE (AttI18n)
+    // =========================================================================
+    const AttI18n = {
+      STORAGE_KEY: 'att_ui_lang',
+      lang: 'fr',
+      dicts: {
+        fr: {
+          appTitle: 'Attendance Tracker',
+          appSubtitle: 'Suivi de Présence & Mérite',
+          defaultSchoolName: 'Mon Établissement',
+          authHeroDesc: 'Gérez vos classes, synchronisez vos données en temps réel et scannez vos feuilles papier par IA.',
+          authLoginTab: 'Connexion',
+          authRegisterTab: 'Créer un compte',
+          authLoginSubmit: 'Se connecter & Récupérer',
+          authRegisterSubmit: 'Créer un compte & Synchroniser',
+          switchAccount: 'Changer de compte',
+          registrationClosedTitle: 'Inscriptions fermées',
+          registrationClosedBody: "Les nouvelles inscriptions sont temporairement désactivées par l'administrateur. Contactez-le pour obtenir un accès :",
+          regOpenBadge: 'Inscriptions ouvertes',
+          regClosedBadge: 'Inscriptions fermées',
+          adminRegLockHint: 'Autoriser les nouveaux comptes',
+          accountsTab: 'Comptes',
+          bannedEmailsTab: 'E-mails bannis',
+          settingsLangPwaTitle: '0. Langue & Application (PWA)',
+          pwaSectionTitle: "Installer l'application",
+          pwaInstallDesc: 'Accès rapide hors ligne sur bureau & mobile',
+          pwaInstalledBadge: 'Installée',
+          installAppBtn: 'Installer',
+          pwaInstalledToast: 'Application installée avec succès !',
+          pwaManualHint: 'Utilisez « Ajouter à l\'écran d\'accueil » dans votre navigateur.',
+          adminBrandingSection: "SuperAdmin · Identité globale de l'application",
+          customAppNamePlaceholder: "Nom personnalisé de l'app (optionnel)",
+          chooseLogoBtn: 'Changer logo',
+          saveAction: 'Enregistrer',
+          cancelAction: 'Annuler',
+          downloadAction: 'Télécharger',
+          toastSaved: 'Enregistré avec succès !',
+          saveErrorToast: "Erreur lors de l'enregistrement.",
+          studentJustificationsTitle: 'Justificatifs & Documents (Drive)',
+          addFileBtn: '+ Fichier',
+          addVideoLinkBtn: '+ Lien',
+          addVideoLinkTitle: 'Ajouter un lien vidéo (YouTube / FB / IG)',
+          videoTitleLabel: 'Titre',
+          gdriveIntro: 'Connectez votre Google Drive pour sauvegarder la base JSON et stocker vos justificatifs/documents (dossier privé « Attendance Tracker »).',
+          gdriveConnectedMsg: 'Google Drive connecté pour cette session.',
+          gdriveNotConnectedMsg: 'Google Drive non connecté pour cette session.',
+          gdriveConnectBtn: 'Connecter Google Drive',
+          gdriveRefreshBtn: 'Actualiser Google Drive',
+          gdriveDisconnectBtn: 'Déconnecter Google Drive',
+          gdriveBackupBtn: 'Sauvegarder DB',
+          gdriveRestoreBtn: 'Restaurer DB',
+          gdriveNeedConnectPrompt: 'Veuillez connecter votre Google Drive pour continuer.',
+          gdriveFileNotFound: 'Aucune sauvegarde JSON trouvée dans Google Drive.',
+          noAttachments: 'Aucun justificatif ou document attaché.',
+          uploadingLabel: 'Envoi vers Google Drive...',
+          loadingViewer: 'Chargement de l\'aperçu...',
+          legacyNotice: 'Aperçu natif limité pour cet ancien format binaire ; utilisez Télécharger pour ouvrir le fichier complet.',
+        },
+        en: {
+          appTitle: 'Attendance Tracker',
+          appSubtitle: 'Attendance & Merit Tracking',
+          defaultSchoolName: 'My School',
+          authHeroDesc: 'Manage your classes, sync data in real time, and scan paper attendance sheets with AI.',
+          authLoginTab: 'Sign In',
+          authRegisterTab: 'Register',
+          authLoginSubmit: 'Sign In & Sync',
+          authRegisterSubmit: 'Create Account & Sync',
+          switchAccount: 'Switch account',
+          registrationClosedTitle: 'Registration Closed',
+          registrationClosedBody: 'New registrations are temporarily disabled by the administrator. Please contact the admin to request access:',
+          regOpenBadge: 'Registration Open',
+          regClosedBadge: 'Registration Closed',
+          adminRegLockHint: 'Allow new accounts',
+          accountsTab: 'Accounts',
+          bannedEmailsTab: 'Banned Emails',
+          settingsLangPwaTitle: '0. Language & App (PWA)',
+          pwaSectionTitle: 'Install Application',
+          pwaInstallDesc: 'Quick offline launch on desktop & mobile',
+          pwaInstalledBadge: 'Installed',
+          installAppBtn: 'Install',
+          pwaInstalledToast: 'App installed successfully!',
+          pwaManualHint: 'Use "Add to Home Screen" in your browser menu.',
+          adminBrandingSection: 'SuperAdmin · Global Application Identity',
+          customAppNamePlaceholder: 'Custom app title (optional)',
+          chooseLogoBtn: 'Change Logo',
+          saveAction: 'Save',
+          cancelAction: 'Cancel',
+          downloadAction: 'Download',
+          toastSaved: 'Saved successfully!',
+          saveErrorToast: 'Failed to save changes.',
+          studentJustificationsTitle: 'Excuses & Documents (Drive)',
+          addFileBtn: '+ File',
+          addVideoLinkBtn: '+ Link',
+          addVideoLinkTitle: 'Add Video Link (YouTube / FB / IG)',
+          videoTitleLabel: 'Title',
+          gdriveIntro: 'Connect your Google Drive to back up the JSON database and store absence excuses/documents (private folder "Attendance Tracker").',
+          gdriveConnectedMsg: 'Google Drive connected for this session.',
+          gdriveNotConnectedMsg: 'Google Drive not connected for this session.',
+          gdriveConnectBtn: 'Connect Google Drive',
+          gdriveRefreshBtn: 'Refresh Google Drive',
+          gdriveDisconnectBtn: 'Disconnect Google Drive',
+          gdriveBackupBtn: 'Backup DB',
+          gdriveRestoreBtn: 'Restore DB',
+          gdriveNeedConnectPrompt: 'Please connect your Google Drive to continue.',
+          gdriveFileNotFound: 'No JSON backup found in Google Drive.',
+          noAttachments: 'No excuse documents or links attached yet.',
+          uploadingLabel: 'Uploading to Google Drive...',
+          loadingViewer: 'Loading preview...',
+          legacyNotice: 'Native preview is limited for legacy binary formats; click Download to open the full file.',
+        },
+        ar: {
+          appTitle: 'متابعة الحضور',
+          appSubtitle: 'متابعة الحضور والاستحقاق',
+          defaultSchoolName: 'مؤسستي التربوية',
+          authHeroDesc: 'سيّر أقسامك، زامن بياناتك آنياً وامسح قوائم الغياب الورقية بالذكاء الاصطناعي.',
+          authLoginTab: 'تسجيل الدخول',
+          authRegisterTab: 'إنشاء حساب',
+          authLoginSubmit: 'دخول ومزامنة',
+          authRegisterSubmit: 'إنشاء حساب ومزامنة',
+          switchAccount: 'تغيير الحساب',
+          registrationClosedTitle: 'التسجيل مغلق حالياً',
+          registrationClosedBody: 'تم إيقاف الحسابات الجديدة مؤقتاً من طرف المدير. يرجى التواصل معه لتفعيل حسابك:',
+          regOpenBadge: 'التسجيل مفتوح',
+          regClosedBadge: 'التسجيل مغلق',
+          adminRegLockHint: 'السماح بالتسجيلات الجديدة',
+          accountsTab: 'الحسابات',
+          bannedEmailsTab: 'البريد المحظور',
+          settingsLangPwaTitle: '0. اللغة وتثبيت التطبيق (PWA)',
+          pwaSectionTitle: 'تثبيت التطبيق',
+          pwaInstallDesc: 'فتح سريع بدون إنترنت على الهاتف والحاسوب',
+          pwaInstalledBadge: 'مثبّت',
+          installAppBtn: 'تثبيت',
+          pwaInstalledToast: 'تم تثبيت التطبيق بنجاح!',
+          pwaManualHint: 'اختر «إضافة إلى الشاشة الرئيسية» من قائمة المتصفح.',
+          adminBrandingSection: 'المدير العام · الهوية العامة للتطبيق',
+          customAppNamePlaceholder: 'اسم مخصص للتطبيق (اختياري)',
+          chooseLogoBtn: 'تغيير الشعار',
+          saveAction: 'حفظ',
+          cancelAction: 'إلغاء',
+          downloadAction: 'تنزيل',
+          toastSaved: 'تم الحفظ بنجاح!',
+          saveErrorToast: 'تعذر الحفظ.',
+          studentJustificationsTitle: 'مبررات الغياب والوثائق (Drive)',
+          addFileBtn: '+ ملف',
+          addVideoLinkBtn: '+ رابط',
+          addVideoLinkTitle: 'إضافة رابط فيديو (YouTube / FB / IG)',
+          videoTitleLabel: 'العنوان',
+          gdriveIntro: 'اربط حساب Google Drive لحفظ نسخ قاعدة البيانات JSON وإرفاق مبررات الغياب والوثائق في مجلد خاص.',
+          gdriveConnectedMsg: 'Google Drive متصل لهذه الجلسة.',
+          gdriveNotConnectedMsg: 'Google Drive غير متصل لهذه الجلسة.',
+          gdriveConnectBtn: 'ربط Google Drive',
+          gdriveRefreshBtn: 'تحديث Google Drive',
+          gdriveDisconnectBtn: 'فصل Google Drive',
+          gdriveBackupBtn: 'نسخ احتياطي DB',
+          gdriveRestoreBtn: 'استرجاع DB',
+          gdriveNeedConnectPrompt: 'يرجى ربط Google Drive للمتابعة.',
+          gdriveFileNotFound: 'لم يتم العثور على نسخة JSON في Google Drive.',
+          noAttachments: 'لا توجد وثائق أو مبررات مرفقة بعد.',
+          uploadingLabel: 'جاري الرفع إلى Google Drive...',
+          loadingViewer: 'جاري تحميل المعاينة...',
+          legacyNotice: 'المعاينة المباشرة محدودة لهذه الصيغة القديمة؛ اضغط تنزيل لفتح الملف كاملاً.',
+        },
+      },
+
+      init() {
+        try {
+          const saved = localStorage.getItem(this.STORAGE_KEY);
+          if (saved && this.dicts[saved]) this.lang = saved;
+        } catch {}
+        this.apply();
+      },
+
+      t(key, params = null) {
+        const dict = this.dicts[this.lang] || this.dicts.fr;
+        let out = dict[key] ?? this.dicts.fr[key] ?? key;
+        if (params && typeof params === 'object') {
+          for (const [k, v] of Object.entries(params)) {
+            out = out.replaceAll(`{${k}}`, String(v));
+          }
+        }
+        return out;
+      },
+
+      setLang(lang) {
+        if (!this.dicts[lang]) return;
+        this.lang = lang;
+        try { localStorage.setItem(this.STORAGE_KEY, lang); } catch {}
+        this.apply();
+      },
+
+      apply() {
+        const isRtl = this.lang === 'ar';
+        document.documentElement.lang = this.lang;
+        document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+        document.body?.classList.toggle('font-ar', isRtl);
+        this.applyToDom();
+        if (typeof AppSettingsManager !== 'undefined') AppSettingsManager.syncUI();
+        if (typeof GoogleDriveManager !== 'undefined') GoogleDriveManager.syncUI();
+        if (typeof setFirebaseAuthMode === 'function' && typeof FirebaseSyncManager !== 'undefined') {
+          const submitLbl = document.getElementById('fbAuthSubmitLabel');
+          if (submitLbl) {
+            submitLbl.innerText = FirebaseSyncManager.authMode === 'register'
+              ? this.t('authRegisterSubmit')
+              : this.t('authLoginSubmit');
+          }
+        }
+        if (typeof renderApp === 'function' && typeof FirebaseSyncManager !== 'undefined' && FirebaseSyncManager.isSessionActive) {
+          const schoolEl = document.getElementById('headerSchoolName');
+          if (schoolEl && !db.cache.schoolName) schoolEl.innerText = this.t('defaultSchoolName');
+        }
+      },
+
+      applyToDom() {
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const k = el.getAttribute('data-i18n');
+          if (k) el.textContent = this.t(k);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+          const k = el.getAttribute('data-i18n-placeholder');
+          if (k) el.setAttribute('placeholder', this.t(k));
+        });
+        document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
+          const active = btn.getAttribute('data-lang-btn') === this.lang;
+          btn.classList.toggle('bg-indigo-600', active);
+          btn.classList.toggle('text-white', active);
+          btn.classList.toggle('border-indigo-600', active);
+          btn.classList.toggle('text-slate-600', !active);
+          btn.classList.toggle('dark:text-slate-300', !active);
+        });
+      },
+    };
+
+    // =========================================================================
+    // GLOBAL APP SETTINGS, BRANDING, REGISTRATION LOCK & PWA INSTALLER
+    // =========================================================================
+    const ADMIN_SOCIAL_LINKS = [
+      {
+        id: 'facebook',
+        name: 'Facebook',
+        url: 'https://www.facebook.com/ouffa.younes/',
+        color: '#1877F2',
+        path: 'M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z',
+      },
+      {
+        id: 'telegram',
+        name: 'Telegram',
+        url: 'https://t.me/xripaire',
+        color: '#26A5E4',
+        path: 'M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z',
+      },
+      {
+        id: 'instagram',
+        name: 'Instagram',
+        url: 'https://www.instagram.com/younes.ouffa/',
+        color: '#E4405F',
+        path: 'M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077',
+      },
+    ];
+
+    const AppSettingsManager = {
+      settings: { appName: '', logoUrl: '', registrationDisabled: false },
+      draftLogoUrl: '',
+      unsub: null,
+      deferredPrompt: null,
+      isInstalled: false,
+      manifestSeq: 0,
+
+      isSafeUrl(url) {
+        const val = String(url || '').trim();
+        if (!val) return false;
+        return /^https?:\/\//i.test(val) || /^data:image\/(?:png|jpeg|jpg|webp|gif);base64,/i.test(val);
+      },
+
+      initPwa() {
+        try {
+          if (window.matchMedia?.('(display-mode: standalone)')?.matches || window.navigator?.standalone === true) {
+            this.isInstalled = true;
+          }
+        } catch {}
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          this.deferredPrompt = e;
+          this.syncPwaButtons();
+        });
+        window.addEventListener('appinstalled', () => {
+          this.deferredPrompt = null;
+          this.isInstalled = true;
+          this.syncPwaButtons();
+          showToast(AttI18n.t('pwaInstalledToast'));
+        });
+        if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+          navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+        }
+        this.renderSocialLinks();
+        this.syncPwaButtons();
+      },
+
+      syncPwaButtons() {
+        const badge = document.getElementById('pwaInstalledBadge');
+        const btn = document.getElementById('pwaInstallBtn');
+        if (badge) badge.classList.toggle('hidden', !this.isInstalled);
+        if (btn) btn.classList.toggle('hidden', this.isInstalled);
+      },
+
+      async installPwaApp() {
+        await this.syncDynamicPwaManifest();
+        if (this.deferredPrompt) {
+          try {
+            this.deferredPrompt.prompt();
+            const choice = await this.deferredPrompt.userChoice;
+            if (choice?.outcome === 'accepted') {
+              this.deferredPrompt = null;
+              this.isInstalled = true;
+              this.syncPwaButtons();
+              showToast(AttI18n.t('pwaInstalledToast'));
+              return;
+            }
+          } catch {}
+        }
+        showToast(AttI18n.t('pwaManualHint'));
+      },
+
+      watchAppSettings(firestore) {
+        if (!firestore) return;
+        if (this.unsub) { this.unsub(); this.unsub = null; }
+        this.unsub = firestore.collection('app_settings').doc('global').onSnapshot((snap) => {
+          if (snap.exists) {
+            const d = snap.data() || {};
+            this.settings = {
+              appName: typeof d.appName === 'string' ? d.appName : '',
+              logoUrl: typeof d.logoUrl === 'string' ? d.logoUrl : '',
+              registrationDisabled: Boolean(d.registrationDisabled),
+            };
+          } else {
+            this.settings = { appName: '', logoUrl: '', registrationDisabled: false };
+          }
+          this.draftLogoUrl = this.settings.logoUrl;
+          this.syncUI();
+        }, () => {});
+      },
+
+      renderSocialLinks() {
+        const html = ADMIN_SOCIAL_LINKS.map((s) => `
+          <a href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(s.name)}" class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 flex items-center justify-center hover:scale-105 transition">
+            <svg class="w-4 h-4" style="color:${s.color}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${s.path}"/></svg>
+          </a>
+        `).join('');
+        document.querySelectorAll('.admin-social-links').forEach((el) => { el.innerHTML = html; });
+      },
+
+      syncUI() {
+        const title = this.settings.appName.trim() || AttI18n.t('appTitle');
+        document.title = `${title} | ${AttI18n.t('appSubtitle')}`;
+        const gateTitle = document.getElementById('authGateTitle');
+        const headTitle = document.getElementById('headerAppTitle');
+        if (gateTitle) gateTitle.textContent = title;
+        if (headTitle) headTitle.textContent = title;
+
+        const hasLogo = this.isSafeUrl(this.settings.logoUrl);
+        const logoHtml = hasLogo
+          ? `<img src="${escapeHtml(this.settings.logoUrl)}" alt="Logo" class="w-full h-full object-cover">`
+          : '<i class="fa-solid fa-feather-pointed"></i>';
+        const gateLogo = document.getElementById('authGateLogoBox');
+        const headLogo = document.getElementById('headerLogoBox');
+        if (gateLogo) gateLogo.innerHTML = logoHtml;
+        if (headLogo) headLogo.innerHTML = logoHtml;
+
+        const appInp = document.getElementById('adminAppNameInput');
+        if (appInp && document.activeElement !== appInp) appInp.value = this.settings.appName || '';
+        this.renderDraftLogoPreview();
+        this.syncRegistrationLockUI();
+        this.syncDynamicPwaManifest();
+      },
+
+      renderDraftLogoPreview() {
+        const box = document.getElementById('adminLogoPreviewBox');
+        if (!box) return;
+        const url = this.draftLogoUrl || this.settings.logoUrl || '';
+        box.innerHTML = this.isSafeUrl(url)
+          ? `<img src="${escapeHtml(url)}" alt="Logo" class="w-full h-full object-cover">`
+          : '<i class="fa-solid fa-feather-pointed"></i>';
+      },
+
+      resetDraftLogo() {
+        this.draftLogoUrl = '';
+        this.renderDraftLogoPreview();
+      },
+
+      syncRegistrationLockUI() {
+        const closed = Boolean(this.settings.registrationDisabled);
+        const isRegisterTab = typeof FirebaseSyncManager !== 'undefined' && FirebaseSyncManager.authMode === 'register';
+        document.getElementById('authRegisterClosedBox')?.classList.toggle('hidden', !(closed && isRegisterTab));
+        document.getElementById('fbAuthEmailForm')?.classList.toggle('hidden', closed && isRegisterTab);
+
+        const badge = document.getElementById('adminRegLockBadge');
+        const sw = document.getElementById('adminRegLockSwitch');
+        if (badge) {
+          badge.textContent = closed ? AttI18n.t('regClosedBadge') : AttI18n.t('regOpenBadge');
+          badge.className = closed
+            ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'
+            : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
+        }
+        if (sw) {
+          sw.setAttribute('aria-checked', String(closed));
+          sw.className = `w-10 h-5.5 p-0.5 rounded-full flex items-center transition-colors shrink-0 ${closed ? 'bg-amber-500 justify-end' : 'bg-slate-300 dark:bg-slate-700 justify-start'}`;
+        }
+      },
+
+      onAdminLogoFileSelected(event) {
+        const file = event.target?.files?.[0];
+        event.target.value = '';
+        if (!file || !file.type?.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const minSide = Math.min(img.width, img.height);
+            const sx = Math.max(0, (img.width - minSide) / 2);
+            const sy = Math.max(0, (img.height - minSide) / 2);
+            let bestUrl = '';
+            for (const size of [512, 384, 256, 192]) {
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              ctx.imageSmoothingEnabled = true;
+              ctx.imageSmoothingQuality = 'high';
+              ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              for (const [mime, q] of [['image/webp', 0.9], ['image/webp', 0.78], ['image/jpeg', 0.88]]) {
+                const attempt = canvas.toDataURL(mime, q);
+                if (attempt.startsWith(`data:${mime}`) && attempt.length <= 115000) {
+                  bestUrl = attempt;
+                  break;
+                }
+              }
+              if (bestUrl) break;
+            }
+            if (!bestUrl) {
+              showToast(AttI18n.t('saveErrorToast'), 'error');
+              return;
+            }
+            this.draftLogoUrl = bestUrl;
+            this.renderDraftLogoPreview();
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      },
+
+      async saveAdminSettings() {
+        const fs = FirebaseSyncManager.firestore;
+        const user = FirebaseSyncManager.user;
+        if (!fs || !user || !FirebaseSyncManager.isSuperAdmin) return;
+        const btn = document.getElementById('adminSaveBrandingBtn');
+        if (btn) btn.disabled = true;
+        try {
+          const appName = String(document.getElementById('adminAppNameInput')?.value || '').trim().slice(0, 80);
+          const rawLogo = String(this.draftLogoUrl || '').trim();
+          const logoUrl = this.isSafeUrl(rawLogo) ? rawLogo.slice(0, 118000) : '';
+          await fs.collection('app_settings').doc('global').set({
+            appName,
+            logoUrl,
+            registrationDisabled: Boolean(this.settings.registrationDisabled),
+            updatedByUid: user.uid,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          });
+          showToast(AttI18n.t('toastSaved'));
+        } catch (err) {
+          console.error('saveAdminSettings error:', err);
+          showToast(AttI18n.t('saveErrorToast'), 'error');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      },
+
+      async toggleRegistrationDisabled() {
+        const fs = FirebaseSyncManager.firestore;
+        const user = FirebaseSyncManager.user;
+        if (!fs || !user || !FirebaseSyncManager.isSuperAdmin) return;
+        const nextDisabled = !this.settings.registrationDisabled;
+        try {
+          await fs.collection('app_settings').doc('global').set({
+            appName: String(this.settings.appName || '').slice(0, 80),
+            logoUrl: this.isSafeUrl(this.settings.logoUrl) ? String(this.settings.logoUrl).slice(0, 118000) : '',
+            registrationDisabled: nextDisabled,
+            updatedByUid: user.uid,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          });
+          showToast(nextDisabled ? AttI18n.t('regClosedBadge') : AttI18n.t('regOpenBadge'));
+        } catch (err) {
+          console.error('toggleRegistrationDisabled error:', err);
+          showToast(AttI18n.t('saveErrorToast'), 'error');
+        }
+      },
+
+      renderLogoPng(srcUrl, size, maskableScale = 1) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.crossOrigin = 'anonymous';
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              const minSide = Math.min(img.width, img.height);
+              const sx = Math.max(0, (img.width - minSide) / 2);
+              const sy = Math.max(0, (img.height - minSide) / 2);
+              if (maskableScale < 1) {
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect(0, 0, size, size);
+                const inner = Math.round(size * maskableScale);
+                const offset = Math.round((size - inner) / 2);
+                ctx.drawImage(img, sx, sy, minSide, minSide, offset, offset, inner, inner);
+              } else {
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+              }
+              resolve(canvas.toDataURL('image/png'));
+            } catch {
+              resolve(null);
+            }
+          };
+          img.onerror = () => resolve(null);
+          img.src = srcUrl;
+        });
+      },
+
+      async syncDynamicPwaManifest() {
+        if (window.location.protocol === 'file:') return;
+        const seq = ++this.manifestSeq;
+        const hasLogo = this.isSafeUrl(this.settings.logoUrl);
+        const appName = this.settings.appName.trim() || AttI18n.t('appTitle');
+
+        const favicon = document.getElementById('app-favicon');
+        if (favicon) favicon.href = hasLogo ? this.settings.logoUrl : './icon-192.png';
+        const appleMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+        if (appleMeta) appleMeta.setAttribute('content', appName.slice(0, 30));
+
+        if (!hasLogo && !this.settings.appName.trim()) {
+          const appleIcon = document.getElementById('app-apple-icon');
+          if (appleIcon) appleIcon.href = './icon-512.png';
+          navigator.serviceWorker?.controller?.postMessage({ type: 'CLEAR_MANIFEST' });
+          return;
+        }
+
+        let icon192 = new URL('./icon-192.png', window.location.href).href;
+        let icon512 = new URL('./icon-512.png', window.location.href).href;
+        let mask192 = new URL('./icon-maskable-192.png', window.location.href).href;
+        let mask512 = new URL('./icon-maskable-512.png', window.location.href).href;
+        if (hasLogo) {
+          const [p192, p512, m192, m512] = await Promise.all([
+            this.renderLogoPng(this.settings.logoUrl, 192, 1),
+            this.renderLogoPng(this.settings.logoUrl, 512, 1),
+            this.renderLogoPng(this.settings.logoUrl, 192, 0.84),
+            this.renderLogoPng(this.settings.logoUrl, 512, 0.84),
+          ]);
+          if (seq !== this.manifestSeq) return;
+          if (p192 && p512) {
+            icon192 = p192; icon512 = p512;
+            mask192 = m192 || p192; mask512 = m512 || p512;
+          }
+        }
+        const appleIcon = document.getElementById('app-apple-icon');
+        if (appleIcon) appleIcon.href = icon512;
+
+        const manifestObj = {
+          id: new URL('./', window.location.href).pathname,
+          name: appName,
+          short_name: appName.slice(0, 30),
+          description: AttI18n.t('appSubtitle'),
+          start_url: './',
+          scope: './',
+          display: 'standalone',
+          background_color: '#0f172a',
+          theme_color: '#4f46e5',
+          icons: [
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: mask192, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+            { src: mask512, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          ],
+        };
+        navigator.serviceWorker?.controller?.postMessage({
+          type: 'SET_MANIFEST',
+          manifestJson: JSON.stringify(manifestObj),
+        });
+      },
+    };
+
+    // =========================================================================
+    // GOOGLE DRIVE STORAGE (IDENTICAL TO PPT: FIREBASE GOOGLEAUTHPROVIDER)
+    // =========================================================================
+    const GoogleDriveManager = {
+      SCOPE: 'https://www.googleapis.com/auth/drive.file',
+      FOLDER_NAME: 'Attendance Tracker',
+      TOKEN_KEY_PREFIX: 'att_gdrive_token_',
+      FOLDER_KEY_PREFIX: 'att_gdrive_folder_',
+      state: { connected: false, accessToken: '', expiresAt: 0, folderId: '', usedBytes: 0, limitBytes: 0, error: '' },
+
+      initForUser(user) {
+        if (!user?.uid) {
+          this.state = { connected: false, accessToken: '', expiresAt: 0, folderId: '', usedBytes: 0, limitBytes: 0, error: '' };
+          this.syncUI();
+          return;
+        }
+        this.restoreToken(user.uid);
+        if (this.state.connected) {
+          this.ensureRootFolder(this.state.accessToken).then(() => this.loadQuota()).catch(() => {});
+        }
+        this.syncUI();
+      },
+
+      storeToken(uid, token, expiresInSec = 3500) {
+        const expiresAt = Date.now() + Math.max(60, Number(expiresInSec) - 60) * 1000;
+        try { sessionStorage.setItem(this.TOKEN_KEY_PREFIX + uid, JSON.stringify({ token, expiresAt })); } catch {}
+        let folderId = this.state.folderId;
+        try { folderId = folderId || localStorage.getItem(this.FOLDER_KEY_PREFIX + uid) || ''; } catch {}
+        this.state = { ...this.state, connected: true, accessToken: token, expiresAt, folderId, error: '' };
+        this.syncUI();
+      },
+
+      restoreToken(uid) {
+        try {
+          const raw = sessionStorage.getItem(this.TOKEN_KEY_PREFIX + uid);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (parsed?.token && parsed.expiresAt > Date.now()) {
+            const folderId = localStorage.getItem(this.FOLDER_KEY_PREFIX + uid) || '';
+            this.state = { ...this.state, connected: true, accessToken: parsed.token, expiresAt: parsed.expiresAt, folderId, error: '' };
+            return true;
+          }
+        } catch {}
+        return false;
+      },
+
+      async ensureActiveToken() {
+        if (this.state.accessToken && this.state.expiresAt > Date.now()) return this.state.accessToken;
+        const uid = FirebaseSyncManager.user?.uid;
+        if (uid && this.restoreToken(uid)) return this.state.accessToken;
+        return null;
+      },
+
+      async connect() {
+        const auth = FirebaseSyncManager.auth;
+        const user = FirebaseSyncManager.user;
+        if (!auth || !user) return null;
+        try {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          provider.addScope(this.SCOPE);
+          const hasGoogle = (user.providerData || []).some((p) => p.providerId === 'google.com');
+          const result = hasGoogle
+            ? await user.reauthenticateWithPopup(provider)
+            : await user.linkWithPopup(provider);
+          const cred = result?.credential || firebase.auth.GoogleAuthProvider.credentialFromResult(result);
+          const token = cred?.accessToken || '';
+          if (!token) throw new Error(AttI18n.t('gdriveNeedConnectPrompt'));
+          this.storeToken(user.uid, token, 3500);
+          await this.ensureRootFolder(token);
+          await this.loadQuota();
+          showToast(AttI18n.t('toastSaved'));
+          return token;
+        } catch (err) {
+          const msg = err?.message || 'Erreur Google Drive';
+          this.state = { ...this.state, error: msg };
+          this.syncUI();
+          showToast(msg, 'error');
+          return null;
+        }
+      },
+
+      async handleConnectOrRefresh() {
+        if (!this.state.connected) return await this.connect();
+        const tok = await this.ensureActiveToken();
+        if (!tok) return await this.connect();
+        await this.ensureRootFolder(tok);
+        await this.loadQuota();
+        showToast(AttI18n.t('toastSaved'));
+        return tok;
+      },
+
+      confirmDisconnect() {
+        openGenericConfirmModal(
+          AttI18n.t('gdriveDisconnectBtn'),
+          AttI18n.t('gdriveIntro'),
+          () => this.disconnect()
+        );
+      },
+
+      disconnect() {
+        const uid = FirebaseSyncManager.user?.uid;
+        try {
+          if (uid) {
+            sessionStorage.removeItem(this.TOKEN_KEY_PREFIX + uid);
+            localStorage.removeItem(this.FOLDER_KEY_PREFIX + uid);
+          }
+        } catch {}
+        this.state = { connected: false, accessToken: '', expiresAt: 0, folderId: '', usedBytes: 0, limitBytes: 0, error: '' };
+        this.syncUI();
+      },
+
+      async loadQuota() {
+        const token = this.state.accessToken;
+        if (!token) return;
+        try {
+          const resp = await fetch('https://www.googleapis.com/drive/v3/about?fields=storageQuota', {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (resp.status === 401) {
+            this.disconnect();
+            return;
+          }
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const q = data?.storageQuota || {};
+          this.state = {
+            ...this.state,
+            connected: true,
+            usedBytes: Number(q.usageInDrive || q.usage) || 0,
+            limitBytes: Number(q.limit) || 0,
+            error: '',
+          };
+          this.syncUI();
+        } catch {}
+      },
+
+      async ensureRootFolder(token) {
+        if (this.state.folderId) return this.state.folderId;
+        const q = encodeURIComponent(`name='${this.FOLDER_NAME}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+        const searchResp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!searchResp.ok) throw new Error(`Drive search HTTP ${searchResp.status}`);
+        const searchData = await searchResp.json();
+        const existing = searchData?.files?.[0]?.id;
+        if (existing) {
+          this.state.folderId = existing;
+          try { if (FirebaseSyncManager.user?.uid) localStorage.setItem(this.FOLDER_KEY_PREFIX + FirebaseSyncManager.user.uid, existing); } catch {}
+          return existing;
+        }
+        const createResp = await fetch('https://www.googleapis.com/drive/v3/files?fields=id', {
+          method: 'POST',
+          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: this.FOLDER_NAME, mimeType: 'application/vnd.google-apps.folder' }),
+        });
+        if (!createResp.ok) throw new Error(`Drive folder create HTTP ${createResp.status}`);
+        const created = await createResp.json();
+        this.state.folderId = created.id;
+        try { if (FirebaseSyncManager.user?.uid) localStorage.setItem(this.FOLDER_KEY_PREFIX + FirebaseSyncManager.user.uid, created.id); } catch {}
+        return created.id;
+      },
+
+      async uploadFile(token, folderId, fileObj, onProgress) {
+        const initResp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id,name', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${token}`,
+            'Content-Type': 'application/json; charset=UTF-8',
+            'X-Upload-Content-Type': fileObj.type || 'application/octet-stream',
+            'X-Upload-Content-Length': String(fileObj.size),
+          },
+          body: JSON.stringify({ name: fileObj.name, parents: [folderId] }),
+        });
+        if (!initResp.ok) throw new Error(`Drive init HTTP ${initResp.status}`);
+        const uploadUrl = initResp.headers.get('Location');
+        if (!uploadUrl) throw new Error('Missing Drive upload URL');
+
+        return await new Promise((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('PUT', uploadUrl, true);
+          xhr.setRequestHeader('Content-Type', fileObj.type || 'application/octet-stream');
+          xhr.upload.onprogress = (evt) => {
+            if (evt.lengthComputable && typeof onProgress === 'function') {
+              onProgress(Math.round((evt.loaded / evt.total) * 100));
+            }
+          };
+          xhr.onload = () => {
+            if (xhr.status >= 200 && xhr.status < 300) {
+              try { resolve(JSON.parse(xhr.responseText || '{}')); } catch { resolve({}); }
+            } else {
+              reject(new Error(`Drive HTTP ${xhr.status}`));
+            }
+          };
+          xhr.onerror = () => reject(new Error('Drive network error'));
+          xhr.send(fileObj);
+        });
+      },
+
+      async fetchBlobUrl(driveId) {
+        let token = (await this.ensureActiveToken()) || (await this.connect());
+        if (!token) throw new Error(AttI18n.t('gdriveNeedConnectPrompt'));
+        let resp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveId)}?alt=media`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (resp.status === 401) {
+          this.disconnect();
+          token = await this.connect();
+          if (!token) throw new Error(AttI18n.t('gdriveNeedConnectPrompt'));
+          resp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveId)}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        }
+        if (!resp.ok) throw new Error(`Drive download HTTP ${resp.status}`);
+        const blob = await resp.blob();
+        return URL.createObjectURL(blob);
+      },
+
+      async deleteFile(driveId) {
+        const token = await this.ensureActiveToken();
+        if (!token || !driveId) return;
+        try {
+          await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(driveId)}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${token}` },
+          });
+        } catch {}
+      },
+
+      async backupDatabaseToDrive() {
+        const token = (await this.ensureActiveToken()) || (await this.connect());
+        if (!token) return;
+        try {
+          const folderId = await this.ensureRootFolder(token);
+          const dateTag = new Date().toISOString().slice(0, 10);
+          const jsonText = JSON.stringify(db.exportCleanState(), null, 2);
+          const fileObj = new File([jsonText], `attendance-backup-${dateTag}.json`, { type: 'application/json' });
+          await this.uploadFile(token, folderId, fileObj);
+          if (db.cache.preferences) {
+            db.cache.preferences.lastDriveBackupDate = new Date().toISOString();
+            db.save();
+          }
+          await this.loadQuota();
+          showToast(AttI18n.t('toastSaved'));
+        } catch (err) {
+          showToast(err?.message || 'Erreur Drive', 'error');
+        }
+      },
+
+      async restoreDatabaseFromDrive() {
+        const token = (await this.ensureActiveToken()) || (await this.connect());
+        if (!token) return;
+        try {
+          const folderId = await this.ensureRootFolder(token);
+          const q = encodeURIComponent(`'${folderId}' in parents and mimeType='application/json' and trashed=false`);
+          const listResp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=1&fields=files(id,name,modifiedTime)`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!listResp.ok) throw new Error(`Drive list HTTP ${listResp.status}`);
+          const files = (await listResp.json())?.files || [];
+          if (files.length === 0) {
+            showToast(AttI18n.t('gdriveFileNotFound'), 'error');
+            return;
+          }
+          const latest = files[0];
+          const dlResp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(latest.id)}?alt=media`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (!dlResp.ok) throw new Error(`Drive read HTTP ${dlResp.status}`);
+          const parsed = await dlResp.json();
+          openGenericConfirmModal(
+            AttI18n.t('gdriveRestoreBtn'),
+            `${latest.name} (${parsed.classes?.length || 0} classe(s))`,
+            () => {
+              VersionHistoryManager.createSafetySnapshot('Avant restauration Google Drive');
+              db.applyRemoteState(parsed);
+              renderApp();
+              showToast(AttI18n.t('toastSaved'));
+            }
+          );
+        } catch (err) {
+          showToast(err?.message || 'Erreur Drive', 'error');
+        }
+      },
+
+      formatBytes(bytes) {
+        const b = Number(bytes) || 0;
+        if (b < 1024) return `${b} B`;
+        if (b < 1048576) return `${(b / 1024).toFixed(1)} KB`;
+        if (b < 1073741824) return `${(b / 1048576).toFixed(1)} MB`;
+        return `${(b / 1073741824).toFixed(2)} GB`;
+      },
+
+      syncUI() {
+        const statusEl = document.getElementById('gdriveStatusLine');
+        const quotaBox = document.getElementById('gdriveQuotaBox');
+        const quotaText = document.getElementById('gdriveQuotaText');
+        const quotaPct = document.getElementById('gdriveQuotaPct');
+        const quotaBar = document.getElementById('gdriveQuotaBar');
+        const btnLbl = document.getElementById('gdriveConnectBtnLabel');
+        const discBtn = document.getElementById('gdriveDisconnectBtn');
+        const st = this.state;
+
+        if (statusEl) {
+          statusEl.textContent = st.error || (st.connected ? AttI18n.t('gdriveConnectedMsg') : AttI18n.t('gdriveNotConnectedMsg'));
+          statusEl.className = `py-2 border-y border-slate-100 dark:border-slate-800 text-xs font-semibold ${st.error ? 'text-rose-600 dark:text-rose-400' : st.connected ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`;
+        }
+        if (btnLbl) btnLbl.textContent = st.connected ? AttI18n.t('gdriveRefreshBtn') : AttI18n.t('gdriveConnectBtn');
+        if (discBtn) discBtn.classList.toggle('hidden', !st.connected);
+        if (quotaBox) {
+          quotaBox.classList.toggle('hidden', !st.connected);
+          if (st.connected) {
+            const pct = st.limitBytes > 0 ? Math.min(100, Math.round((st.usedBytes / st.limitBytes) * 1000) / 10) : 0;
+            if (quotaText) quotaText.textContent = st.limitBytes > 0 ? `${this.formatBytes(st.usedBytes)} / ${this.formatBytes(st.limitBytes)}` : this.formatBytes(st.usedBytes);
+            if (quotaPct) quotaPct.textContent = `${pct}%`;
+            if (quotaBar) quotaBar.style.width = `${Math.max(st.usedBytes > 0 ? 2 : 0, pct)}%`;
+          }
+        }
+      },
+    };
+
+    // =========================================================================
+    // STUDENT JUSTIFICATIONS & IN-APP DOCUMENT / VIDEO VIEWER
+    // =========================================================================
+    const AttachmentViewerManager = {
+      blobUrls: [],
+      activePdfDoc: null,
+
+      parseVideoLink(rawUrl) {
+        const val = String(rawUrl || '').trim();
+        if (!val) return null;
+        let u;
+        try { u = new URL(val); } catch { return null; }
+        if (!['https:', 'http:'].includes(u.protocol)) return null;
+        const host = u.hostname.toLowerCase();
+        if (host.includes('youtube.com') || host.includes('youtu.be')) {
+          const vid = host.includes('youtu.be')
+            ? u.pathname.replace(/^\//, '').split('/')[0]
+            : (u.searchParams.get('v') || u.pathname.split('/shorts/')[1] || u.pathname.split('/embed/')[1] || '');
+          return { platform: 'youtube', title: `YouTube (${vid || 'Video'})`, embedUrl: vid ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(vid)}` : val, url: val };
+        }
+        if (host.includes('facebook.com') || host.includes('fb.watch')) {
+          return { platform: 'facebook', title: 'Facebook Video', embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(val)}&show_text=false`, url: val };
+        }
+        if (host.includes('instagram.com')) {
+          const clean = val.split('?')[0].replace(/\/?$/, '/embed');
+          return { platform: 'instagram', title: 'Instagram Reel', embedUrl: clean, url: val };
+        }
+        return { platform: 'link', title: host, embedUrl: val, url: val };
+      },
+
+      renderStudentAttachments(studentId) {
+        const listEl = document.getElementById('profileAttachmentsList');
+        if (!listEl) return;
+        const items = (db.cache.attachments || []).filter((a) => a.student_id === studentId);
+        if (items.length === 0) {
+          listEl.innerHTML = `<p class="text-[11px] text-slate-400 italic text-center py-2">${escapeHtml(AttI18n.t('noAttachments'))}</p>`;
+          return;
+        }
+        listEl.innerHTML = items.map((a) => `
+          <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(a.name)}</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400">
+                ${escapeHtml(a.ext || a.platform || 'file')} ${a.size ? '• ' + GoogleDriveManager.formatBytes(a.size) : ''} • ${escapeHtml(a.date || '')}
+              </p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="AttachmentViewerManager.view('${escapeHtml(a.id)}')" class="btn btn-sm btn-icon-sm !h-7 !w-7 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800" title="Aperçu">
+                <i class="fa-solid fa-eye text-[10px]"></i>
+              </button>
+              ${a.driveId ? `<button type="button" onclick="AttachmentViewerManager.download('${escapeHtml(a.id)}')" class="btn btn-sm btn-icon-sm !h-7 !w-7 bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200" title="Télécharger"><i class="fa-solid fa-download text-[10px]"></i></button>` : ''}
+              <button type="button" onclick="AttachmentViewerManager.remove('${escapeHtml(a.id)}')" class="btn btn-sm btn-icon-sm !h-7 !w-7 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400" title="Supprimer">
+                <i class="fa-solid fa-trash text-[10px]"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      async handleFilesSelected(event) {
+        const files = Array.from(event.target?.files || []);
+        event.target.value = '';
+        if (!files.length || !activeStudentProfileId) return;
+
+        const token = (await GoogleDriveManager.ensureActiveToken()) || (await GoogleDriveManager.connect());
+        if (!token) return;
+
+        const progBox = document.getElementById('profileAttUploadProgress');
+        const progLbl = document.getElementById('profileAttUploadLabel');
+        const progPct = document.getElementById('profileAttUploadPct');
+        const progBar = document.getElementById('profileAttUploadBar');
+        progBox?.classList.remove('hidden');
+
+        try {
+          const folderId = await GoogleDriveManager.ensureRootFolder(token);
+          for (let i = 0; i < files.length; i++) {
+            const f = files[i];
+            if (progLbl) progLbl.textContent = `${f.name} (${i + 1}/${files.length})`;
+            const uploaded = await GoogleDriveManager.uploadFile(token, folderId, f, (pct) => {
+              if (progPct) progPct.textContent = `${pct}%`;
+              if (progBar) progBar.style.width = `${pct}%`;
+            });
+            const ext = (f.name.split('.').pop() || '').toLowerCase();
+            db.addAttachment({
+              id: `att_${Date.now()}_${i}`,
+              student_id: activeStudentProfileId,
+              date: currentDate,
+              name: f.name,
+              ext,
+              size: f.size,
+              kind: 'file',
+              storage: 'gdrive',
+              driveId: uploaded.id,
+              mimeType: f.type || '',
+              addedAt: new Date().toISOString(),
+            });
+          }
+          await GoogleDriveManager.loadQuota();
+          this.renderStudentAttachments(activeStudentProfileId);
+          showToast(AttI18n.t('toastSaved'));
+        } catch (err) {
+          showToast(err?.message || 'Erreur Drive', 'error');
+        } finally {
+          progBox?.classList.add('hidden');
+          if (progBar) progBar.style.width = '0%';
+        }
+      },
+
+      openVideoLinkModal() {
+        document.getElementById('attVideoUrlInput').value = '';
+        document.getElementById('attVideoTitleInput').value = '';
+        document.getElementById('videoLinkModal')?.classList.remove('hidden');
+      },
+
+      closeVideoLinkModal() {
+        document.getElementById('videoLinkModal')?.classList.add('hidden');
+      },
+
+      submitVideoLink(event) {
+        event.preventDefault();
+        if (!activeStudentProfileId) return;
+        const rawUrl = document.getElementById('attVideoUrlInput')?.value || '';
+        const parsed = this.parseVideoLink(rawUrl);
+        if (!parsed) return;
+        const customTitle = String(document.getElementById('attVideoTitleInput')?.value || '').trim();
+        db.addAttachment({
+          id: `vid_${Date.now()}`,
+          student_id: activeStudentProfileId,
+          date: currentDate,
+          name: customTitle || parsed.title,
+          ext: parsed.platform,
+          kind: 'video_link',
+          storage: 'link',
+          url: parsed.url,
+          embedUrl: parsed.embedUrl,
+          platform: parsed.platform,
+          addedAt: new Date().toISOString(),
+        });
+        this.closeVideoLinkModal();
+        this.renderStudentAttachments(activeStudentProfileId);
+        showToast(AttI18n.t('toastSaved'));
+      },
+
+      async download(attId) {
+        const item = (db.cache.attachments || []).find((a) => a.id === attId);
+        if (!item?.driveId) return;
+        try {
+          const blobUrl = await GoogleDriveManager.fetchBlobUrl(item.driveId);
+          const a = document.createElement('a');
+          a.href = blobUrl;
+          a.download = item.name || 'document';
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+        } catch (err) {
+          showToast(err?.message || 'Erreur Drive', 'error');
+        }
+      },
+
+      async remove(attId) {
+        const item = (db.cache.attachments || []).find((a) => a.id === attId);
+        if (!item) return;
+        if (item.driveId) await GoogleDriveManager.deleteFile(item.driveId);
+        db.removeAttachment(attId);
+        if (activeStudentProfileId) this.renderStudentAttachments(activeStudentProfileId);
+      },
+
+      sanitizeHtml(rawHtml) {
+        const docTree = new DOMParser().parseFromString(String(rawHtml || ''), 'text/html');
+        docTree.querySelectorAll('script, iframe, object, embed, style, link, meta, form, svg, math, base, template').forEach((el) => el.remove());
+        docTree.querySelectorAll('*').forEach((el) => {
+          for (const attr of Array.from(el.attributes)) {
+            const n = attr.name.toLowerCase();
+            if (n.startsWith('on') || n === 'srcset') el.removeAttribute(attr.name);
+            if (['href', 'src', 'xlink:href', 'action'].includes(n) && !AppSettingsManager.isSafeUrl(attr.value)) {
+              el.removeAttribute(attr.name);
+            }
+          }
+        });
+        return docTree.body.innerHTML;
+      },
+
+      closeViewer() {
+        document.getElementById('docViewerModal')?.classList.add('hidden');
+        document.getElementById('docViewerBody').innerHTML = '';
+        this.blobUrls.forEach((u) => { try { URL.revokeObjectURL(u); } catch {} });
+        this.blobUrls = [];
+        this.activePdfDoc = null;
+      },
+
+      async view(attId) {
+        const item = (db.cache.attachments || []).find((a) => a.id === attId);
+        if (!item) return;
+        const modal = document.getElementById('docViewerModal');
+        const titleEl = document.getElementById('docViewerTitle');
+        const bodyEl = document.getElementById('docViewerBody');
+        const dlBtn = document.getElementById('docViewerDownloadBtn');
+        if (!modal || !titleEl || !bodyEl) return;
+
+        titleEl.textContent = item.name || 'Aperçu';
+        bodyEl.innerHTML = `<p class="text-center text-slate-400 py-8"><i class="fa-solid fa-spinner fa-spin mr-1"></i> ${escapeHtml(AttI18n.t('loadingViewer'))}</p>`;
+        dlBtn?.classList.toggle('hidden', !item.driveId);
+        if (dlBtn) dlBtn.onclick = () => this.download(item.id);
+        modal.classList.remove('hidden');
+
+        try {
+          if (item.kind === 'video_link') {
+            bodyEl.innerHTML = `
+              <div class="aspect-video rounded-xl overflow-hidden bg-black">
+                <iframe src="${escapeHtml(item.embedUrl || item.url)}" class="w-full h-full border-0" allowfullscreen></iframe>
+              </div>
+              <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm bg-slate-100 dark:bg-slate-800 text-indigo-600 w-full">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> <span>${escapeHtml(item.url)}</span>
+              </a>`;
+            return;
+          }
+
+          const blobUrl = await GoogleDriveManager.fetchBlobUrl(item.driveId);
+          this.blobUrls.push(blobUrl);
+          const ext = (item.ext || '').toLowerCase();
+
+          if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext) || item.mimeType?.startsWith('image/')) {
+            bodyEl.innerHTML = `<img src="${blobUrl}" alt="${escapeHtml(item.name)}" class="max-h-[72vh] w-auto mx-auto rounded-xl border border-slate-200 dark:border-slate-700 object-contain">`;
+          } else if (['mp4', 'webm', 'mov', 'm4v'].includes(ext) || item.mimeType?.startsWith('video/')) {
+            bodyEl.innerHTML = `<video src="${blobUrl}" controls class="w-full max-h-[70vh] rounded-xl bg-black"></video>`;
+          } else if (ext === 'pdf' && typeof pdfjsLib !== 'undefined') {
+            const ab = await fetch(blobUrl).then((r) => r.arrayBuffer());
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+            const pdf = await pdfjsLib.getDocument({ data: ab }).promise;
+            this.activePdfDoc = pdf;
+            bodyEl.innerHTML = `<div id="docPdfPages" class="space-y-3"></div>`;
+            const pagesEl = document.getElementById('docPdfPages');
+            const maxPages = Math.min(pdf.numPages, 8);
+            for (let p = 1; p <= maxPages; p++) {
+              const page = await pdf.getPage(p);
+              const vp = page.getViewport({ scale: 1.35 });
+              const c = document.createElement('canvas');
+              c.width = vp.width;
+              c.height = vp.height;
+              c.className = 'w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white';
+              pagesEl.appendChild(c);
+              await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+            }
+          } else if (ext === 'docx' && typeof mammoth !== 'undefined') {
+            const ab = await fetch(blobUrl).then((r) => r.arrayBuffer());
+            const res = await mammoth.convertToHtml({ arrayBuffer: ab });
+            bodyEl.innerHTML = `<div class="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2 leading-relaxed">${this.sanitizeHtml(res.value)}</div>`;
+          } else if (['xlsx', 'xls', 'csv'].includes(ext) && typeof XLSX !== 'undefined') {
+            const ab = await fetch(blobUrl).then((r) => r.arrayBuffer());
+            const wb = XLSX.read(ab, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const htmlTbl = XLSX.utils.sheet_to_html(ws);
+            bodyEl.innerHTML = `<div class="overflow-x-auto p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">${this.sanitizeHtml(htmlTbl)}</div>`;
+          } else if (ext === 'pptx' && typeof JSZip !== 'undefined') {
+            const ab = await fetch(blobUrl).then((r) => r.arrayBuffer());
+            const zip = await JSZip.loadAsync(ab);
+            const slideKeys = Object.keys(zip.files).filter((k) => /^ppt\/slides\/slide\d+\.xml$/.test(k))
+              .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+            const slides = [];
+            for (const key of slideKeys.slice(0, 20)) {
+              const xmlStr = await zip.files[key].async('text');
+              const docXml = new DOMParser().parseFromString(xmlStr, 'application/xml');
+              const texts = Array.from(docXml.getElementsByTagName('a:t')).map((t) => t.textContent).filter(Boolean);
+              slides.push(`<div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"><p class="text-[10px] font-bold text-indigo-500 mb-1">${escapeHtml(key)}</p><p>${escapeHtml(texts.join(' '))}</p></div>`);
+            }
+            bodyEl.innerHTML = slides.join('') || `<p class="text-slate-400 text-center py-4">${escapeHtml(AttI18n.t('legacyNotice'))}</p>`;
+          } else {
+            bodyEl.innerHTML = `<p class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-200 text-center">${escapeHtml(AttI18n.t('legacyNotice'))}</p>`;
+          }
+        } catch (err) {
+          bodyEl.innerHTML = `<p class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-center">${escapeHtml(err?.message || 'Erreur aperçu')}</p>`;
+        }
+      },
+    };
   </script>
 </body>
 </html>
