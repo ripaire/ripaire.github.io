@@ -383,6 +383,14 @@
             <span id="pendingAccountEmail" class="font-bold text-slate-700 dark:text-slate-200 truncate max-w-[260px]"></span>
           </div>
           <span id="pendingAccountSubject" class="hidden font-ar px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[11px] font-bold"></span>
+          <div id="pendingMasterClassesWrap" class="hidden flex items-center gap-1.5 pt-0.5">
+            <span id="pendingMasterClassesBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[11px] font-bold"></span>
+            <button type="button" onclick="MasterRosterManager.openForPendingUser()" class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400 hover:underline" data-i18n="editAction">Modifier</button>
+          </div>
+          <button type="button" id="pendingPickClassesBtn" onclick="MasterRosterManager.openForPendingUser()" class="btn btn-sm !h-7 mt-0.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[11px]">
+            <i class="fa-solid fa-table-list"></i>
+            <span data-i18n="pickClassesBtn">Choisir mes classes (Lycée)</span>
+          </button>
         </div>
         <p class="text-[10px] text-slate-400">
           L'accès s'ouvrira automatiquement dès validation par l'administrateur.
@@ -553,7 +561,11 @@
       </div>
 
       <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2 pt-1">
-        <button onclick="openAddClassModal()" class="btn w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm px-5">
+        <button onclick="MasterRosterManager.openPickerModal()" class="btn w-full sm:w-auto bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white shadow-sm px-5">
+          <i class="fa-solid fa-table-list"></i>
+          <span data-i18n="pickClassesBtn">Choisir mes classes (Lycée)</span>
+        </button>
+        <button onclick="openAddClassModal()" class="btn w-full sm:w-auto bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70 px-4">
           <i class="fa-solid fa-plus"></i>
           <span>Créer une classe (ou via Excel)</span>
         </button>
@@ -583,6 +595,10 @@
           <div id="classTabsContainer" class="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar p-1 bg-slate-100 dark:bg-slate-900 rounded-lg min-w-0">
             <!-- Populated dynamically -->
           </div>
+          <button onclick="MasterRosterManager.openPickerModal()" class="btn btn-sm bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800/70 shadow-xs shrink-0 px-2.5" title="Sélectionner mes classes du lycée">
+            <i class="fa-solid fa-table-list text-[11px]"></i>
+            <span class="hidden sm:inline" data-i18n="masterPickerShortBtn">Lycée</span>
+          </button>
           <button onclick="openAddClassModal()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs shrink-0 px-2.5" title="Ajouter une nouvelle classe">
             <i class="fa-solid fa-plus text-[11px]"></i>
             <span class="hidden sm:inline font-ar">Classe</span>
@@ -847,6 +863,39 @@
               </button>
             </div>
           </div>
+
+          <!-- SuperAdmin Master School Roster File Upload & Broadcast -->
+          <div id="settingsSuperAdminRosterCard" class="hidden pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i>
+                <span data-i18n="adminRosterSection">SuperAdmin · Fichier Élèves Global</span>
+              </p>
+              <span id="adminRosterVersionBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">v1</span>
+            </div>
+            <p id="adminRosterSummaryText" class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed"></p>
+            <input type="file" id="adminMasterRosterFileInput" accept=".xlsx,.xls,.csv,.html,.htm" class="hidden" onchange="MasterRosterManager.handleAdminRosterFileSelected(event)">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="document.getElementById('adminMasterRosterFileInput').click()" class="btn btn-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+                <span data-i18n="uploadRosterFileBtn">Importer un nouveau fichier</span>
+              </button>
+              <span class="text-[10px] text-slate-400" data-i18n="rosterAutoPurgeHint">Élèves retirés conservés 7j avant suppression auto</span>
+            </div>
+            <div id="adminRosterPreviewCard" class="hidden p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/70 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span id="adminRosterPreviewTitle" class="text-[11px] font-extrabold text-emerald-900 dark:text-emerald-200 truncate"></span>
+                <button type="button" onclick="MasterRosterManager.clearAdminDraft()" class="text-[11px] text-slate-400 hover:text-rose-500">
+                  <i class="fa-solid fa-xmark"></i>
+                </button>
+              </div>
+              <p id="adminRosterPreviewDiff" class="text-[11px] text-emerald-800 dark:text-emerald-300"></p>
+              <button type="button" id="adminPublishRosterBtn" onclick="MasterRosterManager.publishAdminDraft()" class="btn btn-sm w-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+                <i class="fa-solid fa-tower-broadcast"></i>
+                <span data-i18n="publishRosterBtn">Publier la mise à jour à tous les enseignants</span>
+              </button>
+            </div>
+          </div>
         </section>
 
         <!-- SECTION 1: IDENTITÉ DE L'ÉTABLISSEMENT -->
@@ -987,10 +1036,16 @@
               <i class="fa-solid fa-users-rectangle"></i>
               <span class="truncate">7. Gestion des Classes / الأقسام</span>
             </h4>
-            <button onclick="closeSettingsModal(); openAddClassModal();" class="btn btn-sm bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70 shrink-0">
-              <i class="fa-solid fa-plus text-[10px]"></i>
-              <span>Nouvelle</span>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="closeSettingsModal(); MasterRosterManager.openPickerModal();" class="btn btn-sm bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800/70 shrink-0">
+                <i class="fa-solid fa-table-list text-[10px]"></i>
+                <span data-i18n="masterPickerShortBtn">Lycée</span>
+              </button>
+              <button onclick="closeSettingsModal(); openAddClassModal();" class="btn btn-sm bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70 shrink-0">
+                <i class="fa-solid fa-plus text-[10px]"></i>
+                <span>Nouvelle</span>
+              </button>
+            </div>
           </div>
           <div id="settingsClassesList" class="space-y-1.5"></div>
         </section>
@@ -2317,6 +2372,68 @@
     </div>
   </div>
 
+  <!-- ========================================================================= -->
+  <!-- MASTER ROSTER CLASS PICKER MODAL (LEVEL -> FIELD -> CLASSES TABLE LINE)   -->
+  <!-- ========================================================================= -->
+  <div id="masterClassPickerModal" class="fixed inset-0 z-[75] flex items-end sm:items-center justify-center bg-slate-950/70 backdrop-blur-xs p-2 sm:p-4 hidden" onclick="if(event.target===this) MasterRosterManager.closePickerModal()">
+    <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-gradient-to-r from-indigo-50/90 to-violet-50/70 dark:from-slate-900 dark:to-slate-900/90">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-white flex items-center justify-center text-sm shadow-sm shrink-0">
+            <i class="fa-solid fa-table-list"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-sm font-extrabold text-slate-900 dark:text-white truncate" data-i18n="pickerModalTitle">Sélectionnez vos classes</h3>
+            <div class="flex items-center flex-wrap gap-1.5 mt-0.5">
+              <span id="pickerSubjectPill" class="hidden font-ar px-2 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-[10px] font-extrabold"></span>
+              <span id="pickerSchoolPill" class="font-ar text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate"></span>
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="MasterRosterManager.closePickerModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <div class="px-4 py-2.5 bg-slate-50/80 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 text-[11px]">
+        <p class="text-slate-600 dark:text-slate-300 leading-snug" data-i18n="pickerInstructions">
+          Choisissez le niveau, la filière puis cochez vos classes dans chaque ligne. Elles seront créées automatiquement avec la liste officielle des élèves.
+        </p>
+      </div>
+
+      <div class="p-3 sm:p-4 overflow-y-auto flex-1 space-y-2.5 bg-slate-50/40 dark:bg-[#090d16]/50">
+        <div class="hidden sm:grid sm:grid-cols-12 gap-2 px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800/80 text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+          <div class="col-span-3" data-i18n="pickerColLevel">1. Niveau</div>
+          <div class="col-span-4" data-i18n="pickerColField">2. Filière</div>
+          <div class="col-span-4" data-i18n="pickerColClasses">3. Classes</div>
+          <div class="col-span-1 text-center">#</div>
+        </div>
+
+        <div id="masterPickerRowsContainer" class="space-y-2"></div>
+
+        <button type="button" onclick="MasterRosterManager.addPickerRow()" class="btn btn-sm w-full border border-dashed border-indigo-300 dark:border-indigo-700 bg-indigo-50/60 hover:bg-indigo-100/70 dark:bg-indigo-950/30 dark:hover:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold">
+          <i class="fa-solid fa-plus"></i>
+          <span data-i18n="addPickerRowBtn">Ajouter une ligne (autre niveau / filière)</span>
+        </button>
+      </div>
+
+      <div class="px-4 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs font-bold text-slate-600 dark:text-slate-300 flex items-center gap-2">
+          <span id="pickerSelectionSummary" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">0</span>
+        </div>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" id="pickerSkipBtn" onclick="MasterRosterManager.skipPickerModal()" class="btn btn-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700" data-i18n="skipForNowBtn">
+            Plus tard
+          </button>
+          <button type="button" id="pickerApplyBtn" onclick="MasterRosterManager.applyPickerSelection()" disabled class="btn btn-sm bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 disabled:opacity-45 text-white shadow-sm px-4">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span data-i18n="applyPickerBtn">Charger mes classes</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toastNotification" class="fixed top-3 left-1/2 -translate-x-1/2 z-[70] transform -translate-y-16 opacity-0 transition-all duration-200 flex items-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-3.5 py-2 rounded-lg shadow-xl text-xs font-bold pointer-events-none">
     <span id="toastIcon" class="text-emerald-400">✓</span>
@@ -2477,7 +2594,10 @@
           },
           meta: {
             updatedAt: typeof meta.updatedAt === 'string' ? meta.updatedAt : null,
-            appVersion: APP_VERSION
+            appVersion: APP_VERSION,
+            masterRosterVersion: Number.isFinite(Number(meta.masterRosterVersion)) ? Number(meta.masterRosterVersion) : 0,
+            masterClassPickerDone: Boolean(meta.masterClassPickerDone),
+            lastRosterSyncAt: typeof meta.lastRosterSyncAt === 'string' ? meta.lastRosterSyncAt : null
           }
         };
       }
@@ -4699,10 +4819,18 @@
           ? Object.entries(s.customFields).filter(([, v]) => String(v).trim() !== '').slice(0, 2)
           : [];
 
+        const isRemovedFlag = Boolean(s.removedAt);
+        const removedDaysLeft = isRemovedFlag
+          ? Math.max(0, Math.ceil((Date.parse(s.removedAt) + (7 * 86400000) - Date.now()) / 86400000))
+          : 0;
+        const removedBadgeHtml = isRemovedFlag
+          ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 text-[10px] font-extrabold shrink-0" title="Élève retiré de la liste globale">${escapeHtml(AttI18n.t('studentRemovedBadge', { days: removedDaysLeft }))}</span>`
+          : '';
+
         if (isCompact) {
           return `
             <div class="bg-white dark:bg-[#0f172a] rounded-xl px-2.5 py-2 border transition-all ${
-              isSelected ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20' : isPresent ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-rose-200 dark:border-rose-900/60'
+              isRemovedFlag ? 'opacity-80 border-dashed border-amber-400 dark:border-amber-700' : isSelected ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20' : isPresent ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-rose-200 dark:border-rose-900/60'
             } flex items-center justify-between gap-2 shadow-xs">
               <div class="flex items-center gap-2 min-w-0">
                 <button type="button" onclick="toggleStudentSelection('${s.id}', event)" class="w-6 h-6 rounded-md border ${
@@ -4713,6 +4841,7 @@
                 <div onclick="openStudentProfile('${s.id}')" class="flex items-center gap-2 min-w-0 cursor-pointer">
                   <span class="w-6 h-6 rounded-md ${isPresent ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black text-[11px] flex items-center justify-center shrink-0 font-ar">${s.num}</span>
                   <span class="font-bold text-xs text-slate-900 dark:text-white font-ar truncate" dir="rtl">${escapeHtml(s.name)}</span>
+                  ${removedBadgeHtml}
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -4730,7 +4859,7 @@
 
         return `
           <div class="bg-white dark:bg-[#0f172a] rounded-xl p-3 border transition-all ${
-            isSelected ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20' : isPresent ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-rose-200 dark:border-rose-900/60'
+            isRemovedFlag ? 'opacity-85 border-dashed border-amber-400 dark:border-amber-700' : isSelected ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20' : isPresent ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-rose-200 dark:border-rose-900/60'
           } space-y-2.5 shadow-xs">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -4744,7 +4873,10 @@
                     ${s.num}
                   </div>
                   <div class="min-w-0">
-                    <h3 class="font-extrabold text-sm text-slate-900 dark:text-white font-ar leading-tight truncate" dir="rtl">${escapeHtml(s.name)}</h3>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="font-extrabold text-sm text-slate-900 dark:text-white font-ar leading-tight truncate" dir="rtl">${escapeHtml(s.name)}</h3>
+                      ${removedBadgeHtml}
+                    </div>
                     <div class="flex items-center flex-wrap gap-1.5 text-[10px] text-slate-400 mt-0.5">
                       ${metaText ? `<span>${escapeHtml(metaText)}</span>` : ''}
                       ${customBadges.map(([k, v]) => `<span class="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">${escapeHtml(k)}: ${escapeHtml(v)}</span>`).join('')}
@@ -5173,6 +5305,9 @@
             pSubj.innerText = subj;
             pSubj.classList.toggle('hidden', !subj);
           }
+          if (typeof MasterRosterManager !== 'undefined') {
+            MasterRosterManager.refreshPendingGateUI(this.user?.uid);
+          }
           if (rEl) rEl.innerText = idLabel;
           if (bEl) bEl.innerText = idLabel;
           if (bReason) {
@@ -5316,14 +5451,24 @@
         GoogleDriveManager.startSmartAutoLoop();
         GoogleDriveManager.scheduleSmartBackup({ immediate: true });
         document.getElementById('settingsSuperAdminBrandingCard')?.classList.toggle('hidden', !this.isSuperAdmin);
+        document.getElementById('settingsSuperAdminRosterCard')?.classList.toggle('hidden', !this.isSuperAdmin);
         document.getElementById('adminRegLockBar')?.classList.toggle('hidden', !this.isSuperAdmin);
         AppSettingsManager.syncUI();
+        if (typeof MasterRosterManager !== 'undefined') {
+          await MasterRosterManager.initForUser(user);
+        }
         if (this.isAdmin) AccessApprovalManager.startAdminWatcher();
         else AccessApprovalManager.stopAdminWatcher();
 
         renderApp();
         updateCloudStatusUI();
         this.showAuthGate('authenticated');
+
+        if (!this.isAdmin && typeof MasterRosterManager !== 'undefined' && !db.cache.meta?.masterClassPickerDone) {
+          setTimeout(() => {
+            MasterRosterManager.openPickerModal({ isOnboardingPrompt: true });
+          }, 120);
+        }
       },
 
       getUserDocRef(uid) {
@@ -5767,6 +5912,9 @@
           this.banUnsub = null;
         }
         this.stopAdminWatcher();
+        if (typeof MasterRosterManager !== 'undefined') {
+          MasterRosterManager.stopWatcher();
+        }
       },
 
       stopAdminWatcher() {
@@ -5828,7 +5976,16 @@
           };
           this.writeCache(user.uid, nextAccess.status, nextAccess.role, nextAccess.teachingSubject);
           showToast('Matière enregistrée !');
-          await this.applyGateForAccess(user, nextAccess);
+          if (typeof MasterRosterManager !== 'undefined' && nextAccess.role !== 'admin' && MasterRosterManager.loadPendingSelection(user.uid).length === 0) {
+            await this.applyGateForAccess(user, nextAccess);
+            MasterRosterManager.openPickerModal({
+              pendingUid: user.uid,
+              subject: nextAccess.teachingSubject,
+              isOnboardingPrompt: true
+            });
+          } else {
+            await this.applyGateForAccess(user, nextAccess);
+          }
         } catch (err) {
           console.error('submitTeachingSubject error:', err);
           showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
@@ -8763,6 +8920,27 @@
           cloudVersionsBtn: 'Cloud & Drive',
           settingsShortBtn: 'Paramètres',
           signOutBtn: 'Se déconnecter',
+          editAction: 'Modifier',
+          pickClassesBtn: 'Choisir mes classes (Lycée)',
+          masterPickerShortBtn: 'Lycée',
+          pickerModalTitle: 'Sélectionnez vos classes',
+          pickerInstructions: 'Choisissez le niveau, la filière puis cochez vos classes dans chaque ligne. Elles seront créées automatiquement avec la liste officielle des élèves.',
+          pickerColLevel: '1. Niveau',
+          pickerColField: '2. Filière',
+          pickerColClasses: '3. Classes',
+          pickerChooseLevel: '-- Niveau --',
+          pickerChooseField: '-- Filière --',
+          pickerSelectLevelFirst: 'Choisissez d\'abord le niveau et la filière',
+          addPickerRowBtn: 'Ajouter une ligne (autre niveau / filière)',
+          skipForNowBtn: 'Plus tard',
+          applyPickerBtn: 'Charger mes classes',
+          pickerSummaryCounts: '{classes} classe(s) · {students} élève(s)',
+          pendingClassesReadyBadge: '{classes} classe(s) prête(s)',
+          adminRosterSection: 'SuperAdmin · Fichier Élèves Global',
+          uploadRosterFileBtn: 'Importer un nouveau fichier',
+          rosterAutoPurgeHint: 'Élèves retirés conservés 7j avant suppression auto',
+          publishRosterBtn: 'Publier la mise à jour à tous les enseignants',
+          studentRemovedBadge: 'Retiré · J-{days}',
         },
         en: {
           appTitle: 'Attendance Tracker',
@@ -8827,6 +9005,27 @@
           cloudVersionsBtn: 'Cloud & Drive',
           settingsShortBtn: 'Settings',
           signOutBtn: 'Sign Out',
+          editAction: 'Edit',
+          pickClassesBtn: 'Select My Classes (School Roster)',
+          masterPickerShortBtn: 'Classes',
+          pickerModalTitle: 'Select Your Classes',
+          pickerInstructions: 'Pick the level, then field, then check your classes on each line. Classes and full student rosters load automatically.',
+          pickerColLevel: '1. Level',
+          pickerColField: '2. Field',
+          pickerColClasses: '3. Classes',
+          pickerChooseLevel: '-- Level --',
+          pickerChooseField: '-- Field --',
+          pickerSelectLevelFirst: 'Select a level and field first',
+          addPickerRowBtn: 'Add another line (level / field)',
+          skipForNowBtn: 'Later',
+          applyPickerBtn: 'Assign & Load Classes',
+          pickerSummaryCounts: '{classes} class(es) · {students} student(s)',
+          pendingClassesReadyBadge: '{classes} class(es) queued',
+          adminRosterSection: 'SuperAdmin · Global Student Roster',
+          uploadRosterFileBtn: 'Upload Updated File',
+          rosterAutoPurgeHint: 'Removed students stay flagged for 7d before auto-delete',
+          publishRosterBtn: 'Publish Update to All Teachers',
+          studentRemovedBadge: 'Removed · {days}d left',
         },
         ar: {
           appTitle: 'متابعة الحضور',
@@ -8891,6 +9090,27 @@
           cloudVersionsBtn: 'السحابة و Drive',
           settingsShortBtn: 'الإعدادات',
           signOutBtn: 'تسجيل الخروج',
+          editAction: 'تعديل',
+          pickClassesBtn: 'اختيار أقسامي تلقائياً',
+          masterPickerShortBtn: 'أقسامي',
+          pickerModalTitle: 'اختر الأقسام التي تدرّسها',
+          pickerInstructions: 'حدد المستوى ثم الشعبة ثم اختر الأقسام في كل سطر لإضافتها تلقائياً مع قوائم التلاميذ الرسمية دون مسح أو إدخال يدوي.',
+          pickerColLevel: '1. المستوى',
+          pickerColField: '2. الشعبة',
+          pickerColClasses: '3. الأقسام',
+          pickerChooseLevel: '-- المستوى --',
+          pickerChooseField: '-- الشعبة --',
+          pickerSelectLevelFirst: 'اختر المستوى والشعبة أولاً',
+          addPickerRowBtn: 'إضافة سطر جديد (مستوى / شعبة أخرى)',
+          skipForNowBtn: 'لاحقاً',
+          applyPickerBtn: 'تحميل وتعيين أقسامي',
+          pickerSummaryCounts: '{classes} قسم · {students} تلميذ',
+          pendingClassesReadyBadge: '{classes} قسم جاهز للتحميل',
+          adminRosterSection: 'المدير العام · القائمة الرسمية الموحدة للتلاميذ',
+          uploadRosterFileBtn: 'رفع ملف محدّث جديد',
+          rosterAutoPurgeHint: 'التلاميذ المحذوفون يبقون موسومين 7 أيام قبل الحذف النهائي',
+          publishRosterBtn: 'نشر التحديث لجميع الأساتذة',
+          studentRemovedBadge: 'محذوف · متبقي {days}ي',
         },
       },
 
@@ -10140,6 +10360,977 @@
           }
         } catch (err) {
           bodyEl.innerHTML = `<p class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-700 dark:text-rose-300 text-center">${escapeHtml(err?.message || 'Erreur aperçu')}</p>`;
+        }
+      },
+    };
+
+    // === MASTER_ROSTER_ENGINE_START ===
+    const MasterRosterEngine = {
+      SEVEN_DAYS_MS: 7 * 24 * 60 * 60 * 1000,
+      LEVEL_ORDER: ['أولى', 'ثانية', 'ثالثة', 'رابعة', 'خامسة'],
+
+      cleanCell(val) {
+        return String(val ?? '')
+          .replace(/\u00a0/g, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      },
+
+      decodeEntities(str) {
+        return String(str || '')
+          .replace(/&nbsp;/gi, ' ')
+          .replace(/&amp;/gi, '&')
+          .replace(/&lt;/gi, '<')
+          .replace(/&gt;/gi, '>')
+          .replace(/&quot;/gi, '"')
+          .replace(/&#39;|&apos;/gi, "'")
+          .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCodePoint(parseInt(hex, 16) || 32))
+          .replace(/&#(\d+);/g, (_, dec) => String.fromCodePoint(parseInt(dec, 10) || 32));
+      },
+
+      parseHtmlTable(htmlText) {
+        const text = String(htmlText || '');
+        const schoolMatch = text.match(/(?:ثانوية|متوسطة|مدرسة)[^<\n\r]+/);
+        const schoolName = schoolMatch ? this.cleanCell(this.decodeEntities(schoolMatch[0])) : '';
+
+        const tableMatch = text.match(/<table\b[^>]*>([\s\S]*?)<\/table>/i);
+        const body = tableMatch ? tableMatch[1] : text;
+
+        // Excel Web-HTML exports frequently omit closing </tr> tags, so split by <tr
+        const rawTrChunks = body.split(/<tr\b[^>]*>/i).slice(1);
+        const rows = [];
+        for (const chunk of rawTrChunks) {
+          const rowHtml = chunk.split(/<\/tr>/i)[0];
+          const cells = [];
+          const cellRegex = /<(td|th)\b[^>]*>([\s\S]*?)(?=<\/(?:td|th)>|<(?:td|th)\b|$)/gi;
+          let m;
+          while ((m = cellRegex.exec(rowHtml)) !== null) {
+            const stripped = m[2].replace(/<[^>]*>/g, ' ');
+            cells.push(this.cleanCell(this.decodeEntities(stripped)));
+          }
+          if (cells.length > 0 && cells.some((c) => c !== '')) {
+            rows.push(cells);
+          }
+        }
+        return { schoolName, rows };
+      },
+
+      parseRowsToRoster(rows, schoolName = '', version = 1) {
+        if (!Array.isArray(rows) || rows.length === 0) {
+          return { schoolName: this.cleanCell(schoolName), version: Number(version) || 1, classes: [] };
+        }
+        let headerIdx = -1;
+        for (let r = 0; r < Math.min(rows.length, 10); r++) {
+          const joined = (rows[r] || []).map((c) => this.cleanCell(c)).join(' ');
+          if (/السنة|الشعبة|القسم|رقم التعريف|اللقب/.test(joined)) {
+            headerIdx = r;
+            break;
+          }
+        }
+        const headers = headerIdx >= 0 ? rows[headerIdx].map((h) => this.cleanCell(h)) : [];
+        const findCol = (patterns, fallback) => {
+          for (let i = 0; i < headers.length; i++) {
+            const h = headers[i].toLowerCase();
+            if (patterns.some((p) => h.includes(p))) return i;
+          }
+          return fallback;
+        };
+
+        const idxId = findCol(['رقم التعريف', 'matricule', 'identifiant'], 0);
+        const idxLast = findCol(['اللقب', 'nom'], 1);
+        const idxFirst = findCol(['الاسم', 'prenom', 'prénom'], 2);
+        const idxGender = findCol(['الجنس', 'sexe', 'genre'], 3);
+        const idxDob = findCol(['تاريخ الازدياد', 'naissance', 'dob'], 4);
+        const idxLevel = findCol(['السنة', 'niveau', 'level'], 10);
+        const idxField = findCol(['الشعبة', 'filiere', 'filière', 'stream'], 11);
+        const idxSection = findCol(['القسم', 'classe', 'section', 'groupe'], 12);
+
+        const dataStart = headerIdx >= 0 ? headerIdx + 1 : 0;
+        const map = new Map();
+
+        for (let r = dataStart; r < rows.length; r++) {
+          const row = rows[r] || [];
+          const last = this.cleanCell(row[idxLast]);
+          const first = this.cleanCell(row[idxFirst]);
+          const level = this.cleanCell(row[idxLevel]);
+          const field = this.cleanCell(row[idxField]);
+          const section = this.cleanCell(row[idxSection]);
+          if ((!last && !first) || !level || !field || !section) continue;
+          // Skip repeated headers if present
+          if (level === 'السنة' && field === 'الشعبة') continue;
+
+          const nid = this.cleanCell(row[idxId]);
+          const gender = this.cleanCell(row[idxGender]);
+          const dob = this.cleanCell(row[idxDob]);
+          const key = this.makeClassKey(level, field, section);
+
+          if (!map.has(key)) {
+            map.set(key, {
+              key,
+              level,
+              field,
+              section,
+              name: this.makeClassName(level, field, section),
+              students: [],
+            });
+          }
+          map.get(key).students.push({
+            i: nid || `${key}#${map.get(key).students.length + 1}`,
+            l: last,
+            f: first,
+            g: gender,
+            d: dob,
+          });
+        }
+
+        const classes = Array.from(map.values()).sort((a, b) => this.compareClasses(a, b));
+        return {
+          schoolName: this.cleanCell(schoolName),
+          version: Math.max(1, Number(version) || 1),
+          classes,
+        };
+      },
+
+      makeClassKey(level, field, section) {
+        return `${this.cleanCell(level)}||${this.cleanCell(field)}||${this.cleanCell(section)}`;
+      },
+
+      makeClassName(level, field, section) {
+        return `${this.cleanCell(level)} ${this.cleanCell(field)} ${this.cleanCell(section)}`.trim();
+      },
+
+      makeClassId(level, field, section) {
+        const key = this.makeClassKey(level, field, section);
+        let h = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+          h ^= key.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'mr_' + (h >>> 0).toString(36);
+      },
+
+      compareLevels(a, b) {
+        const ia = this.LEVEL_ORDER.indexOf(a);
+        const ib = this.LEVEL_ORDER.indexOf(b);
+        if (ia !== -1 && ib !== -1) return ia - ib;
+        if (ia !== -1) return -1;
+        if (ib !== -1) return 1;
+        return String(a).localeCompare(String(b), 'ar');
+      },
+
+      compareClasses(a, b) {
+        const lvlCmp = this.compareLevels(a.level, b.level);
+        if (lvlCmp !== 0) return lvlCmp;
+        const fldCmp = String(a.field).localeCompare(String(b.field), 'ar');
+        if (fldCmp !== 0) return fldCmp;
+        const na = parseInt(a.section, 10);
+        const nb = parseInt(b.section, 10);
+        if (!Number.isNaN(na) && !Number.isNaN(nb) && na !== nb) return na - nb;
+        return String(a.section).localeCompare(String(b.section), 'ar');
+      },
+
+      getLevels(roster) {
+        const set = new Set();
+        (roster?.classes || []).forEach((c) => { if (c?.level) set.add(c.level); });
+        return Array.from(set).sort((a, b) => this.compareLevels(a, b));
+      },
+
+      getFieldsForLevel(roster, level) {
+        const cleanLevel = this.cleanCell(level);
+        if (!cleanLevel) return [];
+        const set = new Set();
+        (roster?.classes || []).forEach((c) => {
+          if (c && c.level === cleanLevel && c.field) set.add(c.field);
+        });
+        return Array.from(set).sort((a, b) => String(a).localeCompare(String(b), 'ar'));
+      },
+
+      getClassesForLevelAndField(roster, level, field) {
+        const cleanLevel = this.cleanCell(level);
+        const cleanField = this.cleanCell(field);
+        if (!cleanLevel || !cleanField) return [];
+        return (roster?.classes || [])
+          .filter((c) => c && c.level === cleanLevel && c.field === cleanField)
+          .map((c) => ({
+            key: c.key || this.makeClassKey(c.level, c.field, c.section),
+            level: c.level,
+            field: c.field,
+            section: c.section,
+            name: c.name || this.makeClassName(c.level, c.field, c.section),
+            studentsCount: Array.isArray(c.students) ? c.students.length : 0,
+            students: Array.isArray(c.students) ? c.students : [],
+          }))
+          .sort((a, b) => this.compareClasses(a, b));
+      },
+
+      findLinkedClass(state, key, masterCls) {
+        const classes = state.classes || [];
+        return classes.find((c) => {
+          if (c?.masterKey) {
+            const k = this.makeClassKey(c.masterKey.level, c.masterKey.field, c.masterKey.section);
+            if (k === key) return true;
+          }
+          if (masterCls && c?.id === this.makeClassId(masterCls.level, masterCls.field, masterCls.section)) {
+            return true;
+          }
+          return false;
+        }) || null;
+      },
+
+      matchStudentInClass(existingStudents, masterSt) {
+        const nid = this.cleanCell(masterSt.i);
+        if (nid) {
+          const byId = existingStudents.find((s) => this.cleanCell(s.nationalId) === nid);
+          if (byId) return byId;
+        }
+        const fullName = this.cleanCell(`${masterSt.l || ''} ${masterSt.f || ''}`);
+        const dob = this.cleanCell(masterSt.d);
+        return existingStudents.find((s) => this.cleanCell(s.name) === fullName && (!dob || this.cleanCell(s.dob) === dob)) || null;
+      },
+
+      reconcileSingleClass(state, cls, masterCls, nowMs) {
+        const res = { added: 0, flagged: 0, restored: 0 };
+        const nowIso = new Date(nowMs).toISOString();
+        const classStudents = (state.students || []).filter((s) => s.class_id === cls.id);
+        const masterStudents = Array.isArray(masterCls?.students) ? masterCls.students : [];
+        const matchedExistingIds = new Set();
+
+        masterStudents.forEach((ms, idx) => {
+          const num = idx + 1;
+          const fullName = this.cleanCell(`${ms.l || ''} ${ms.f || ''}`) || String(ms.i || num);
+          const gender = this.cleanCell(ms.g);
+          const dob = this.cleanCell(ms.d);
+          const nationalId = this.cleanCell(ms.i);
+
+          const existing = this.matchStudentInClass(
+            classStudents.filter((s) => !matchedExistingIds.has(s.id)),
+            ms
+          );
+          if (existing) {
+            matchedExistingIds.add(existing.id);
+            existing.num = num;
+            existing.name = fullName;
+            existing.gender = gender;
+            existing.dob = dob;
+            if (nationalId) existing.nationalId = nationalId;
+            if (existing.removedAt) {
+              delete existing.removedAt;
+              delete existing.removedReason;
+              res.restored++;
+            }
+          } else {
+            const safeNid = (nationalId || String(num)).replace(/[^a-zA-Z0-9_-]/g, '');
+            const candidateId = `${cls.id}_${safeNid || (idx + 1)}`;
+            state.students.push({
+              id: state.students.some((s) => s.id === candidateId) ? `${candidateId}_${nowMs}_${idx}` : candidateId,
+              num,
+              name: fullName,
+              dob,
+              gender,
+              nationalId,
+              customFields: {},
+              class_id: cls.id,
+            });
+            res.added++;
+          }
+        });
+
+        // Flag old students who are no longer in this master class
+        classStudents.forEach((st) => {
+          if (matchedExistingIds.has(st.id) || st.isManual) return;
+          if (!st.removedAt) {
+            st.removedAt = nowIso;
+            st.removedReason = 'removed_from_roster';
+            res.flagged++;
+          }
+        });
+
+        return res;
+      },
+
+      assignSelectedClasses(state, roster, selectedKeys, nowMs = Date.now(), options = {}) {
+        const keys = Array.from(new Set((selectedKeys || []).map((k) => String(k || '').trim()).filter(Boolean)));
+        const masterByKey = new Map();
+        (roster?.classes || []).forEach((c) => {
+          masterByKey.set(c.key || this.makeClassKey(c.level, c.field, c.section), c);
+        });
+
+        let addedClasses = 0;
+        let updatedClasses = 0;
+        let addedStudents = 0;
+        let flaggedRemoved = 0;
+        let restoredStudents = 0;
+
+        if (!Array.isArray(state.classes)) state.classes = [];
+        if (!Array.isArray(state.students)) state.students = [];
+        if (!state.meta || typeof state.meta !== 'object') state.meta = {};
+
+        if (!state.schoolName && roster?.schoolName) {
+          state.schoolName = roster.schoolName;
+        }
+
+        keys.forEach((key) => {
+          const masterCls = masterByKey.get(key);
+          if (!masterCls) return;
+          let cls = this.findLinkedClass(state, key, masterCls);
+          if (!cls) {
+            cls = {
+              id: this.makeClassId(masterCls.level, masterCls.field, masterCls.section),
+              name: masterCls.name || this.makeClassName(masterCls.level, masterCls.field, masterCls.section),
+              masterKey: {
+                level: masterCls.level,
+                field: masterCls.field,
+                section: masterCls.section,
+              },
+            };
+            state.classes.push(cls);
+            addedClasses++;
+          } else {
+            cls.masterKey = {
+              level: masterCls.level,
+              field: masterCls.field,
+              section: masterCls.section,
+            };
+            updatedClasses++;
+          }
+          const r = this.reconcileSingleClass(state, cls, masterCls, nowMs);
+          addedStudents += r.added;
+          flaggedRemoved += r.flagged;
+          restoredStudents += r.restored;
+        });
+
+        if (options.markDone !== false) {
+          state.meta.masterClassPickerDone = true;
+        }
+        if (roster?.version) {
+          state.meta.masterRosterVersion = roster.version;
+        }
+        state.meta.lastRosterSyncAt = new Date(nowMs).toISOString();
+
+        const purgedStudents = this.purgeExpiredRemovedStudents(state, nowMs);
+        return { addedClasses, updatedClasses, addedStudents, flaggedRemoved, restoredStudents, purgedStudents };
+      },
+
+      reconcileRosterUpdate(state, roster, nowMs = Date.now()) {
+        if (!state || !Array.isArray(state.classes)) {
+          return { updatedClasses: 0, addedStudents: 0, flaggedRemoved: 0, restoredStudents: 0, purgedStudents: 0 };
+        }
+        const masterByKey = new Map();
+        (roster?.classes || []).forEach((c) => {
+          masterByKey.set(c.key || this.makeClassKey(c.level, c.field, c.section), c);
+        });
+
+        let updatedClasses = 0;
+        let addedStudents = 0;
+        let flaggedRemoved = 0;
+        let restoredStudents = 0;
+
+        state.classes.forEach((cls) => {
+          if (!cls?.masterKey) return;
+          const key = this.makeClassKey(cls.masterKey.level, cls.masterKey.field, cls.masterKey.section);
+          const masterCls = masterByKey.get(key) || { level: cls.masterKey.level, field: cls.masterKey.field, section: cls.masterKey.section, students: [] };
+          const r = this.reconcileSingleClass(state, cls, masterCls, nowMs);
+          updatedClasses++;
+          addedStudents += r.added;
+          flaggedRemoved += r.flagged;
+          restoredStudents += r.restored;
+        });
+
+        if (!state.meta || typeof state.meta !== 'object') state.meta = {};
+        if (roster?.schoolName && (!state.schoolName || state.classes.some((c) => c.masterKey))) {
+          state.schoolName = roster.schoolName;
+        }
+        if (roster?.version) {
+          state.meta.masterRosterVersion = roster.version;
+        }
+        state.meta.lastRosterSyncAt = new Date(nowMs).toISOString();
+
+        const purgedStudents = this.purgeExpiredRemovedStudents(state, nowMs);
+        return { updatedClasses, addedStudents, flaggedRemoved, restoredStudents, purgedStudents };
+      },
+
+      purgeExpiredRemovedStudents(state, nowMs = Date.now()) {
+        if (!state || !Array.isArray(state.students)) return 0;
+        const expiredIds = new Set();
+        state.students.forEach((st) => {
+          if (!st || !st.removedAt) return;
+          const ts = Date.parse(st.removedAt);
+          if (Number.isFinite(ts) && (nowMs - ts) >= this.SEVEN_DAYS_MS) {
+            expiredIds.add(st.id);
+          }
+        });
+        if (expiredIds.size === 0) return 0;
+
+        state.students = state.students.filter((st) => !expiredIds.has(st.id));
+        if (state.attendance && typeof state.attendance === 'object') {
+          Object.keys(state.attendance).forEach((date) => {
+            if (state.attendance[date] && typeof state.attendance[date] === 'object') {
+              expiredIds.forEach((sid) => { delete state.attendance[date][sid]; });
+            }
+          });
+        }
+        if (Array.isArray(state.notes)) {
+          state.notes = state.notes.filter((n) => !expiredIds.has(n.student_id));
+        }
+        return expiredIds.size;
+      },
+
+      diffRosters(prevRoster, nextRoster) {
+        const prevMap = new Map();
+        (prevRoster?.classes || []).forEach((c) => {
+          const k = c.key || this.makeClassKey(c.level, c.field, c.section);
+          const ids = new Set((c.students || []).map((s) => this.cleanCell(s.i) || `${s.l} ${s.f}`));
+          prevMap.set(k, ids);
+        });
+        let added = 0;
+        let removed = 0;
+        const nextIdsByClass = new Map();
+        let totalStudents = 0;
+        (nextRoster?.classes || []).forEach((c) => {
+          const k = c.key || this.makeClassKey(c.level, c.field, c.section);
+          const ids = new Set((c.students || []).map((s) => this.cleanCell(s.i) || `${s.l} ${s.f}`));
+          totalStudents += (c.students || []).length;
+          nextIdsByClass.set(k, ids);
+          const oldIds = prevMap.get(k) || new Set();
+          ids.forEach((id) => { if (!oldIds.has(id)) added++; });
+        });
+        prevMap.forEach((oldIds, k) => {
+          const nextIds = nextIdsByClass.get(k) || new Set();
+          oldIds.forEach((id) => { if (!nextIds.has(id)) removed++; });
+        });
+        return {
+          totalClasses: (nextRoster?.classes || []).length,
+          totalStudents,
+          added,
+          removed,
+        };
+      },
+    };
+    // === MASTER_ROSTER_ENGINE_END ===
+
+    const DEFAULT_MASTER_ROSTER_SEED = {"schoolName":"ثانوية المصالحة (العطاف)","version":1,"classes":[{"level":"أولى","field":"جدع مشترك آداب","section":"1","students":[{"i":"1100944100353300","l":"سعيدي","f":"وئام","g":"أنثى","d":"2009-12-27"},{"i":"1001044100186200","l":"لهوازي","f":"محمد إسلام","g":"ذكر","d":"2010-08-05"},{"i":"1101144100225300","l":"فشال","f":"سندس","g":"أنثى","d":"2011-11-01"},{"i":"1101144010448900","l":"أحمد بن يحي","f":"ألاء","g":"أنثى","d":"2011-07-28"},{"i":"1001044100183100","l":"بن مسلي","f":"عبد المعز","g":"ذكر","d":"2010-07-31"},{"i":"1101044080570300","l":"مشالي","f":"لامية","g":"أنثى","d":"2010-12-20"},{"i":"1101144010109500","l":"عبد الله محجابي","f":"دعاء","g":"أنثى","d":"2011-02-24"},{"i":"1101044100032300","l":"بلحاج العربي","f":"شمس","g":"أنثى","d":"2010-02-04"},{"i":"1100944100159900","l":"قطاش","f":"شهرزاد","g":"أنثى","d":"2009-07-10"},{"i":"1000944100289700","l":"مكراز","f":"عبد المؤمن","g":"ذكر","d":"2009-10-18"},{"i":"1101144110047100","l":"مولودي","f":"سلسبيل","g":"أنثى","d":"2011-06-30"},{"i":"1101144110059400","l":"دعاس","f":"رتاج","g":"أنثى","d":"2011-08-08"},{"i":"1101044040443800","l":"غداوية","f":"رحاب","g":"أنثى","d":"2010-11-05"},{"i":"1101144100212500","l":"بنكة","f":"أماني","g":"أنثى","d":"2011-10-16"},{"i":"1101144010570100","l":"زياني","f":"أنفال","g":"أنثى","d":"2011-09-16"},{"i":"1101044020097200","l":"شقرار","f":"رغد","g":"أنثى","d":"2010-04-03"},{"i":"1001144020031400","l":"رشاشو","f":"امير","g":"ذكر","d":"2011-02-07"},{"i":"1001144010683200","l":"عومر","f":"يوسف","g":"ذكر","d":"2011-11-14"},{"i":"1001144100083500","l":"بن الشيخ","f":"عبد السلام","g":"ذكر","d":"2011-04-19"},{"i":"1001144100088800","l":"بوعامر","f":"عبد القادر","g":"ذكر","d":"2011-04-26"},{"i":"1001144010157600","l":"مير","f":"يوسف","g":"ذكر","d":"2011-03-18"},{"i":"1101002040014200","l":"بن حركات","f":"لويزة","g":"أنثى","d":"2010-03-25"},{"i":"1101144100188300","l":"تارب","f":"دعاء","g":"أنثى","d":"2011-09-19"},{"i":"1000944100108700","l":"العزيزي","f":"عمر","g":"ذكر","d":"2009-05-30"},{"i":"1000944100121700","l":"مغنية","f":"يونس أنس","g":"ذكر","d":"2009-06-09"},{"i":"1101144010586800","l":"عتابي","f":"أميمة","g":"أنثى","d":"2011-09-25"},{"i":"1100944100081600","l":"شنونة","f":"نرجس","g":"أنثى","d":"2009-05-05"},{"i":"1101144350146400","l":"زبير","f":"نهاد","g":"أنثى","d":"2011-03-13"},{"i":"1100944100067800","l":"قدراوي","f":"أوميمة","g":"أنثى","d":"2009-04-15"},{"i":"1101044100189600","l":"مخطاري","f":"لينا","g":"أنثى","d":"2010-08-07"},{"i":"1100844100211300","l":"مشاليخ","f":"سارة","g":"أنثى","d":"2008-09-02"},{"i":"1001044040442900","l":"قندوزي","f":"عبد الجليل","g":"ذكر","d":"2010-11-04"},{"i":"1101244100170500","l":"قديد","f":"رزان","g":"أنثى","d":"2012-03-25"},{"i":"1101048220174700","l":"جربي","f":"أنفال","g":"أنثى","d":"2010-09-29"},{"i":"1100844100306300","l":"يبدري","f":"سعاد","g":"أنثى","d":"2008-12-29"},{"i":"1101044100177900","l":"غيلاسي","f":"رميساء","g":"أنثى","d":"2010-07-28"},{"i":"1300809040000600","l":"غداب","f":"فريال","g":"أنثى","d":"2008-01-03"},{"i":"1101044110061800","l":"عزوز","f":"أميرة","g":"أنثى","d":"2010-07-29"},{"i":"1101044100233600","l":"العرابي","f":"ريتاج ريهام","g":"أنثى","d":"2010-09-19"},{"i":"1001044100032700","l":"بلقاسمي","f":"خليل","g":"ذكر","d":"2010-02-04"},{"i":"1101144100024500","l":"حشود","f":"سمية","g":"أنثى","d":"2011-02-03"},{"i":"1101244100306700","l":"غاني","f":"صورية","g":"أنثى","d":"2012-10-11"},{"i":"1100944020393700","l":"حشود","f":"روعة","g":"أنثى","d":"2009-10-14"},{"i":"1101044100093801","l":"كناش","f":"كوثر","g":"أنثى","d":"2010-03-22"},{"i":"1101144010206600","l":"ياحي","f":"سلسبيل","g":"أنثى","d":"2011-04-07"},{"i":"1101144010270700","l":"غداب","f":"سندس","g":"أنثى","d":"2011-05-05"}]},{"level":"أولى","field":"جدع مشترك آداب","section":"2","students":[{"i":"1101144100016000","l":"مداوي","f":"بشرى","g":"أنثى","d":"2011-01-23"},{"i":"1101044010276400","l":"حمومناش","f":"سارة","g":"أنثى","d":"2010-07-29"},{"i":"1001102010556800","l":"خداش","f":"عبدالرحمن","g":"ذكر","d":"2011-07-16"},{"i":"1101144010404800","l":"زيار","f":"سرين","g":"أنثى","d":"2011-07-11"},{"i":"1101144100050000","l":"فاتحي","f":"نهى","g":"أنثى","d":"2011-06-03"},{"i":"1001044040382300","l":"يحياوي","f":"أحمد","g":"ذكر","d":"2010-09-21"},{"i":"1001044010357900","l":"بوزار السعيدي","f":"عبدالكريم","g":"ذكر","d":"2010-09-16"},{"i":"1101144100074400","l":"حجيمي","f":"بثينة","g":"أنثى","d":"2011-04-07"},{"i":"1101044010137200","l":"زرقان","f":"أماني","g":"أنثى","d":"2010-04-26"},{"i":"1101144100065100","l":"فرحي","f":"فردوس","g":"أنثى","d":"2011-03-27"},{"i":"1001144080022200","l":"خديمي","f":"محمد عبد الاله","g":"ذكر","d":"2011-08-18"},{"i":"1001044110033500","l":"جرمون","f":"عبد المعين","g":"ذكر","d":"2010-04-20"},{"i":"1000944040071500","l":"بن حجة","f":"عبد المالك","g":"ذكر","d":"2009-03-20"},{"i":"1101144010375500","l":"معمر قوادري","f":"رتاج","g":"أنثى","d":"2011-06-29"},{"i":"1101044100111800","l":"إزيان","f":"إنصاف","g":"أنثى","d":"2010-05-07"},{"i":"1001044020009700","l":"إزيان","f":"أيوب","g":"ذكر","d":"2010-01-10"},{"i":"1101044100141600","l":"صباطي","f":"نعيمة","g":"أنثى","d":"2010-06-08"},{"i":"1101044100148000","l":"بن حركات","f":"أماني","g":"أنثى","d":"2010-06-24"},{"i":"1101144010477400","l":"حسين","f":"بسمة","g":"أنثى","d":"2011-08-06"},{"i":"1101044100152700","l":"عبدات","f":"أسماء","g":"أنثى","d":"2010-07-03"},{"i":"1101144010554300","l":"حباس","f":"شيماء","g":"أنثى","d":"2011-09-10"},{"i":"1101044100155500","l":"جواهري","f":"إيناس","g":"أنثى","d":"2010-07-07"},{"i":"1101044040347900","l":"بعاج","f":"مروى","g":"أنثى","d":"2010-09-02"},{"i":"1101144010623600","l":"بوجمعة","f":"سرين","g":"أنثى","d":"2011-10-16"},{"i":"1101044100075400","l":"غداوية","f":"رحيل","g":"أنثى","d":"2010-03-23"},{"i":"1101044020217100","l":"قدور","f":"دعاء","g":"أنثى","d":"2010-07-18"},{"i":"1101144020150000","l":"غلاب","f":"أريج","g":"أنثى","d":"2011-06-21"},{"i":"1000944100163100","l":"إزيان","f":"سيد أحمد","g":"ذكر","d":"2009-07-14"},{"i":"1101044100088800","l":"معمر قوادري","f":"رحاب","g":"أنثى","d":"2010-04-08"},{"i":"1101144100079200","l":"إزيان","f":"خديجة","g":"أنثى","d":"2011-04-16"},{"i":"1100944040330700","l":"زوخ","f":"عائشة","g":"أنثى","d":"2009-10-08"},{"i":"1101144100163200","l":"قطاري","f":"سلمى","g":"أنثى","d":"2011-08-12"},{"i":"1001144100207600","l":"مخطاري","f":"رؤية","g":"أنثى","d":"2011-10-10"},{"i":"1301044100006000","l":"بورادو","f":"سلسبيل","g":"أنثى","d":"2010-01-08"},{"i":"1101144100212700","l":"بطاش","f":"كوثر","g":"أنثى","d":"2011-10-17"},{"i":"1101144100323500","l":"قادوم","f":"إيمان","g":"أنثى","d":"2011-09-02"},{"i":"1101244010106400","l":"موطرفي","f":"حفصة","g":"أنثى","d":"2012-02-22"},{"i":"1101244010137600","l":"غداب","f":"رحاب","g":"أنثى","d":"2012-03-10"},{"i":"1100944010289200","l":"بوجلة","f":"إيناس","g":"أنثى","d":"2009-10-17"},{"i":"1100944010287000","l":"عبدات","f":"أية","g":"أنثى","d":"2009-10-15"},{"i":"1100902290014100","l":"مير","f":"فاطمة الزهراء","g":"أنثى","d":"2009-02-26"},{"i":"1301144020204600","l":"ملحوس","f":"غفران","g":"أنثى","d":"2011-10-30"},{"i":"1000844100214500","l":"هدروق","f":"ريان","g":"ذكر","d":"2008-09-08"},{"i":"1101144100096500","l":"بكور","f":"رؤية","g":"أنثى","d":"2011-05-06"},{"i":"1101002010359200","l":"معيوف","f":"أنفال","g":"أنثى","d":"2010-05-23"},{"i":"1101144100120100","l":"رمضان","f":"رجاء","g":"أنثى","d":"2011-06-09"}]},{"level":"أولى","field":"جدع مشترك آداب","section":"3","students":[{"i":"1101044040353600","l":"حواية","f":"ملاك","g":"أنثى","d":"2010-09-05"},{"i":"1101144010060200","l":"والي","f":"يسرى","g":"أنثى","d":"2011-01-29"},{"i":"1101144010606000","l":"العلماسي","f":"إسراء","g":"أنثى","d":"2011-10-07"},{"i":"1101144010606100","l":"العلماسي","f":"إشراق","g":"أنثى","d":"2011-10-07"},{"i":"1100944100330100","l":"عبوش","f":"نريمان","g":"أنثى","d":"2009-11-27"},{"i":"1001002290051800","l":"زهر","f":"إلياس","g":"ذكر","d":"2010-11-01"},{"i":"1101144100189900","l":"بلقاسمي","f":"عايدة","g":"أنثى","d":"2011-09-20"},{"i":"1000844010502900","l":"مرهوني","f":"محمد","g":"ذكر","d":"2008-11-24"},{"i":"1100944100207600","l":"قويدر رحماني","f":"كنزة","g":"أنثى","d":"2009-08-21"},{"i":"1100902010818500","l":"قوسم","f":"بشرى خيرة","g":"أنثى","d":"2009-12-09"},{"i":"1000944100291800","l":"زيار","f":"وحيد","g":"ذكر","d":"2009-10-19"},{"i":"1101244100009700","l":"شهب العين","f":"حسناء","g":"أنثى","d":"2012-01-09"},{"i":"1000944100278600","l":"أحمد نجايمي","f":"لؤي","g":"ذكر","d":"2009-10-12"},{"i":"1100944100016300","l":"روابة","f":"ملاك","g":"أنثى","d":"2009-01-09"},{"i":"1100944100300000","l":"دين","f":"نورهان","g":"أنثى","d":"2009-10-28"},{"i":"1001044100172100","l":"بوطاقة","f":"محمد عبد الوهاب","g":"ذكر","d":"2010-05-18"},{"i":"1100944100300800","l":"زروقي","f":"رونق","g":"أنثى","d":"2009-10-30"},{"i":"1100944100327300","l":"لعايب","f":"ملاك","g":"أنثى","d":"2009-11-25"},{"i":"1101044100101900","l":"جواهري","f":"ريتاج","g":"أنثى","d":"2010-04-18"},{"i":"1001244100081200","l":"بونقاب","f":"ضياء الدين","g":"ذكر","d":"2011-04-17"},{"i":"1101044100105500","l":"مزاري","f":"نجاة","g":"أنثى","d":"2010-04-24"},{"i":"1101044100481500","l":"بكوش","f":"بشرى","g":"أنثى","d":"2010-11-22"},{"i":"1101244100064800","l":"مغيلي","f":"نورة","g":"أنثى","d":"2012-03-19"},{"i":"1000944100055400","l":"قدراوي","f":"عبد المالك","g":"ذكر","d":"2009-03-25"},{"i":"1101244100066400","l":"عرباوي","f":"صبرينة","g":"أنثى","d":"2012-03-19"},{"i":"1101144040364800","l":"ثلجون","f":"هبة","g":"أنثى","d":"2011-09-21"},{"i":"1100844100241400","l":"دخة","f":"نورهان","g":"أنثى","d":"2008-10-09"},{"i":"1101044010215900","l":"معلم","f":"دعاء","g":"أنثى","d":"2010-06-20"},{"i":"1101144040484900","l":"زان","f":"مروى","g":"أنثى","d":"2011-12-15"},{"i":"1301244100000600","l":"عطاء الله","f":"جيهان","g":"أنثى","d":"2012-01-01"},{"i":"1001044040278900","l":"فقيري","f":"عبد الصمد","g":"ذكر","d":"2010-08-04"},{"i":"1100844100011000","l":"نقار","f":"شيماء","g":"أنثى","d":"2008-01-15"},{"i":"1101044100296200","l":"شرفاوي","f":"رحمة","g":"أنثى","d":"2010-11-25"},{"i":"1101044100213900","l":"منصوري","f":"وصال","g":"أنثى","d":"2010-08-27"},{"i":"1100844100006400","l":"خفيف","f":"كريمة","g":"أنثى","d":"2008-01-10"},{"i":"1101144040305300","l":"حساني","f":"شهيناز","g":"أنثى","d":"2011-08-25"},{"i":"1101044020040200","l":"بن تسدة","f":"ابتسام","g":"أنثى","d":"2010-02-01"},{"i":"1100844100514500","l":"سني","f":"حياة","g":"أنثى","d":"2008-12-01"},{"i":"1101044010432600","l":"كحلي","f":"منال","g":"أنثى","d":"2010-10-30"},{"i":"1100844100302400","l":"العزيزي","f":"مريم","g":"أنثى","d":"2008-12-26"},{"i":"1101144020156100","l":"زهر","f":"آية","g":"أنثى","d":"2011-06-27"},{"i":"1101044010289401","l":"شوط","f":"أميمة","g":"أنثى","d":"2010-08-08"},{"i":"1101144040259200","l":"غلاب","f":"رجاء","g":"أنثى","d":"2011-08-08"}]},{"level":"أولى","field":"جدع مشترك علوم وتكنولوجيا","section":"1","students":[{"i":"1001044010242600","l":"غلاب","f":"إسحاق","g":"ذكر","d":"2010-07-07"},{"i":"1101144010319400","l":"حشود","f":"سلسبيل","g":"أنثى","d":"2011-05-29"},{"i":"1001044010536300","l":"ينجاج","f":"عبد الرؤوف","g":"ذكر","d":"2010-12-18"},{"i":"1001044040337300","l":"طرفي","f":"عائشة","g":"أنثى","d":"2010-08-29"},{"i":"1000944100324200","l":"شكيكن","f":"إبراهيم","g":"ذكر","d":"2009-11-22"},{"i":"1101144100143200","l":"منصور وحشية","f":"ريهام شرين","g":"أنثى","d":"2011-07-13"},{"i":"1001009010769800","l":"سلامي","f":"يوسف زين العابدين","g":"ذكر","d":"2010-08-03"},{"i":"1101044100318700","l":"قادري","f":"ريتاج","g":"أنثى","d":"2010-12-30"},{"i":"1101144010733200","l":"العزيزي","f":"رتاج فاطمة الزهراء","g":"أنثى","d":"2011-12-15"},{"i":"1101144100184400","l":"حجيمي","f":"نادية البتول","g":"أنثى","d":"2011-09-13"},{"i":"1001044100090001","l":"كحلي","f":"الياس","g":"ذكر","d":"2010-04-08"},{"i":"1001144040029400","l":"علاوية","f":"عبد الرزاق","g":"ذكر","d":"2011-02-03"},{"i":"1001044100018900","l":"مزيان","f":"بلقاسم","g":"ذكر","d":"2010-01-20"},{"i":"1101144100223600","l":"غالم","f":"إنصاف","g":"أنثى","d":"2011-10-30"},{"i":"1000844010295700","l":"دراوي","f":"مهدي","g":"ذكر","d":"2008-07-25"},{"i":"1001144010568900","l":"عطافي","f":"محمد لؤي","g":"ذكر","d":"2011-09-16"},{"i":"1101144010652000","l":"بنكة","f":"نورهان","g":"أنثى","d":"2011-10-31"},{"i":"1001144100194700","l":"عومر","f":"محمد لؤي","g":"ذكر","d":"2011-09-26"},{"i":"1000944100072400","l":"عبوش","f":"جلال","g":"ذكر","d":"2009-04-21"},{"i":"1101144100112200","l":"بوجلة","f":"سارة","g":"أنثى","d":"2011-06-03"},{"i":"1001144010406500","l":"بن حاج جيلالي","f":"صهيب","g":"ذكر","d":"2011-07-13"},{"i":"1001144100170900","l":"خير","f":"شهاب الدين","g":"ذكر","d":"2011-08-24"},{"i":"1101144040114500","l":"عبد السلام","f":"نور الهدى","g":"أنثى","d":"2011-05-04"},{"i":"1101144040237500","l":"طاهر بوجلطية","f":"آسيا","g":"أنثى","d":"2011-07-30"},{"i":"1001144010324600","l":"سحنون","f":"نصر الدين","g":"ذكر","d":"2011-06-01"},{"i":"1101144100177200","l":"تقية","f":"هبة الرحمن","g":"أنثى","d":"2011-09-05"},{"i":"1001144010194300","l":"بن سعيد","f":"جمال عبد الودود","g":"ذكر","d":"2011-04-03"},{"i":"1101144100041600","l":"حمري","f":"فطومة","g":"أنثى","d":"2011-02-23"},{"i":"1101144100194000","l":"روابحي","f":"سجود","g":"أنثى","d":"2011-09-26"},{"i":"1100802010680800","l":"سمان","f":"أميرة","g":"أنثى","d":"2008-10-30"},{"i":"1001244100097900","l":"بوعلام","f":"معاذ","g":"ذكر","d":"2012-04-26"},{"i":"1101044100081000","l":"الأوس","f":"سلسبيل","g":"أنثى","d":"2010-03-28"},{"i":"1001144010625000","l":"بركاني","f":"أيوب","g":"ذكر","d":"2011-10-17"},{"i":"1001144100082600","l":"بورادو","f":"سيد أحمد","g":"ذكر","d":"2011-04-18"},{"i":"1101144100196300","l":"حمراني","f":"ملاك","g":"أنثى","d":"2011-09-27"},{"i":"1001044100204200","l":"بلحاج العربي","f":"محمد","g":"ذكر","d":"2010-08-18"}]},{"level":"أولى","field":"جدع مشترك علوم وتكنولوجيا","section":"2","students":[{"i":"1001116440559700","l":"بن وحليمة","f":"إسماعيل","g":"ذكر","d":"2011-10-13"},{"i":"1001144100146200","l":"شقاليل","f":"عبد الوهاب","g":"ذكر","d":"2011-07-18"},{"i":"1101044100040500","l":"عبد السلام","f":"غنية","g":"أنثى","d":"2010-02-12"},{"i":"1001144100113500","l":"حفناوي","f":"محمد هيثم","g":"ذكر","d":"2011-06-03"},{"i":"1001144100112400","l":"حفناوي","f":"وليد","g":"ذكر","d":"2011-06-03"},{"i":"1001144010263800","l":"حفناوي","f":"محمد","g":"ذكر","d":"2011-05-02"},{"i":"1001044100096600","l":"قصاد","f":"أنس","g":"ذكر","d":"2010-04-15"},{"i":"1001244100077400","l":"عبد الله محجابي","f":"أكرم","g":"ذكر","d":"2012-03-29"},{"i":"1001144100166100","l":"بن حاج جيلالي","f":"سيد علي","g":"ذكر","d":"2011-08-16"},{"i":"1001144100029200","l":"سحنون","f":"عبد الرحمن","g":"ذكر","d":"2011-02-07"},{"i":"1001044100137900","l":"منصوري","f":"عبد الباسط","g":"ذكر","d":"2010-06-06"},{"i":"1001144100063100","l":"قادري","f":"أيوب","g":"ذكر","d":"2011-03-22"},{"i":"1001244100216300","l":"حفناوي","f":"قصي عبد القدوس","g":"ذكر","d":"2012-08-02"},{"i":"1001044100292900","l":"بلمسكين","f":"أنس بهاء الدين","g":"ذكر","d":"2010-11-21"},{"i":"1001144010594000","l":"سعداوي","f":"أحمد","g":"ذكر","d":"2011-09-29"},{"i":"1001244100068700","l":"دايد","f":"قصي","g":"ذكر","d":"2012-02-03"},{"i":"1101144100232100","l":"صادق بوزيان","f":"رميساء","g":"أنثى","d":"2011-11-13"},{"i":"1001044010026201","l":"وادفل","f":"حسام الدين","g":"ذكر","d":"2010-06-24"},{"i":"1101144110031500","l":"تبوب","f":"اسراء","g":"أنثى","d":"2011-04-30"},{"i":"1101144020138900","l":"جباري","f":"مريم","g":"أنثى","d":"2011-06-09"},{"i":"1101144010751600","l":"بلقاسم","f":"سلمى","g":"أنثى","d":"2011-12-23"},{"i":"1101144100195700","l":"هجرس","f":"آسينات","g":"أنثى","d":"2011-09-27"},{"i":"1000902040301800","l":"نوي","f":"سليم","g":"ذكر","d":"2009-11-01"},{"i":"1101144010688000","l":"قضاي","f":"هناء","g":"أنثى","d":"2011-11-18"},{"i":"1101144100158200","l":"صفاح","f":"فاطمة الزهراء","g":"أنثى","d":"2011-08-05"},{"i":"1101144100162300","l":"عتابي","f":"رؤية","g":"أنثى","d":"2011-08-12"},{"i":"1101144010371800","l":"تقية","f":"اسيل","g":"أنثى","d":"2011-06-27"},{"i":"1101144100066200","l":"دنداوي","f":"ملاك","g":"أنثى","d":"2011-01-31"},{"i":"1001144360002700","l":"سحنون","f":"بدر الدين","g":"ذكر","d":"2011-09-20"},{"i":"1000944010137400","l":"قيطون","f":"محمد أمين","g":"ذكر","d":"2009-03-25"},{"i":"0301144330003300","l":"زعاف","f":"غفران","g":"أنثى","d":"2011-01-01"},{"i":"1101144100184800","l":"حفناوي","f":"فاطمة الزهراء","g":"أنثى","d":"2011-09-15"},{"i":"1001044010434300","l":"حسين","f":"سيف الدين","g":"ذكر","d":"2010-10-31"},{"i":"1101244100020400","l":"بلمهدي","f":"رانية","g":"أنثى","d":"2012-01-22"},{"i":"1101144040426800","l":"شريد","f":"فاطمة الزهراء","g":"أنثى","d":"2011-11-02"}]},{"level":"أولى","field":"جدع مشترك علوم وتكنولوجيا","section":"3","students":[{"i":"1001144010081500","l":"شلالي","f":"زهير","g":"ذكر","d":"2011-02-09"},{"i":"1001044110023500","l":"قيدالي","f":"لؤي","g":"ذكر","d":"2010-03-19"},{"i":"1000844100214000","l":"سعداوي","f":"محمد","g":"ذكر","d":"2008-09-07"},{"i":"1101144100174300","l":"مقشوش","f":"صبرينة","g":"أنثى","d":"2011-08-30"},{"i":"1101144010423900","l":"لهوازي","f":"سلسبيل","g":"أنثى","d":"2011-07-19"},{"i":"1101144100167500","l":"قديد","f":"ندى","g":"أنثى","d":"2011-08-18"},{"i":"1000944100157500","l":"كتاني","f":"سيد أحمد","g":"ذكر","d":"2009-07-08"},{"i":"1101144010580700","l":"سحنون","f":"رتاج","g":"أنثى","d":"2011-09-22"},{"i":"1001144010481000","l":"قادوم","f":"محمد رياض","g":"ذكر","d":"2011-08-07"},{"i":"1101044040060800","l":"دليحر","f":"رميسة","g":"أنثى","d":"2010-02-17"},{"i":"1001144100010500","l":"نباع","f":"محمد","g":"ذكر","d":"2011-01-18"},{"i":"1001044100265400","l":"جلال","f":"ملاك","g":"أنثى","d":"2010-10-22"},{"i":"1001144100087500","l":"عبدي","f":"عبد الرزاق","g":"ذكر","d":"2011-04-25"},{"i":"1000944020123100","l":"حمومناش","f":"محمد","g":"ذكر","d":"2009-04-29"},{"i":"1101144010735400","l":"شهب العين","f":"سرين","g":"أنثى","d":"2011-12-16"},{"i":"1000909070053300","l":"بركاني","f":"يوسف","g":"ذكر","d":"2009-10-25"},{"i":"1001144010208200","l":"مساحل","f":"أبوبكر","g":"ذكر","d":"2011-04-08"},{"i":"1001044100150400","l":"زهر","f":"عبد الغني","g":"ذكر","d":"2010-06-28"},{"i":"1000944100264500","l":"عامري","f":"عبد المالك","g":"ذكر","d":"2009-10-02"},{"i":"1000944100337600","l":"هنوني","f":"لؤي","g":"ذكر","d":"2009-12-09"},{"i":"1100944020465900","l":"خداش","f":"بشرى","g":"أنثى","d":"2009-12-16"},{"i":"1000944010054000","l":"بن حركات","f":"جلال","g":"ذكر","d":"2009-02-01"},{"i":"1101144100224200","l":"قضاي","f":"خيرة","g":"أنثى","d":"2011-10-31"},{"i":"1101044100137500","l":"بومدين مروان","f":"عائشة","g":"أنثى","d":"2010-06-05"},{"i":"1101244020047000","l":"السلامي","f":"إيناس","g":"أنثى","d":"2012-03-04"},{"i":"1001044040366400","l":"صادق بوزيان","f":"محمد أيوب","g":"ذكر","d":"2010-09-13"},{"i":"1101044100321500","l":"نجاري","f":"إلهام","g":"أنثى","d":"2010-12-31"},{"i":"1101044100244500","l":"لواسي","f":"اية","g":"أنثى","d":"2010-09-27"},{"i":"1001244010218400","l":"طرفي","f":"علاء الدين","g":"ذكر","d":"2012-04-17"},{"i":"1101144040183700","l":"شحمة","f":"رؤية","g":"أنثى","d":"2011-07-04"},{"i":"1001144100196500","l":"غالم","f":"عمر","g":"ذكر","d":"2011-09-27"},{"i":"1000844100163700","l":"قلش","f":"وائل","g":"ذكر","d":"2008-07-22"},{"i":"1101144010288200","l":"عوامر","f":"سناء","g":"أنثى","d":"2011-05-14"}]},{"level":"أولى","field":"جدع مشترك علوم وتكنولوجيا","section":"4","students":[{"i":"1000944010008900","l":"جوادي","f":"عبد النور","g":"ذكر","d":"2009-01-05"},{"i":"1001044010490300","l":"الماس","f":"عبد الرحمن","g":"ذكر","d":"2010-11-26"},{"i":"1101144100059900","l":"العزيزي","f":"ريتاج","g":"أنثى","d":"2011-03-20"},{"i":"1101244040031600","l":"دين","f":"ملاك","g":"أنثى","d":"2012-01-22"},{"i":"1101248220032400","l":"حميان","f":"أريج","g":"أنثى","d":"2012-02-28"},{"i":"1000944010136400","l":"بلمهدي","f":"عبد النور","g":"ذكر","d":"2009-03-24"},{"i":"1100844100245700","l":"سحنون","f":"حياة","g":"أنثى","d":"2008-10-14"},{"i":"1101144100186300","l":"لعيهار","f":"سارة","g":"أنثى","d":"2011-09-17"},{"i":"1401044100291600","l":"قادوم","f":"عبد النور","g":"ذكر","d":"2010-11-18"},{"i":"1001144100082300","l":"رايب","f":"سيد علي","g":"ذكر","d":"2011-04-18"},{"i":"1001144100121300","l":"هرنون","f":"زاهر","g":"ذكر","d":"2011-06-12"},{"i":"1001244100004400","l":"لهوازي","f":"يونس","g":"ذكر","d":"2012-01-04"},{"i":"1101144040455100","l":"حاي","f":"خولة","g":"أنثى","d":"2011-11-25"},{"i":"1001144100231600","l":"عبدات","f":"مصعب عبد الصبور","g":"ذكر","d":"2011-11-11"},{"i":"1001144100229600","l":"بونازف","f":"محمد وسيم","g":"ذكر","d":"2011-11-10"},{"i":"1000844010489700","l":"قادري","f":"سيد أحمد","g":"ذكر","d":"2008-11-15"},{"i":"1101144100067400","l":"شوط","f":"هديل","g":"أنثى","d":"2011-03-29"},{"i":"1101244010013400","l":"حايد","f":"آية","g":"أنثى","d":"2012-01-07"},{"i":"1001144010475400","l":"دوريش","f":"محمد اسلام","g":"ذكر","d":"2011-08-05"},{"i":"1401144010324700","l":"قعيش","f":"رضا","g":"ذكر","d":"2011-06-01"},{"i":"1001144010422000","l":"حسين","f":"زكرياء","g":"ذكر","d":"2011-07-19"},{"i":"1000944010250700","l":"بن شاشوة","f":"جيلالي","g":"ذكر","d":"2009-09-08"},{"i":"1000944100320300","l":"علالي","f":"أسامة","g":"ذكر","d":"2009-11-19"},{"i":"1101144010159200","l":"خرشاوي","f":"شهد","g":"أنثى","d":"2011-03-19"},{"i":"1000944020420500","l":"بلقاسمي","f":"إسحاق","g":"ذكر","d":"2009-11-08"},{"i":"1000944100061000","l":"بن سعيد","f":"أمين","g":"ذكر","d":"2009-04-01"},{"i":"1001044010388900","l":"سحنون","f":"فواز","g":"ذكر","d":"2010-10-06"},{"i":"1000944100239800","l":"حفناوي","f":"محمد الطيب","g":"ذكر","d":"2009-09-14"},{"i":"1000944100175500","l":"حماني","f":"خير الدين","g":"ذكر","d":"2009-07-23"},{"i":"1001144010260600","l":"قدور بن يحي","f":"ياسين","g":"ذكر","d":"2011-05-01"},{"i":"1000944100171900","l":"مداوي","f":"عبد المالك","g":"ذكر","d":"2009-07-20"},{"i":"1101044100231400","l":"عبدات","f":"خولة","g":"أنثى","d":"2010-09-16"},{"i":"1001044010489800","l":"غداوية","f":"خليل","g":"ذكر","d":"2010-11-25"},{"i":"1101144010383300","l":"جواهري","f":"رحمة","g":"أنثى","d":"2011-07-02"}]},{"level":"أولى","field":"جدع مشترك علوم وتكنولوجيا","section":"5","students":[{"i":"1101144010303700","l":"مير","f":"ملاك","g":"أنثى","d":"2011-05-21"},{"i":"1101144100193500","l":"قراوي","f":"ذكرى","g":"أنثى","d":"2011-09-25"},{"i":"1001144100165400","l":"منصور وحشية","f":"أنس","g":"ذكر","d":"2011-08-13"},{"i":"1001144100152500","l":"بونازف","f":"محمد إسلام","g":"ذكر","d":"2011-07-26"},{"i":"1101144010182100","l":"مكروز","f":"أمال","g":"أنثى","d":"2011-03-27"},{"i":"1001244100001800","l":"العزيزي","f":"خالد سيف الدين","g":"ذكر","d":"2012-01-02"},{"i":"1101244100177400","l":"بوجلة","f":"علياء","g":"أنثى","d":"2012-02-27"},{"i":"1001244040088500","l":"مير","f":"أحمد ياسين","g":"ذكر","d":"2012-02-29"},{"i":"1001044020218000","l":"مهوشي","f":"أسامة","g":"ذكر","d":"2010-07-18"},{"i":"1000744010343000","l":"زروقي","f":"ريان","g":"ذكر","d":"2007-09-03"},{"i":"1101244040144200","l":"بلقاسمي","f":"دعاء","g":"أنثى","d":"2012-04-13"},{"i":"1000844010076500","l":"غازي","f":"نور الدين","g":"ذكر","d":"2008-02-27"},{"i":"1101142080088200","l":"بونجار","f":"رتيل","g":"أنثى","d":"2011-03-18"},{"i":"1101144100245900","l":"روابة","f":"سامية","g":"أنثى","d":"2011-12-01"},{"i":"1001244100078100","l":"رحموني","f":"عبد الرحمن","g":"ذكر","d":"2012-03-31"},{"i":"1001002010241900","l":"فارح","f":"محمد","g":"ذكر","d":"2010-04-06"},{"i":"1001244100019700","l":"مداوي","f":"محمد","g":"ذكر","d":"2012-01-21"},{"i":"1001144100108200","l":"زغو","f":"خليل","g":"ذكر","d":"2011-05-24"},{"i":"1001044100192700","l":"بورصاص","f":"عبد المؤمن","g":"ذكر","d":"2010-08-10"},{"i":"1000944040262300","l":"علي رحماني","f":"حمزة","g":"ذكر","d":"2009-08-16"},{"i":"1101144100060700","l":"قدراوي","f":"سندس","g":"أنثى","d":"2011-03-21"},{"i":"1000902010454000","l":"مرابط","f":"علي سيف الدين","g":"ذكر","d":"2009-07-20"},{"i":"1101144100005500","l":"خرشاوي","f":"فاطمة الزهراء","g":"أنثى","d":"2011-01-06"},{"i":"1001144040137000","l":"بوزيان الرحماني","f":"ياسين","g":"ذكر","d":"2011-05-22"},{"i":"1101144100104900","l":"هناوي","f":"ريتاج","g":"أنثى","d":"2011-05-19"},{"i":"1001102010724500","l":"قايش","f":"آدم","g":"ذكر","d":"2011-09-10"},{"i":"1001144040124400","l":"مجاهري","f":"إلياس","g":"ذكر","d":"2011-05-10"},{"i":"1101029310208300","l":"زياني","f":"شروق","g":"أنثى","d":"2010-10-01"},{"i":"1001102010586800","l":"مرهوني","f":"هيثم","g":"ذكر","d":"2011-07-30"},{"i":"1001144010280300","l":"خداش","f":"محمد","g":"ذكر","d":"2011-05-11"},{"i":"1001144100019400","l":"علي موسى","f":"زكرياء","g":"ذكر","d":"2011-01-26"},{"i":"1101144100149100","l":"بوجلة","f":"إيمان","g":"أنثى","d":"2011-07-23"},{"i":"1001144010430200","l":"صباطي","f":"إسحاق","g":"ذكر","d":"2011-07-22"},{"i":"1001144020203700","l":"علالي","f":"محمد رياض","g":"ذكر","d":"2011-10-29"}]},{"level":"أولى","field":"جدع مشترك علوم وتكنولوجيا","section":"6","students":[{"i":"1101144100244600","l":"مهوشي","f":"مريم","g":"أنثى","d":"2011-11-29"},{"i":"1101144100211900","l":"حوامدي","f":"اناس","g":"أنثى","d":"2011-10-15"},{"i":"1101144010022600","l":"معمر قوادري","f":"هبة الله","g":"أنثى","d":"2011-01-11"},{"i":"1000828020282400","l":"بن عبيلة","f":"محمد جواد","g":"ذكر","d":"2008-11-26"},{"i":"1401144010080700","l":"سحنوني","f":"يونس","g":"ذكر","d":"2011-02-09"},{"i":"1000944010343100","l":"ريبوح","f":"عبد المالك","g":"ذكر","d":"2009-12-07"},{"i":"1101044100009500","l":"مقشوش","f":"نورة","g":"أنثى","d":"2010-01-11"},{"i":"1101144100013200","l":"كابش","f":"أميمة","g":"أنثى","d":"2011-01-20"},{"i":"1101244100034900","l":"لعمش","f":"نائلة","g":"أنثى","d":"2012-02-12"},{"i":"1101144100059800","l":"مطرفي","f":"فايزة","g":"أنثى","d":"2011-03-20"},{"i":"1101116010275300","l":"زيتون","f":"كوثر","g":"أنثى","d":"2011-04-11"},{"i":"1101122010738200","l":"بن حاج جيلالي مقراوى","f":"أسماء","g":"أنثى","d":"2011-08-28"},{"i":"1000844010486900","l":"حياوي","f":"محمد امين","g":"ذكر","d":"2008-11-13"},{"i":"1001002010905100","l":"بوجلة","f":"عبدالمومن","g":"ذكر","d":"2010-11-20"},{"i":"1101144100051600","l":"علالي","f":"إيمان","g":"أنثى","d":"2011-03-07"},{"i":"1000944100271000","l":"دنداوي","f":"رياض","g":"ذكر","d":"2009-10-06"},{"i":"1101144010342000","l":"شكيكن","f":"مرام","g":"أنثى","d":"2011-06-13"},{"i":"1000944100166200","l":"زحافي","f":"رمزي","g":"ذكر","d":"2009-07-16"},{"i":"1001044100274700","l":"مول الواد","f":"آدم","g":"ذكر","d":"2010-11-02"},{"i":"1101144100127000","l":"بودواني","f":"كوثر","g":"أنثى","d":"2011-06-23"},{"i":"1001144100147000","l":"جواهري","f":"آدم","g":"ذكر","d":"2011-07-20"},{"i":"1000944100327100","l":"قدراوي","f":"محمد عبد الإله","g":"ذكر","d":"2009-11-25"},{"i":"1000944350000500","l":"زبير","f":"عبد القادر","g":"ذكر","d":"2009-04-30"},{"i":"1101144010589800","l":"بلخيرة","f":"إيناس","g":"أنثى","d":"2011-09-27"},{"i":"1000844010559700","l":"بونازف","f":"إسلام","g":"ذكر","d":"2008-12-28"},{"i":"1101144040280500","l":"عطاء الله","f":"فاطمة الزهراء","g":"أنثى","d":"2011-08-17"},{"i":"1101144100168000","l":"بن شاشو","f":"إبتهال","g":"أنثى","d":"2011-08-18"},{"i":"1001044100064500","l":"رحموني","f":"منذر","g":"ذكر","d":"2010-03-09"}]},{"level":"ثالثة","field":"آداب وفلسفة","section":"1","students":[{"i":"1100944100075000","l":"برياحي","f":"ملاك","g":"أنثى","d":"2009-04-23"},{"i":"1000938010141100","l":"عكروت","f":"احمد","g":"ذكر","d":"2009-06-13"},{"i":"1100944100112300","l":"يحياوي","f":"أسماء","g":"أنثى","d":"2009-06-02"},{"i":"1001044100083200","l":"مهود","f":"ضيف الرحمن","g":"ذكر","d":"2010-03-30"},{"i":"1100944100000500","l":"بوشاقور رحماني","f":"إبتهال","g":"أنثى","d":"2009-01-02"},{"i":"1000802010190200","l":"مرابط","f":"عبد الباسط","g":"ذكر","d":"2008-03-25"},{"i":"1100644100088600","l":"حشود","f":"وفاء","g":"أنثى","d":"2006-05-07"},{"i":"0300644100411400","l":"عيساوي","f":"نادية","g":"أنثى","d":"2006-12-31"},{"i":"1100644100220100","l":"سبوح","f":"سارة","g":"أنثى","d":"2006-10-18"},{"i":"1100744100143300","l":"كيس","f":"دعاء","g":"أنثى","d":"2007-06-20"},{"i":"1100944040409600","l":"بنكة","f":"حليمة","g":"أنثى","d":"2009-12-12"},{"i":"1100738010098500","l":"صادق","f":"هديل هاجر","g":"أنثى","d":"2007-05-05"},{"i":"1100844100125800","l":"العزيزي","f":"فرح","g":"أنثى","d":"2008-06-14"},{"i":"1100744100281500","l":"ينجاج","f":"حورية","g":"أنثى","d":"2007-12-31"},{"i":"1100744100159000","l":"كناش","f":"اية","g":"أنثى","d":"2007-07-07"},{"i":"1100844100110800","l":"خير","f":"هناء","g":"أنثى","d":"2008-06-01"},{"i":"1100844100087700","l":"حسين","f":"شيماء","g":"أنثى","d":"2008-05-02"},{"i":"1100844100174800","l":"بلخوص","f":"ندى","g":"أنثى","d":"2008-08-03"},{"i":"1000944100075400","l":"جواهري","f":"محمد","g":"ذكر","d":"2009-04-25"},{"i":"1100844100174900","l":"بلخوص","f":"هدى","g":"أنثى","d":"2008-08-03"},{"i":"1000944020389700","l":"عرباوي","f":"صهيب","g":"ذكر","d":"2009-10-10"},{"i":"1100744100228400","l":"حشود","f":"مروى","g":"أنثى","d":"2007-09-30"},{"i":"1100844010398300","l":"العزيزي","f":"سلسبيل","g":"أنثى","d":"2008-09-19"},{"i":"1000844010365200","l":"بونجار","f":"محمد عدنان","g":"ذكر","d":"2008-09-03"},{"i":"1100944110084100","l":"شكيكن","f":"أمينة","g":"أنثى","d":"2009-11-10"},{"i":"1100944110063500","l":"بورادو","f":"الاء","g":"أنثى","d":"2009-08-26"},{"i":"1100844010308600","l":"أوفة","f":"نهاد","g":"أنثى","d":"2008-08-02"}]},{"level":"ثالثة","field":"آداب وفلسفة","section":"2","students":[{"i":"1100744100224000","l":"عزالة","f":"ندى","g":"أنثى","d":"2007-09-25"},{"i":"1100744100272200","l":"مداوي","f":"أحلام","g":"أنثى","d":"2007-12-10"},{"i":"1100744100188500","l":"حمر العين","f":"مروى","g":"أنثى","d":"2007-08-20"},{"i":"1100844100292400","l":"مهود","f":"صبرينة","g":"أنثى","d":"2008-12-10"},{"i":"1100944100235700","l":"بلمسكين","f":"خلود","g":"أنثى","d":"2009-09-10"},{"i":"1100844100179700","l":"موطرفي","f":"أية","g":"أنثى","d":"2008-08-05"},{"i":"1100944100295500","l":"رحيم","f":"هاجر","g":"أنثى","d":"2009-10-24"},{"i":"1100944010222100","l":"فارح","f":"رحاب","g":"أنثى","d":"2009-07-29"},{"i":"1100702010855200","l":"بسايح","f":"دنيا","g":"أنثى","d":"2007-12-31"},{"i":"1000844010520400","l":"ينجاج","f":"محمد","g":"ذكر","d":"2008-12-05"},{"i":"1100544100016800","l":"عبدات","f":"شيماء","g":"أنثى","d":"2005-02-20"},{"i":"1100744010120400","l":"طرفي","f":"آية","g":"أنثى","d":"2007-05-03"},{"i":"1100944100355000","l":"بن عثمان","f":"أسيا","g":"أنثى","d":"2009-12-29"},{"i":"1100844010209000","l":"شعيبي","f":"فتيحة","g":"أنثى","d":"2008-05-28"},{"i":"1100944020189100","l":"عمراني","f":"هديل","g":"أنثى","d":"2009-05-31"},{"i":"1000644100089900","l":"صفوان","f":"عبد الحميد","g":"ذكر","d":"2006-05-10"},{"i":"1000844100532700","l":"سوداني","f":"عبدالله","g":"ذكر","d":"2008-12-11"},{"i":"1101044100065700","l":"رايب","f":"اماني","g":"أنثى","d":"2010-03-12"},{"i":"1100744340002800","l":"لهوازي","f":"ليلى","g":"أنثى","d":"2007-03-03"},{"i":"1300909070032400","l":"شعيبي","f":"دعاء","g":"أنثى","d":"2009-07-20"},{"i":"1100744100189700","l":"خداش","f":"ليلى","g":"أنثى","d":"2007-08-22"},{"i":"1100944100188300","l":"زبير","f":"سلسبيل","g":"أنثى","d":"2009-08-06"},{"i":"1100644010142000","l":"بونازف","f":"دعاء","g":"أنثى","d":"2006-04-19"},{"i":"1100744040019900","l":"لعبداوي","f":"ليلى","g":"أنثى","d":"2007-01-17"},{"i":"1300944010356700","l":"شبلي","f":"وسام","g":"أنثى","d":"2009-12-22"},{"i":"1100644100081000","l":"رحماني","f":"فضيلة","g":"أنثى","d":"2006-04-26"},{"i":"1100744100011800","l":"شافعي","f":"إيمان","g":"أنثى","d":"2007-01-13"},{"i":"1100844100063000","l":"بنكة","f":"فردوس","g":"أنثى","d":"2008-03-29"},{"i":"1100644100120300","l":"ينجاج","f":"حفصة","g":"أنثى","d":"2006-06-19"},{"i":"1100744100224100","l":"بوسعيدن","f":"غنية","g":"أنثى","d":"2007-09-25"}]},{"level":"ثالثة","field":"تسيير واقتصاد","section":"1","students":[{"i":"1000744010525400","l":"بودينار","f":"عمر","g":"ذكر","d":"2007-12-21"},{"i":"1100802010295500","l":"مزيان","f":"توبة","g":"أنثى","d":"2008-05-04"},{"i":"1000744100175700","l":"لومي","f":"بلال","g":"ذكر","d":"2007-08-04"},{"i":"1000644040243100","l":"خليفي","f":"محفوظ","g":"ذكر","d":"2006-10-13"},{"i":"1100744100220600","l":"طواهري","f":"نور الهدى","g":"أنثى","d":"2007-09-20"},{"i":"1000744100159800","l":"بركاني","f":"عبد الرحمن","g":"ذكر","d":"2007-07-10"},{"i":"1000944100146000","l":"بوجلة","f":"خير الدين","g":"ذكر","d":"2009-06-30"},{"i":"1000844010152200","l":"شقاليل","f":"محمد نذير","g":"ذكر","d":"2008-04-24"},{"i":"1000744100103500","l":"العزيزي","f":"أبوبكر","g":"ذكر","d":"2007-05-07"},{"i":"1300744100005200","l":"حباس","f":"غنية","g":"أنثى","d":"2007-01-07"},{"i":"1000944100305900","l":"زرفاوي","f":"هناء","g":"أنثى","d":"2009-11-03"},{"i":"1000944040307300","l":"بوجمعة","f":"أحمد نور الإسلام","g":"ذكر","d":"2009-09-16"},{"i":"1000944040234100","l":"بن زقان","f":"إبراهيم خليل","g":"ذكر","d":"2009-07-26"},{"i":"1100744010098900","l":"بكوش","f":"شروق","g":"أنثى","d":"2007-04-17"},{"i":"1100644100163600","l":"عبد السلام","f":"حنان","g":"أنثى","d":"2006-08-13"},{"i":"1001044100022400","l":"بن عزة","f":"بن سعيد","g":"ذكر","d":"2010-01-25"},{"i":"1100844100086400","l":"زروال","f":"نور الهدى","g":"أنثى","d":"2008-05-01"},{"i":"1000844100287400","l":"جعدوني","f":"عبد الصمد","g":"ذكر","d":"2008-12-01"},{"i":"1000844100253800","l":"حسين","f":"أحمد","g":"ذكر","d":"2008-10-24"},{"i":"1000844100252700","l":"مير","f":"علاء الدين","g":"ذكر","d":"2008-10-22"},{"i":"1101044100004900","l":"عبد الله محجوبي","f":"منى","g":"أنثى","d":"2010-01-07"},{"i":"1100944340002600","l":"جعدوني","f":"سعيدة","g":"أنثى","d":"2009-05-02"},{"i":"1000844100045500","l":"بن موسى رحماني","f":"عبد الحميد","g":"ذكر","d":"2008-02-02"},{"i":"1101044100021700","l":"بغلال","f":"ملاك","g":"أنثى","d":"2010-01-23"},{"i":"1000944100325500","l":"زهر","f":"إدريس","g":"ذكر","d":"2009-11-23"},{"i":"1000844100185500","l":"خويدمي","f":"عبد الهادي","g":"ذكر","d":"2008-08-11"},{"i":"1100944100160300","l":"عوادي","f":"إخلاص","g":"أنثى","d":"2009-04-21"},{"i":"1000944100008900","l":"بلخيرة","f":"ورياش","g":"ذكر","d":"2009-01-14"}]},{"level":"ثالثة","field":"تقني رياضي","section":"1","students":[{"i":"1000944100347700","l":"العزيزي","f":"محمد نذير","g":"ذكر","d":"2009-12-19"},{"i":"1000702010513700","l":"آيت وعراب","f":"الحسين","g":"ذكر","d":"2007-08-05"},{"i":"1001044100040600","l":"رايب","f":"ايوب","g":"ذكر","d":"2010-02-13"},{"i":"1101044100027300","l":"عبوش","f":"أنفال","g":"أنثى","d":"2010-01-30"},{"i":"1101044100020700","l":"بكوش","f":"رحاب","g":"أنثى","d":"2010-01-21"},{"i":"1000844010526200","l":"دين","f":"عبد الهادي","g":"ذكر","d":"2008-12-08"},{"i":"1000844010186100","l":"حايد","f":"عبد الرحمن","g":"ذكر","d":"2008-05-15"},{"i":"1000944020092100","l":"بوبكر","f":"حسين","g":"ذكر","d":"2009-04-11"},{"i":"1000844100085700","l":"طراشي","f":"عبد الرحمن","g":"ذكر","d":"2008-04-30"},{"i":"1000844100024200","l":"عمران","f":"سيف الإسلام","g":"ذكر","d":"2008-02-05"},{"i":"1000944040133600","l":"بن شاشوة","f":"ايوب","g":"ذكر","d":"2009-05-09"},{"i":"1000944100192900","l":"شكيكن","f":"فراس","g":"ذكر","d":"2009-08-09"},{"i":"1000944100193000","l":"العزيزي","f":"محمد","g":"ذكر","d":"2009-08-09"},{"i":"1000844010545700","l":"زروقي","f":"رياض","g":"ذكر","d":"2008-12-19"},{"i":"1000844100232100","l":"دعاس","f":"محمد ريان","g":"ذكر","d":"2008-10-01"},{"i":"1000844100100000","l":"غداوية","f":"محمد عبد الجليل","g":"ذكر","d":"2008-05-22"},{"i":"1100844010533600","l":"بلعيد عقيل","f":"اخلاص","g":"أنثى","d":"2008-12-11"},{"i":"1000844110043700","l":"سلاماني","f":"أيوب","g":"ذكر","d":"2008-06-02"},{"i":"1000944020292100","l":"بوجلة","f":"عبد المنعم","g":"ذكر","d":"2009-08-14"},{"i":"1100744100206300","l":"بطاش","f":"دعاء","g":"أنثى","d":"2007-09-05"},{"i":"1100844100264800","l":"مداوي","f":"شيماء","g":"أنثى","d":"2008-11-06"},{"i":"1100844100287200","l":"نجاري","f":"جميلة","g":"أنثى","d":"2008-12-01"}]},{"level":"ثالثة","field":"علوم تجريبية","section":"1","students":[{"i":"1100844100053300","l":"بوجلة","f":"فاطمة الزهراء","g":"أنثى","d":"2008-03-13"},{"i":"1000944100160900","l":"سلاوي","f":"إسلام","g":"ذكر","d":"2009-07-12"},{"i":"1000844100281400","l":"قويدر بن براهيم","f":"محمد","g":"ذكر","d":"2008-07-14"},{"i":"1000909010796100","l":"مهود","f":"محمد زكريا","g":"ذكر","d":"2009-08-15"},{"i":"1000944100174800","l":"غالم","f":"معتز بالله عبد الباسط","g":"ذكر","d":"2009-07-23"},{"i":"1000844100279600","l":"دغبوب","f":"أيمن","g":"ذكر","d":"2008-11-22"},{"i":"1000844100226300","l":"بودواني","f":"محمد","g":"ذكر","d":"2008-09-23"},{"i":"1100944100022800","l":"علالي","f":"فريال","g":"أنثى","d":"2009-02-08"},{"i":"1000944100129500","l":"مكيد","f":"أسامة","g":"ذكر","d":"2009-06-15"},{"i":"1100844010038500","l":"زرفاوي","f":"فاطمة","g":"أنثى","d":"2008-01-29"},{"i":"1100844010154000","l":"بوجلة","f":"مروة","g":"أنثى","d":"2008-04-26"},{"i":"1000844010222600","l":"احمد بن يحي","f":"عبد المعين","g":"ذكر","d":"2008-06-05"},{"i":"1100844010154700","l":"غازي","f":"نبيلة","g":"أنثى","d":"2008-04-26"},{"i":"1100844100128900","l":"وردان","f":"إسراء","g":"أنثى","d":"2008-06-20"},{"i":"1000944100045000","l":"غلاب","f":"صهيب","g":"ذكر","d":"2009-03-11"},{"i":"1100844100166000","l":"بن موسى رحماني","f":"خيرة","g":"أنثى","d":"2008-07-23"},{"i":"1100802290051600","l":"دبوخ","f":"حنان","g":"أنثى","d":"2008-08-07"},{"i":"1100944010254100","l":"ازيان","f":"دعاء","g":"أنثى","d":"2009-09-13"},{"i":"1100844110057200","l":"مير","f":"تسنيم","g":"أنثى","d":"2008-07-22"},{"i":"1101044100030400","l":"دويسي","f":"شهرزاد","g":"أنثى","d":"2010-02-02"},{"i":"1100902010359700","l":"بوغصمار","f":"أماني","g":"أنثى","d":"2009-06-09"},{"i":"1100944010020800","l":"بن شرقي","f":"ملاك","g":"أنثى","d":"2009-01-12"},{"i":"1100844100130900","l":"عبد الله محجوبي","f":"هبة","g":"أنثى","d":"2008-06-22"},{"i":"1101044100058900","l":"ينجاج","f":"ياسمين","g":"أنثى","d":"2010-03-02"},{"i":"1100944100161800","l":"مخطاري","f":"دعاء","g":"أنثى","d":"2009-07-13"},{"i":"1001044020040500","l":"طراشي","f":"جمال الدين","g":"ذكر","d":"2010-02-01"},{"i":"1100944100038400","l":"بن ساحة","f":"أمينة","g":"أنثى","d":"2009-03-04"},{"i":"1001044100159800","l":"شراحيل","f":"اسلام","g":"ذكر","d":"2010-07-10"},{"i":"1100744010372900","l":"بن شاشوة","f":"لينة","g":"أنثى","d":"2007-09-21"},{"i":"1000944100296100","l":"صديق بوزينة","f":"عبد الرؤوف","g":"ذكر","d":"2009-10-24"},{"i":"1101044020013100","l":"بكوش","f":"سلسبيل","g":"أنثى","d":"2010-01-12"},{"i":"1100944100341400","l":"لعبداوي","f":"نزيهة","g":"أنثى","d":"2009-12-13"},{"i":"1100944100228900","l":"بوجلة","f":"اسيل","g":"أنثى","d":"2009-09-06"},{"i":"1100944100022600","l":"علالي","f":"فرح","g":"أنثى","d":"2009-02-06"},{"i":"1100744010402900","l":"شعيبي","f":"منال","g":"أنثى","d":"2007-10-08"}]},{"level":"ثالثة","field":"علوم تجريبية","section":"2","students":[{"i":"1000902010337500","l":"كراري","f":"سفيان","g":"ذكر","d":"2009-05-28"},{"i":"1100944100111400","l":"رقاد","f":"شهرزاد","g":"أنثى","d":"2009-05-31"},{"i":"1100944100092200","l":"أحمد رحماني","f":"ملاك","g":"أنثى","d":"2009-05-16"},{"i":"1000744100270000","l":"غداب","f":"صلاح الدين","g":"ذكر","d":"2007-12-05"},{"i":"1000944010157600","l":"غداوية","f":"منصف","g":"ذكر","d":"2009-04-17"},{"i":"1100944100066300","l":"بوجلة","f":"نور الهدى","g":"أنثى","d":"2009-04-13"},{"i":"1101016090088800","l":"بلقاسم كرمي","f":"مريم","g":"أنثى","d":"2010-01-26"},{"i":"1100844100101100","l":"قدراوي","f":"نهاد","g":"أنثى","d":"2008-05-24"},{"i":"1000902010191300","l":"زغو","f":"أنس","g":"ذكر","d":"2009-03-24"},{"i":"1100944100139600","l":"زوخ","f":"سوسن","g":"أنثى","d":"2009-06-24"},{"i":"1100944100209500","l":"خروفي","f":"سيرين","g":"أنثى","d":"2009-08-24"},{"i":"1100844010218700","l":"مقدش","f":"روعة","g":"أنثى","d":"2008-06-02"},{"i":"1100944100330900","l":"قادوم","f":"سعيدة","g":"أنثى","d":"2009-11-29"},{"i":"1000831110012400","l":"قضاي","f":"محمد عبد الهادي","g":"ذكر","d":"2008-06-18"},{"i":"1101044100054000","l":"عطاء الله","f":"شهرزاد","g":"أنثى","d":"2010-02-26"},{"i":"1100844100000200","l":"دنداوي","f":"اية","g":"أنثى","d":"2008-01-01"},{"i":"1100944100172300","l":"بوجلة","f":"إخلاص","g":"أنثى","d":"2009-07-21"},{"i":"1100944100224200","l":"مهبالي","f":"رتيبة","g":"أنثى","d":"2009-09-03"},{"i":"1100944100157400","l":"شافعي","f":"سارة","g":"أنثى","d":"2009-07-08"},{"i":"1100944100303300","l":"بن الشيخ","f":"كوثر","g":"أنثى","d":"2009-11-02"},{"i":"1100944040034300","l":"ضامن","f":"غيداء","g":"أنثى","d":"2009-02-04"},{"i":"1000944040211000","l":"رحيم","f":"يونس","g":"ذكر","d":"2009-07-11"},{"i":"1000944040111000","l":"خويدمي","f":"بوعبد الله","g":"ذكر","d":"2009-04-21"},{"i":"1100844100179900","l":"بولنوار","f":"فاطمة الزهراء","g":"أنثى","d":"2008-08-05"},{"i":"1001044020024600","l":"لعبداوي","f":"نذير","g":"ذكر","d":"2010-01-23"},{"i":"1000944100151800","l":"قديد","f":"عبد الرحمن","g":"ذكر","d":"2009-07-04"},{"i":"1000944100330200","l":"بن موسى رحماني","f":"عصام","g":"ذكر","d":"2009-11-27"},{"i":"1100744010202300","l":"زرفاوي","f":"فاطمة الزهراء","g":"أنثى","d":"2007-06-16"},{"i":"1100944100022000","l":"العزيزي","f":"تسنيم","g":"أنثى","d":"2009-02-07"},{"i":"1001044040084100","l":"بن حركات","f":"نافع","g":"ذكر","d":"2010-03-12"},{"i":"1100944010306200","l":"بناني","f":"أماني","g":"أنثى","d":"2009-10-30"},{"i":"1000944100253400","l":"لعبداوي","f":"محمد","g":"ذكر","d":"2009-09-22"}]},{"level":"ثالثة","field":"علوم تجريبية","section":"3","students":[{"i":"1100944010089900","l":"رايب","f":"أية","g":"أنثى","d":"2009-02-21"},{"i":"1000744100110000","l":"مداوي","f":"فؤاد","g":"ذكر","d":"2007-05-14"},{"i":"1100809010419300","l":"أحمد بن يحي","f":"عبلة","g":"أنثى","d":"2008-05-07"},{"i":"1100844100299600","l":"عبد السلام","f":"نور الهدى","g":"أنثى","d":"2008-12-23"},{"i":"1100844100212900","l":"ماحي","f":"بسملة","g":"أنثى","d":"2008-09-06"},{"i":"1101044100025500","l":"مهوشي","f":"إيمان","g":"أنثى","d":"2010-01-27"},{"i":"1000844100156000","l":"حجومي","f":"زكرياء","g":"ذكر","d":"2008-07-12"},{"i":"1100844010391800","l":"حجيمي","f":"سعيدة","g":"أنثى","d":"2008-09-16"},{"i":"1000844100110200","l":"رايب","f":"صهيب","g":"ذكر","d":"2008-06-01"},{"i":"1100944100106900","l":"رافعي","f":"خلود","g":"أنثى","d":"2009-05-27"},{"i":"1101044100049200","l":"غالم","f":"سمية","g":"أنثى","d":"2010-02-22"},{"i":"1000744010168500","l":"رحموني","f":"مقبل","g":"ذكر","d":"2007-06-01"},{"i":"1000944100282700","l":"شكيكن","f":"عماد الدين","g":"ذكر","d":"2009-10-14"},{"i":"1000744100044700","l":"بن موسى رحماني","f":"ياسر","g":"ذكر","d":"2007-02-16"},{"i":"1100944100067900","l":"مداوي","f":"أوميمة","g":"أنثى","d":"2009-04-15"},{"i":"1100844100077100","l":"زنيني","f":"وصال","g":"أنثى","d":"2008-04-18"},{"i":"1100844100125700","l":"مطماطي","f":"فضيلة شريفة","g":"أنثى","d":"2008-06-14"},{"i":"1100944100083100","l":"رريب الله","f":"فاطمة الزهراء","g":"أنثى","d":"2009-05-05"},{"i":"1100944100037700","l":"مخطاري","f":"إيمان","g":"أنثى","d":"2009-03-02"},{"i":"1000944010265000","l":"أكزيز","f":"هشام","g":"ذكر","d":"2009-09-23"},{"i":"1100944100126700","l":"عتبة بن عتبة","f":"دعاء","g":"أنثى","d":"2009-06-12"},{"i":"1100544100076500","l":"قندوزي","f":"إسمهان","g":"أنثى","d":"2005-09-04"},{"i":"1100709070082800","l":"بركاني","f":"سارة","g":"أنثى","d":"2007-12-23"},{"i":"1100744100191800","l":"عتابي","f":"اية","g":"أنثى","d":"2007-06-12"},{"i":"1100744100273400","l":"جواهر","f":"عائشة","g":"أنثى","d":"2007-12-13"},{"i":"1100714010439300","l":"أيت أعمر مزيان","f":"رؤى","g":"أنثى","d":"2007-07-20"}]},{"level":"ثالثة","field":"لغات أجنبية","section":"1","students":[{"i":"1100944100376800","l":"قليل","f":"رؤية","g":"أنثى","d":"2009-06-17"},{"i":"1100944010313500","l":"قاضي","f":"مروة","g":"أنثى","d":"2009-11-05"},{"i":"1100906390113800","l":"غزالة","f":"إيمان","g":"أنثى","d":"2009-08-02"},{"i":"1100944020085600","l":"بن شاشوة","f":"فاطمة الزهراء","g":"أنثى","d":"2009-04-06"},{"i":"1100902010449100","l":"كحلي","f":"ملاك","g":"أنثى","d":"2009-07-16"},{"i":"1100944010283300","l":"ثلجون","f":"نرمين","g":"أنثى","d":"2009-10-11"},{"i":"1100902010619600","l":"عبد الله محجوبي","f":"مريم","g":"أنثى","d":"2009-09-12"},{"i":"1100844100255800","l":"شعبان شاوش","f":"حنان","g":"أنثى","d":"2008-10-27"},{"i":"1100844100179300","l":"سحنون","f":"أميمة","g":"أنثى","d":"2008-08-05"},{"i":"1100902290043000","l":"بن الشيخ","f":"ألاء","g":"أنثى","d":"2009-07-15"},{"i":"1100944350000600","l":"حياوي","f":"أنفال","g":"أنثى","d":"2009-04-29"},{"i":"1100844100238700","l":"الزدامي","f":"فردوس","g":"أنثى","d":"2008-10-08"},{"i":"1100744010297600","l":"بن حاج جيلالي","f":"صفاء","g":"أنثى","d":"2007-08-10"},{"i":"1100944020427300","l":"لحواطي","f":"خديجة","g":"أنثى","d":"2009-11-15"},{"i":"1101044100146700","l":"مجامعية","f":"ريتاج","g":"أنثى","d":"2010-06-21"},{"i":"1100744100238600","l":"مولودي","f":"شيماء","g":"أنثى","d":"2007-10-14"},{"i":"1101044100009700","l":"بعاج","f":"إيمان","g":"أنثى","d":"2010-01-11"},{"i":"1100944100169000","l":"حداد","f":"شمس","g":"أنثى","d":"2009-07-18"},{"i":"1100944110083300","l":"دراوي","f":"وداد","g":"أنثى","d":"2009-11-08"},{"i":"1100944100005900","l":"بن حركات","f":"مارية","g":"أنثى","d":"2009-01-11"},{"i":"1000844010562000","l":"قادوش","f":"فارس","g":"ذكر","d":"2008-12-29"},{"i":"1100944100289800","l":"بطين","f":"رحمة","g":"أنثى","d":"2009-10-18"},{"i":"1101044040009400","l":"بن طيفور","f":"عائشة","g":"أنثى","d":"2010-01-07"},{"i":"1100702040059600","l":"تارب","f":"إبتهال","g":"أنثى","d":"2007-12-03"},{"i":"1100944100304200","l":"شوط","f":"ماريا","g":"أنثى","d":"2009-11-02"},{"i":"1100944100328100","l":"غداوية","f":"سلسبيل","g":"أنثى","d":"2009-11-25"},{"i":"1100944100328300","l":"مير","f":"سندس","g":"أنثى","d":"2009-11-26"}]},{"level":"ثانية","field":"آداب وفلسفة","section":"1","students":[{"i":"1100844100120500","l":"عميري","f":"مروى","g":"أنثى","d":"2008-06-11"},{"i":"1100844100226600","l":"بن حركات","f":"حياة","g":"أنثى","d":"2008-09-24"},{"i":"1100844100147800","l":"جلولي","f":"أسماء","g":"أنثى","d":"2008-07-06"},{"i":"1301044100122600","l":"صادق","f":"منار","g":"أنثى","d":"2010-05-18"},{"i":"1100844100154200","l":"زان","f":"لميس","g":"أنثى","d":"2008-07-10"},{"i":"1101044100185500","l":"معمر قوادري","f":"كوثر","g":"أنثى","d":"2010-08-03"},{"i":"1100944100334300","l":"حساني","f":"آية","g":"أنثى","d":"2009-12-03"},{"i":"1101044100091300","l":"زروال","f":"رفيدة","g":"أنثى","d":"2010-04-09"},{"i":"1100944100137100","l":"سحالي","f":"رحمة","g":"أنثى","d":"2009-06-22"},{"i":"1101144340026200","l":"عزوز","f":"اية","g":"أنثى","d":"2011-01-13"},{"i":"1100944100068900","l":"مخطاري","f":"زينب","g":"أنثى","d":"2009-04-17"},{"i":"1101044010407300","l":"مول الواد","f":"فتحية","g":"أنثى","d":"2010-10-17"},{"i":"1100944010346800","l":"بورصاص","f":"أسماء","g":"أنثى","d":"2009-09-14"},{"i":"1100944010141700","l":"مقشوش","f":"سامية","g":"أنثى","d":"2009-03-27"},{"i":"1101044100010700","l":"روابة","f":"دعاء","g":"أنثى","d":"2010-01-11"},{"i":"1101044100180300","l":"حاي","f":"لمياء","g":"أنثى","d":"2010-07-29"},{"i":"1100744100197900","l":"تهامي","f":"أميرة","g":"أنثى","d":"2007-08-29"},{"i":"1100744100124400","l":"نادهي","f":"لبنة","g":"أنثى","d":"2007-05-30"},{"i":"1000844100213600","l":"قادري","f":"عصام","g":"ذكر","d":"2008-09-07"},{"i":"1100744100125900","l":"العبداوي","f":"وسيلة","g":"أنثى","d":"2007-06-04"},{"i":"1000844010483000","l":"بوزيان رحماني","f":"فيصل","g":"ذكر","d":"2008-11-10"},{"i":"1000944040347400","l":"زروال","f":"محمد إسلام","g":"ذكر","d":"2009-10-22"},{"i":"1001044100100600","l":"عطاء الله","f":"كريم","g":"ذكر","d":"2010-04-17"},{"i":"1101044100094300","l":"صباعي","f":"دعاء","g":"أنثى","d":"2010-04-13"},{"i":"1000844010476200","l":"طرفي","f":"ايوب","g":"ذكر","d":"2008-08-21"},{"i":"1001044100208300","l":"بن حاجة","f":"نسيم","g":"ذكر","d":"2010-08-22"},{"i":"0300744100411500","l":"عيساوي","f":"نسيمة","g":"أنثى","d":"2007-12-31"},{"i":"1000844100212500","l":"فشال","f":"إلياس","g":"ذكر","d":"2008-09-04"},{"i":"1001044040396300","l":"قراوشي","f":"عبد الرحمن","g":"ذكر","d":"2010-09-28"},{"i":"1100944100238400","l":"عمراني","f":"فيروز","g":"أنثى","d":"2009-09-13"},{"i":"1100744010263000","l":"عمراني","f":"إنصاف","g":"أنثى","d":"2007-07-24"}]},{"level":"ثانية","field":"آداب وفلسفة","section":"2","students":[{"i":"1100944100148100","l":"دويسي","f":"مروى","g":"أنثى","d":"2009-06-30"},{"i":"1101044040377100","l":"شكيكن","f":"وئام","g":"أنثى","d":"2010-09-19"},{"i":"1101102010742500","l":"التلباني","f":"أمينة ياسمين","g":"أنثى","d":"2011-09-14"},{"i":"1000844100327100","l":"بوشاقور الرحماني","f":"جعفر","g":"ذكر","d":"2008-09-12"},{"i":"1100944100171800","l":"مقشوش","f":"ليندة","g":"أنثى","d":"2009-07-20"},{"i":"1101044100116100","l":"بن عبيلة","f":"آمنة","g":"أنثى","d":"2010-05-10"},{"i":"1100944100094100","l":"غالم","f":"قطر الندى","g":"أنثى","d":"2009-05-17"},{"i":"1101138040015800","l":"شايم","f":"سمية","g":"أنثى","d":"2011-12-29"},{"i":"1100944100010600","l":"مزاري","f":"حورية","g":"أنثى","d":"2009-01-17"},{"i":"1001044010434500","l":"فداق","f":"عبد المنعم","g":"ذكر","d":"2010-10-28"},{"i":"1100944100045800","l":"سعداوي","f":"حنان","g":"أنثى","d":"2009-03-12"},{"i":"1101044100170800","l":"حشود","f":"سرين","g":"أنثى","d":"2010-07-20"},{"i":"1100944010361200","l":"بن موسى رحماني","f":"سيرين","g":"أنثى","d":"2009-12-26"},{"i":"1000944100183700","l":"بن حركات","f":"إياد","g":"ذكر","d":"2009-08-01"},{"i":"1101044100126300","l":"بن شعيب","f":"قطر الندى","g":"أنثى","d":"2010-05-23"},{"i":"1100844100239800","l":"حوامدي","f":"فريال","g":"أنثى","d":"2008-10-08"},{"i":"1101044100117700","l":"بن موسى رحماني","f":"خلود","g":"أنثى","d":"2010-05-11"},{"i":"1100744100124000","l":"عروش","f":"رانيا","g":"أنثى","d":"2007-05-31"},{"i":"1101044340000100","l":"مزوني","f":"حياة","g":"أنثى","d":"2010-01-01"},{"i":"1100844100003500","l":"الحاج لقواس","f":"فاطمة الزهراء","g":"أنثى","d":"2008-01-06"},{"i":"1100802350000100","l":"غاني","f":"حنان","g":"أنثى","d":"2008-03-25"},{"i":"1301044010346300","l":"العربي لقواس","f":"نسرين","g":"أنثى","d":"2010-09-09"},{"i":"1100844010386400","l":"بن موسى رحماني","f":"مروة","g":"أنثى","d":"2008-09-12"},{"i":"1101044010207300","l":"صفوان","f":"كنزة","g":"أنثى","d":"2010-06-12"},{"i":"0300944100161700","l":"زحزاح","f":"هديل","g":"أنثى","d":"2009-12-31"},{"i":"1101044020098300","l":"مغيلي","f":"ملاك","g":"أنثى","d":"2010-04-04"},{"i":"1100844010350800","l":"معزوزي","f":"إيمان","g":"أنثى","d":"2008-08-27"},{"i":"1001144100054000","l":"بن شاشوة","f":"دنيا","g":"أنثى","d":"2011-03-12"}]},{"level":"ثانية","field":"تسيير واقتصاد","section":"1","students":[{"i":"1000844010085600","l":"بلعيد عقيل","f":"سيف الاسلام","g":"ذكر","d":"2008-03-06"},{"i":"1000802010662300","l":"غربي","f":"إسلام","g":"ذكر","d":"2008-10-21"},{"i":"1101044100192800","l":"مداوي","f":"إيمان","g":"أنثى","d":"2010-08-10"},{"i":"1000744010022000","l":"مسعد","f":"مراد","g":"ذكر","d":"2007-01-25"},{"i":"1000702010513600","l":"آيت وعراب","f":"الحسن","g":"ذكر","d":"2007-08-05"},{"i":"1001044010047300","l":"تاحي","f":"محمد عبد الباسط","g":"ذكر","d":"2010-02-11"},{"i":"1000744010148300","l":"حجيمي","f":"صهيب","g":"ذكر","d":"2007-05-21"},{"i":"1101044100296000","l":"معروف عرايبي","f":"أنفال","g":"أنثى","d":"2010-11-25"},{"i":"1101044100005600","l":"رحماني","f":"شيماء","g":"أنثى","d":"2010-01-07"},{"i":"1101044100174300","l":"بوجلة","f":"مارية","g":"أنثى","d":"2010-07-24"},{"i":"1001002010721600","l":"العزيزي","f":"ياسر","g":"ذكر","d":"2010-09-14"},{"i":"1101144010161500","l":"غازي","f":"نورهان","g":"أنثى","d":"2011-03-20"},{"i":"1000944010027800","l":"خرشاوي","f":"محمد إياد","g":"ذكر","d":"2009-01-16"},{"i":"1001044100182700","l":"بوجلة","f":"عبد الرحيم","g":"ذكر","d":"2010-07-31"},{"i":"1001044100200400","l":"الكتروسي","f":"عبد الله","g":"ذكر","d":"2010-08-15"},{"i":"1000944020097900","l":"بلخيرة","f":"محمد إسلام","g":"ذكر","d":"2009-04-14"},{"i":"1000902290225100","l":"معروف عرايبي","f":"محمد","g":"ذكر","d":"2009-04-14"},{"i":"1000844100308100","l":"زروال","f":"يونس","g":"ذكر","d":"2008-12-31"},{"i":"1000844100240400","l":"كابش","f":"عبد الله","g":"ذكر","d":"2008-10-08"},{"i":"1000944020273500","l":"هرنون","f":"أسامة","g":"ذكر","d":"2009-08-02"},{"i":"1000944100051400","l":"سعداوي","f":"علاء الدين","g":"ذكر","d":"2009-03-19"},{"i":"1000944100104900","l":"قيصر","f":"فاروق","g":"ذكر","d":"2009-05-25"},{"i":"1000944100157000","l":"مساحل","f":"محمد","g":"ذكر","d":"2009-07-07"},{"i":"1000844100194900","l":"مداوي","f":"عبد الله","g":"ذكر","d":"2008-08-19"},{"i":"1000944100243900","l":"نجاري","f":"قصي","g":"ذكر","d":"2009-09-17"},{"i":"1001022430213000","l":"كربوح","f":"مؤيد الدين","g":"ذكر","d":"2010-08-26"},{"i":"1000844010472800","l":"عمروش","f":"أسامة","g":"ذكر","d":"2008-11-03"},{"i":"1000944010056400","l":"قويدر رحماني","f":"أمين","g":"ذكر","d":"2009-02-02"},{"i":"1101044010243300","l":"حجومي","f":"رشا","g":"أنثى","d":"2010-07-07"},{"i":"1100944100065800","l":"عطافي","f":"رحاب","g":"أنثى","d":"2009-04-12"},{"i":"1100944010088100","l":"غداوية","f":"مرام","g":"أنثى","d":"2009-02-20"},{"i":"1101002040001200","l":"زناتي","f":"فدوى","g":"أنثى","d":"2010-01-07"},{"i":"1001144100046200","l":"حسين","f":"أبوبكر","g":"ذكر","d":"2011-03-02"},{"i":"1100844100008700","l":"العربي السعيدي","f":"مارية","g":"أنثى","d":"2008-01-13"},{"i":"1100844010189500","l":"حليلي","f":"يمينة","g":"أنثى","d":"2008-05-16"},{"i":"1100944100157100","l":"مساحل","f":"فاطمة","g":"أنثى","d":"2009-07-07"}]},{"level":"ثانية","field":"تقني رياضي","section":"1","students":[{"i":"1001044010455200","l":"زبير","f":"عبد الرحمن","g":"ذكر","d":"2010-11-10"},{"i":"1001044100093000","l":"عتبة بن عتبة","f":"أنس","g":"ذكر","d":"2010-04-12"},{"i":"1000944020131100","l":"مرهوني","f":"عبد الحق","g":"ذكر","d":"2009-05-03"},{"i":"1001044100010300","l":"دبوخ","f":"يوسف","g":"ذكر","d":"2010-01-11"},{"i":"1001044100178500","l":"جزار","f":"عبد القادر حسام","g":"ذكر","d":"2010-07-28"},{"i":"1000944010316000","l":"بن موسى رحماني","f":"عبد السلام","g":"ذكر","d":"2009-11-07"},{"i":"1000944010106200","l":"حوامدي","f":"أسمر","g":"ذكر","d":"2009-03-03"},{"i":"1100944100146900","l":"زرفاوي","f":"عبد الرحمن","g":"ذكر","d":"2009-06-30"},{"i":"1000909160122000","l":"جلالي","f":"داود","g":"ذكر","d":"2009-05-10"},{"i":"1001144100064100","l":"عيساوي","f":"ريان","g":"ذكر","d":"2011-03-24"},{"i":"1001044110090500","l":"حمادوش","f":"عبد القادر","g":"ذكر","d":"2010-11-10"},{"i":"1001044100304000","l":"بن محمد محي الدين","f":"محمد","g":"ذكر","d":"2010-12-09"},{"i":"1100944100339600","l":"طرفي","f":"سمية","g":"أنثى","d":"2009-12-10"},{"i":"1001002010753700","l":"بلخيرة","f":"محمد هيثم","g":"ذكر","d":"2010-09-23"},{"i":"1101044010189800","l":"فريوي","f":"مارية","g":"أنثى","d":"2010-05-31"},{"i":"1101009010769700","l":"سلامي","f":"أسيل","g":"أنثى","d":"2010-08-03"},{"i":"1101144100009100","l":"مقدش","f":"رهف","g":"أنثى","d":"2011-01-14"},{"i":"1101102010235600","l":"محلوس","f":"دعاء","g":"أنثى","d":"2011-03-28"},{"i":"1001044040272700","l":"خروبي","f":"أيوب","g":"ذكر","d":"2010-08-02"},{"i":"1001044100207300","l":"حماني","f":"عبد الجليل","g":"ذكر","d":"2010-08-21"},{"i":"1100944040087100","l":"الأوس","f":"رحيل","g":"أنثى","d":"2009-04-02"},{"i":"1000944040202300","l":"مير","f":"بلال","g":"ذكر","d":"2009-07-04"},{"i":"1101044040214400","l":"حوامدي","f":"وسام","g":"أنثى","d":"2010-06-25"}]},{"level":"ثانية","field":"علوم تجريبية","section":"1","students":[{"i":"1101044040331000","l":"مخطاري","f":"دعاء","g":"أنثى","d":"2010-08-27"},{"i":"1101044040235800","l":"ساحالي","f":"حسنى","g":"أنثى","d":"2010-07-11"},{"i":"1101044040198700","l":"قنفود","f":"أنفال","g":"أنثى","d":"2010-06-17"},{"i":"1100944100295000","l":"بولنوار","f":"هبة الرحمن","g":"أنثى","d":"2009-10-23"},{"i":"1001044100009900","l":"تراشي","f":"عبد الغني","g":"ذكر","d":"2010-01-11"},{"i":"1101044100308800","l":"بوجلة","f":"خديجة","g":"أنثى","d":"2010-12-16"},{"i":"1001044100194700","l":"قدوري","f":"عبد الوهاب","g":"ذكر","d":"2010-08-12"},{"i":"1101044100235700","l":"حوامدي","f":"سارة","g":"أنثى","d":"2010-09-20"},{"i":"1100944100081300","l":"بن عبيلة","f":"فرح","g":"أنثى","d":"2009-05-04"},{"i":"1101044100112200","l":"بوجلة","f":"آية","g":"أنثى","d":"2010-05-07"},{"i":"1101044100098700","l":"مقدش","f":"أسماء","g":"أنثى","d":"2010-04-16"},{"i":"1001144100036300","l":"زغو","f":"عبد القادر","g":"ذكر","d":"2011-02-17"},{"i":"1101002010283900","l":"ميال","f":"ملاك","g":"أنثى","d":"2010-04-24"},{"i":"1101044100171300","l":"غداب","f":"إكرام","g":"أنثى","d":"2010-07-20"},{"i":"1101044010128700","l":"شقاليل","f":"سيرين","g":"أنثى","d":"2010-04-18"},{"i":"1001044100100300","l":"خويدمي","f":"عبد الحق","g":"ذكر","d":"2010-04-17"},{"i":"1001144100019700","l":"شوط","f":"إسراء","g":"أنثى","d":"2011-01-27"},{"i":"1101044040406000","l":"جعدوني","f":"فرح","g":"أنثى","d":"2010-10-03"},{"i":"1101044100166500","l":"كبان","f":"مجد لين","g":"أنثى","d":"2010-07-17"},{"i":"1101144100021900","l":"عبد الله محجوبي","f":"مريم","g":"أنثى","d":"2011-01-31"},{"i":"1101144110004600","l":"حمادوش","f":"رميساء","g":"أنثى","d":"2011-01-18"},{"i":"1101144100455400","l":"بغدالي","f":"اية","g":"أنثى","d":"2010-11-10"},{"i":"1001002010323600","l":"طياب","f":"محمد امين","g":"ذكر","d":"2010-05-09"},{"i":"1101144010262500","l":"باني","f":"فراح","g":"أنثى","d":"2011-05-02"},{"i":"1000044100129700","l":"ياحي","f":"محمد زين الدين","g":"ذكر","d":"2010-05-02"},{"i":"1401002010283800","l":"ميال","f":"عبد المالك","g":"ذكر","d":"2010-04-24"},{"i":"1001044010174900","l":"بوشيبان","f":"عبد الله","g":"ذكر","d":"2010-05-20"},{"i":"1000844100115300","l":"حساني","f":"حكيم","g":"ذكر","d":"2008-06-06"},{"i":"1001044010205300","l":"روابحي","f":"عبد الجليل","g":"ذكر","d":"2010-06-11"}]},{"level":"ثانية","field":"علوم تجريبية","section":"2","students":[{"i":"1001044100093100","l":"عتبة بن عتبة","f":"أكرم","g":"ذكر","d":"2010-04-12"},{"i":"1000944100150900","l":"خليفي","f":"مهدي","g":"ذكر","d":"2009-07-03"},{"i":"1000944100000600","l":"حمراني","f":"إسماعيل","g":"ذكر","d":"2009-01-02"},{"i":"1000944100135200","l":"بوسعيدن","f":"بلال","g":"ذكر","d":"2009-06-20"},{"i":"1001044100094400","l":"بلمسكين","f":"محمد","g":"ذكر","d":"2010-04-17"},{"i":"1000944100115800","l":"عاصي","f":"عبد العزيز","g":"ذكر","d":"2009-06-05"},{"i":"1001144100201800","l":"كبان","f":"عبد الناصر","g":"ذكر","d":"2011-10-02"},{"i":"1100844010562700","l":"بن حركات","f":"إشراق","g":"أنثى","d":"2008-12-30"},{"i":"1000944010361400","l":"إزيان","f":"يوسف","g":"ذكر","d":"2009-12-26"},{"i":"1101044100000400","l":"سحنون","f":"سعاد","g":"أنثى","d":"2010-01-01"},{"i":"1101044010271900","l":"زان","f":"لجين","g":"أنثى","d":"2010-07-26"},{"i":"1101044040366900","l":"قيصر","f":"سلسبيل","g":"أنثى","d":"2010-09-14"},{"i":"1001044100196100","l":"مير","f":"محمد الأمين","g":"ذكر","d":"2010-08-13"},{"i":"1100844010548500","l":"العريبي","f":"نور الهدى","g":"أنثى","d":"2008-12-21"},{"i":"1100030111239200","l":"غمالي","f":"ايثار","g":"أنثى","d":"2011-01-18"},{"i":"1001044100111300","l":"العزيزي","f":"محمد إبراهيم","g":"ذكر","d":"2010-05-07"},{"i":"1001044100105800","l":"خداش","f":"عبلة","g":"أنثى","d":"2010-04-25"},{"i":"1101144100004300","l":"غالب","f":"آية","g":"أنثى","d":"2011-01-06"},{"i":"1101044100125900","l":"حساني","f":"شهرزاد","g":"أنثى","d":"2010-05-23"},{"i":"1101044020143900","l":"وردان","f":"دعاء","g":"أنثى","d":"2010-05-14"},{"i":"1001044100061600","l":"مقشوش","f":"حكيم","g":"ذكر","d":"2010-03-06"},{"i":"1001044040069700","l":"جلال","f":"عبد القادر","g":"ذكر","d":"2010-02-27"},{"i":"1000744100268100","l":"جلال","f":"هيثم","g":"ذكر","d":"2007-12-02"},{"i":"1101044100206900","l":"قاضي","f":"ملاك الرحمن","g":"أنثى","d":"2010-08-21"},{"i":"1001044020094900","l":"بركاني","f":"زكرياء","g":"ذكر","d":"2010-03-19"},{"i":"1101044010175300","l":"آيت اعمر مزيان","f":"سيرين","g":"أنثى","d":"2010-05-20"},{"i":"1101044010356000","l":"علي رحماني","f":"دعاء","g":"أنثى","d":"2010-09-16"},{"i":"1401044100226500","l":"عبدي","f":"محمد","g":"ذكر","d":"2010-09-07"},{"i":"1001044010217900","l":"سلاوي","f":"خير الدين","g":"ذكر","d":"2010-06-21"},{"i":"1001044100355400","l":"سعداوي","f":"محمد أسامة","g":"ذكر","d":"2010-09-15"},{"i":"1101144010022400","l":"شلالي","f":"إيمان","g":"أنثى","d":"2011-01-11"},{"i":"1001044100359500","l":"بوغالية","f":"زكرياء","g":"ذكر","d":"2010-09-17"},{"i":"1101044010371100","l":"تعيان","f":"نور الهدى","g":"أنثى","d":"2010-09-25"},{"i":"1001044100297900","l":"الزيتوني بوكريطاوي","f":"أيمن","g":"ذكر","d":"2010-11-29"},{"i":"1000944100259100","l":"مجاهري","f":"زكرياء","g":"ذكر","d":"2009-09-30"},{"i":"1100844010284900","l":"مهبالي","f":"نبيلة","g":"أنثى","d":"2008-07-16"}]},{"level":"ثانية","field":"علوم تجريبية","section":"3","students":[{"i":"1000944010037600","l":"زيتون","f":"عبد القادر","g":"ذكر","d":"2009-01-23"},{"i":"1101044020188400","l":"عتابي","f":"نور الهدى","g":"أنثى","d":"2010-05-30"},{"i":"1101044100192200","l":"عطافي","f":"إسراء","g":"أنثى","d":"2010-08-10"},{"i":"1100844010523400","l":"سوداني","f":"رحاب","g":"أنثى","d":"2008-12-06"},{"i":"1101044020198000","l":"دغبوب","f":"سلسبيل","g":"أنثى","d":"2010-07-05"},{"i":"1001044100280900","l":"طرافي","f":"أنية","g":"أنثى","d":"2010-11-06"},{"i":"1100844100062400","l":"زوليخة","f":"لامية","g":"أنثى","d":"2008-03-29"},{"i":"1100844010238700","l":"فقيري","f":"روان","g":"أنثى","d":"2008-06-15"},{"i":"1101002010988100","l":"قداوي","f":"أشواق","g":"أنثى","d":"2010-12-24"},{"i":"1000844010209100","l":"عيساوي","f":"محمد إسلام","g":"ذكر","d":"2008-05-28"},{"i":"1101044100048100","l":"زروقي","f":"سكينة","g":"أنثى","d":"2010-02-21"},{"i":"1000944100266300","l":"دويسي","f":"محمد أمين","g":"ذكر","d":"2009-10-03"},{"i":"1801044100263400","l":"شيشة","f":"عبد الجليل","g":"ذكر","d":"2010-10-21"},{"i":"1001044010077200","l":"رافعي","f":"عبد المجيد","g":"ذكر","d":"2010-03-07"},{"i":"1101044100132200","l":"تقية","f":"رفيدة","g":"أنثى","d":"2010-05-29"},{"i":"1001002010698900","l":"حمادوش","f":"أيوب","g":"ذكر","d":"2010-09-10"},{"i":"1101044100089000","l":"العزيزي","f":"رانية","g":"أنثى","d":"2010-04-08"},{"i":"1001044010052900","l":"عطافي","f":"رمزي","g":"ذكر","d":"2010-12-23"},{"i":"1101144010336800","l":"بلقاسمي","f":"شيماء","g":"أنثى","d":"2011-06-10"},{"i":"1101044100088700","l":"زنود","f":"كوثر","g":"أنثى","d":"2010-04-08"},{"i":"1001018010272800","l":"بن شاشوة","f":"يعقوب","g":"ذكر","d":"2010-07-20"},{"i":"1001044100136900","l":"أنساعد","f":"باديس","g":"ذكر","d":"2010-06-04"},{"i":"1001044010219000","l":"عبدات","f":"حسام الدين","g":"ذكر","d":"2010-06-22"},{"i":"1001044100125400","l":"غالم","f":"محسن","g":"ذكر","d":"2010-05-21"},{"i":"1101044100303600","l":"هبايشي","f":"أسماء","g":"أنثى","d":"2010-12-07"},{"i":"1100944100050400","l":"سحنوني","f":"إكرام","g":"أنثى","d":"2009-03-18"},{"i":"1101044109900000","l":"علياوي","f":"صليحة","g":"أنثى","d":"2010-12-31"}]},{"level":"ثانية","field":"لغات أجنبية","section":"1","students":[{"i":"1101044100276700","l":"عرباوي","f":"شيماء","g":"أنثى","d":"2010-11-03"},{"i":"1101044010112700","l":"فاتحي","f":"إيمان","g":"أنثى","d":"2010-04-06"},{"i":"1100944100067700","l":"علي رحماني","f":"منار","g":"أنثى","d":"2010-03-14"},{"i":"1101044100163000","l":"شقلال","f":"ملاك","g":"أنثى","d":"2010-07-13"},{"i":"1101044100155800","l":"خروبي لقواس","f":"ديمة","g":"أنثى","d":"2010-07-08"},{"i":"1101044010089700","l":"قدوري","f":"فاطمة الزهراء","g":"أنثى","d":"2010-03-18"},{"i":"1101044100312800","l":"بنور","f":"نور الملاك","g":"أنثى","d":"2010-12-21"},{"i":"1101002010758900","l":"مخطاري","f":"فريدة","g":"أنثى","d":"2010-09-29"},{"i":"1100744100046100","l":"معمري","f":"بشرى","g":"أنثى","d":"2007-02-18"},{"i":"1301044040443400","l":"ضامن","f":"أماني","g":"أنثى","d":"2010-11-05"},{"i":"1101044010124500","l":"بلقاسم","f":"أمينة","g":"أنثى","d":"2010-04-13"},{"i":"1101044100283000","l":"حجيمي","f":"فدوى دعاء","g":"أنثى","d":"2010-11-08"},{"i":"1101044100266200","l":"يحياوي","f":"ياسمين","g":"أنثى","d":"2010-10-24"},{"i":"1101009080109200","l":"عتبة بن عتبة","f":"ريمة","g":"أنثى","d":"2010-07-01"},{"i":"1101044100218900","l":"العزيزي","f":"هند","g":"أنثى","d":"2010-08-30"},{"i":"1100944010258600","l":"تبوب","f":"لينة","g":"أنثى","d":"2009-09-17"},{"i":"1100944020456600","l":"سدور","f":"رحمة","g":"أنثى","d":"2009-12-06"},{"i":"1101044100184500","l":"بوشواطة","f":"زهية","g":"أنثى","d":"2010-08-01"},{"i":"1101044100371200","l":"عبد السلام","f":"شيماء","g":"أنثى","d":"2010-09-15"},{"i":"1101044100310200","l":"بن عودة","f":"فرح","g":"أنثى","d":"2010-12-19"},{"i":"1101044010383200","l":"مجامعية","f":"سلاف","g":"أنثى","d":"2010-10-02"},{"i":"1101144110068500","l":"بلقاضي","f":"اسيا","g":"أنثى","d":"2010-08-18"},{"i":"1101044100068600","l":"صابي","f":"ندى","g":"أنثى","d":"2010-03-15"},{"i":"1101144100007300","l":"حباس","f":"أسية","g":"أنثى","d":"2011-01-09"},{"i":"1101044010542600","l":"حباس","f":"منال","g":"أنثى","d":"2010-12-23"},{"i":"1100844010509100","l":"قيراد","f":"نورهان","g":"أنثى","d":"2008-11-27"},{"i":"1001044040442400","l":"بوبوقال","f":"عماد الدين","g":"ذكر","d":"2010-11-04"},{"i":"1101044020270800","l":"حمرات","f":"آسيا","g":"أنثى","d":"2010-11-12"},{"i":"1001144100052200","l":"العزيزي","f":"معتصم بالله","g":"ذكر","d":"2011-03-08"},{"i":"1101144100027200","l":"فاضل","f":"أسيل","g":"أنثى","d":"2011-02-04"},{"i":"1101044010424600","l":"لعمش","f":"سيرين","g":"أنثى","d":"2010-10-26"},{"i":"1001044100300500","l":"قاضي","f":"لؤي","g":"ذكر","d":"2010-12-01"},{"i":"1101002010705200","l":"قديد","f":"رهف","g":"أنثى","d":"2010-09-08"},{"i":"1000844100216700","l":"حشود","f":"آدم","g":"ذكر","d":"2008-09-10"},{"i":"1101044100099600","l":"راكن","f":"إيمان","g":"أنثى","d":"2010-04-17"}]}]};
+
+    const MasterRosterManager = {
+      roster: null,
+      unsub: null,
+      seedAttempted: false,
+      pickerRows: [],
+      pickerOptions: {},
+      adminDraftRoster: null,
+      PENDING_SELECTION_PREFIX: 'att_pending_master_classes_',
+
+      getRoster() {
+        if (this.roster && Array.isArray(this.roster.classes) && this.roster.classes.length > 0) {
+          return this.roster;
+        }
+        const seedClasses = (DEFAULT_MASTER_ROSTER_SEED?.classes || []).map((c) => ({
+          ...c,
+          key: MasterRosterEngine.makeClassKey(c.level, c.field, c.section),
+          name: MasterRosterEngine.makeClassName(c.level, c.field, c.section),
+        }));
+        return {
+          schoolName: DEFAULT_MASTER_ROSTER_SEED?.schoolName || '',
+          version: DEFAULT_MASTER_ROSTER_SEED?.version || 1,
+          classes: seedClasses,
+        };
+      },
+
+      loadPendingSelection(uid) {
+        if (!uid) return [];
+        try {
+          const arr = JSON.parse(localStorage.getItem(this.PENDING_SELECTION_PREFIX + uid) || '[]');
+          return Array.isArray(arr) ? arr.filter(Boolean) : [];
+        } catch {
+          return [];
+        }
+      },
+
+      savePendingSelection(uid, keys) {
+        if (!uid) return;
+        try {
+          if (!keys || keys.length === 0) {
+            localStorage.removeItem(this.PENDING_SELECTION_PREFIX + uid);
+          } else {
+            localStorage.setItem(this.PENDING_SELECTION_PREFIX + uid, JSON.stringify(Array.from(new Set(keys))));
+          }
+        } catch {}
+      },
+
+      refreshPendingGateUI(uid) {
+        const targetUid = uid || FirebaseSyncManager.user?.uid;
+        const wrap = document.getElementById('pendingMasterClassesWrap');
+        const badge = document.getElementById('pendingMasterClassesBadge');
+        const btn = document.getElementById('pendingPickClassesBtn');
+        const pendingKeys = this.loadPendingSelection(targetUid);
+        if (!wrap || !badge || !btn) return;
+        if (pendingKeys.length > 0) {
+          badge.textContent = AttI18n.t('pendingClassesReadyBadge', { classes: pendingKeys.length });
+          wrap.classList.remove('hidden');
+          btn.classList.add('hidden');
+        } else {
+          wrap.classList.add('hidden');
+          btn.classList.remove('hidden');
+        }
+      },
+
+      stopWatcher() {
+        if (this.unsub) {
+          this.unsub();
+          this.unsub = null;
+        }
+      },
+
+      async initForUser(user) {
+        this.stopWatcher();
+        if (!user || !FirebaseSyncManager.firestore) return;
+
+        // First purge any local students whose 7-day grace window has already expired
+        const localPurged = MasterRosterEngine.purgeExpiredRemovedStudents(db.cache, Date.now());
+        if (localPurged > 0) {
+          await db.save();
+        }
+
+        const docRef = FirebaseSyncManager.firestore.collection('school_roster').doc('current');
+        try {
+          const snap = await docRef.get();
+          if (snap.exists && snap.data()?.payloadJson) {
+            this.applyRemoteDoc(snap.data(), { initialLoad: true });
+          } else if (user.uid === AccessApprovalManager.BOOTSTRAP_ADMIN_UID && !this.seedAttempted) {
+            this.seedAttempted = true;
+            await this.publishRosterToFirestore(this.getRoster(), 1, user.uid);
+          }
+        } catch (err) {
+          console.warn('MasterRoster initial fetch warning:', err);
+        }
+
+        // Apply any queued classes picked while pending approval
+        const pendingKeys = this.loadPendingSelection(user.uid);
+        if (pendingKeys.length > 0) {
+          const res = MasterRosterEngine.assignSelectedClasses(db.cache, this.getRoster(), pendingKeys, Date.now());
+          this.savePendingSelection(user.uid, []);
+          if (!currentClass && db.getClasses().length > 0) {
+            currentClass = db.getClasses()[0].id;
+          }
+          await db.save();
+          if (res.addedClasses > 0) {
+            showToast(`${res.addedClasses} classe(s) et ${res.addedStudents} élève(s) chargés automatiquement !`);
+          }
+        }
+
+        this.renderAdminRosterUI();
+
+        this.unsub = docRef.onSnapshot((snap) => {
+          if (!snap.exists || !snap.data()?.payloadJson) return;
+          this.applyRemoteDoc(snap.data(), { initialLoad: false });
+        }, (err) => {
+          console.warn('MasterRoster listener error:', err);
+        });
+      },
+
+      applyRemoteDoc(data, { initialLoad = false } = {}) {
+        try {
+          const parsed = JSON.parse(data.payloadJson);
+          const classes = (parsed.classes || []).map((c) => ({
+            ...c,
+            key: MasterRosterEngine.makeClassKey(c.level, c.field, c.section),
+            name: MasterRosterEngine.makeClassName(c.level, c.field, c.section),
+          }));
+          this.roster = {
+            schoolName: parsed.schoolName || data.schoolName || '',
+            version: Number(data.rosterVersion || parsed.version || 1),
+            classes,
+            updatedAt: data.updatedAt?.toDate ? data.updatedAt.toDate().toISOString() : '',
+          };
+
+          if (FirebaseSyncManager.isSessionActive && db.cache.classes.some((c) => c.masterKey)) {
+            const currentVer = Number(db.cache.meta?.masterRosterVersion || 0);
+            if (this.roster.version > currentVer) {
+              const rec = MasterRosterEngine.reconcileRosterUpdate(db.cache, this.roster, Date.now());
+              db.save();
+              renderApp();
+              if (!initialLoad && (rec.addedStudents > 0 || rec.flaggedRemoved > 0 || rec.restoredStudents > 0 || rec.purgedStudents > 0)) {
+                const parts = [];
+                if (rec.addedStudents > 0) parts.push(`+${rec.addedStudents} ajouté(s)`);
+                if (rec.flaggedRemoved > 0) parts.push(`${rec.flaggedRemoved} retiré(s) (7j)`);
+                if (rec.restoredStudents > 0) parts.push(`${rec.restoredStudents} rétabli(s)`);
+                showToast(`Liste globale v${this.roster.version} synchronisée : ${parts.join(', ')}`);
+              }
+            }
+          }
+
+          if (!document.getElementById('masterClassPickerModal')?.classList.contains('hidden')) {
+            this.renderPickerModal();
+          }
+          this.renderAdminRosterUI();
+        } catch (err) {
+          console.warn('MasterRoster parse error:', err);
+        }
+      },
+
+      openForPendingUser() {
+        const user = FirebaseSyncManager.user;
+        if (!user) return;
+        const cached = AccessApprovalManager.readCache(user.uid) || {};
+        this.openPickerModal({
+          pendingUid: user.uid,
+          subject: AccessApprovalManager.selectedSubject || cached.teachingSubject || '',
+          isOnboardingPrompt: false,
+        });
+      },
+
+      openPickerModal(options = {}) {
+        this.pickerOptions = options || {};
+        const roster = this.getRoster();
+        const pendingUid = options.pendingUid || '';
+        const preselected = pendingUid
+          ? new Set(this.loadPendingSelection(pendingUid))
+          : new Set(
+              (db.cache.classes || [])
+                .filter((c) => c?.masterKey)
+                .map((c) => MasterRosterEngine.makeClassKey(c.masterKey.level, c.masterKey.field, c.masterKey.section))
+            );
+
+        // Group existing selections into table lines by (level, field)
+        const byLevelField = new Map();
+        preselected.forEach((key) => {
+          const [level, field] = key.split('||');
+          if (!level || !field) return;
+          const lf = `${level}||${field}`;
+          if (!byLevelField.has(lf)) {
+            byLevelField.set(lf, { level, field, selectedKeys: new Set() });
+          }
+          byLevelField.get(lf).selectedKeys.add(key);
+        });
+
+        const levels = MasterRosterEngine.getLevels(roster);
+        if (byLevelField.size > 0) {
+          this.pickerRows = Array.from(byLevelField.values());
+        } else {
+          this.pickerRows = [{ level: levels.length === 1 ? levels[0] : '', field: '', selectedKeys: new Set() }];
+        }
+
+        const subj = options.subject
+          || AccessApprovalManager.readCache(FirebaseSyncManager.user?.uid)?.teachingSubject
+          || AccessApprovalManager.selectedSubject
+          || '';
+        const subjPill = document.getElementById('pickerSubjectPill');
+        if (subjPill) {
+          subjPill.textContent = subj;
+          subjPill.classList.toggle('hidden', !subj);
+        }
+        const schoolPill = document.getElementById('pickerSchoolPill');
+        if (schoolPill) {
+          schoolPill.textContent = roster.schoolName || db.cache.schoolName || '';
+        }
+
+        this.renderPickerModal();
+        document.getElementById('masterClassPickerModal')?.classList.remove('hidden');
+      },
+
+      closePickerModal() {
+        document.getElementById('masterClassPickerModal')?.classList.add('hidden');
+      },
+
+      skipPickerModal() {
+        if (!this.pickerOptions?.pendingUid && FirebaseSyncManager.isSessionActive) {
+          if (!db.cache.meta) db.cache.meta = {};
+          db.cache.meta.masterClassPickerDone = true;
+          db.save({ skipCloudPush: false });
+        }
+        this.closePickerModal();
+      },
+
+      addPickerRow() {
+        this.pickerRows.push({ level: '', field: '', selectedKeys: new Set() });
+        this.renderPickerModal();
+      },
+
+      removePickerRow(idx) {
+        if (this.pickerRows.length <= 1) {
+          this.pickerRows[0] = { level: '', field: '', selectedKeys: new Set() };
+        } else {
+          this.pickerRows.splice(idx, 1);
+        }
+        this.renderPickerModal();
+      },
+
+      onRowLevelChange(idx, newLevel) {
+        const row = this.pickerRows[idx];
+        if (!row) return;
+        row.level = newLevel;
+        row.field = '';
+        row.selectedKeys = new Set();
+        const fields = MasterRosterEngine.getFieldsForLevel(this.getRoster(), newLevel);
+        if (fields.length === 1) {
+          row.field = fields[0];
+        }
+        this.renderPickerModal();
+      },
+
+      onRowFieldChange(idx, newField) {
+        const row = this.pickerRows[idx];
+        if (!row) return;
+        row.field = newField;
+        row.selectedKeys = new Set();
+        this.renderPickerModal();
+      },
+
+      toggleRowClassKey(idx, key) {
+        const row = this.pickerRows[idx];
+        if (!row) return;
+        if (row.selectedKeys.has(key)) row.selectedKeys.delete(key);
+        else row.selectedKeys.add(key);
+        this.renderPickerModal();
+      },
+
+      toggleAllRowClasses(idx) {
+        const row = this.pickerRows[idx];
+        if (!row || !row.level || !row.field) return;
+        const classes = MasterRosterEngine.getClassesForLevelAndField(this.getRoster(), row.level, row.field);
+        const allSelected = classes.length > 0 && classes.every((c) => row.selectedKeys.has(c.key));
+        if (allSelected) {
+          classes.forEach((c) => row.selectedKeys.delete(c.key));
+        } else {
+          classes.forEach((c) => row.selectedKeys.add(c.key));
+        }
+        this.renderPickerModal();
+      },
+
+      getAllSelectedKeysFromRows() {
+        const set = new Set();
+        this.pickerRows.forEach((row) => {
+          row.selectedKeys.forEach((k) => set.add(k));
+        });
+        return Array.from(set);
+      },
+
+      renderPickerModal() {
+        const container = document.getElementById('masterPickerRowsContainer');
+        const summaryEl = document.getElementById('pickerSelectionSummary');
+        const applyBtn = document.getElementById('pickerApplyBtn');
+        if (!container) return;
+
+        const roster = this.getRoster();
+        const levels = MasterRosterEngine.getLevels(roster);
+
+        container.innerHTML = this.pickerRows.map((row, idx) => {
+          const fields = row.level ? MasterRosterEngine.getFieldsForLevel(roster, row.level) : [];
+          const classes = (row.level && row.field)
+            ? MasterRosterEngine.getClassesForLevelAndField(roster, row.level, row.field)
+            : [];
+          const allSelected = classes.length > 0 && classes.every((c) => row.selectedKeys.has(c.key));
+
+          const classesHtml = (!row.level || !row.field)
+            ? `<span class="text-[11px] text-slate-400 italic">${escapeHtml(AttI18n.t('pickerSelectLevelFirst'))}</span>`
+            : `
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="MasterRosterManager.toggleAllRowClasses(${idx})" class="px-2 py-1 rounded-lg border text-[11px] font-bold transition ${
+                  allSelected
+                    ? 'bg-violet-600 text-white border-violet-600 shadow-xs'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                }">Tout</button>
+                ${classes.map((c) => {
+                  const checked = row.selectedKeys.has(c.key);
+                  return `
+                    <button type="button" onclick="MasterRosterManager.toggleRowClassKey(${idx}, '${escapeHtml(c.key).replace(/'/g, "\\'")}')" class="px-2.5 py-1 rounded-lg border text-[11px] font-bold flex items-center gap-1 transition ${
+                      checked
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                        : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                    }">
+                      <i class="fa-solid ${checked ? 'fa-check' : 'fa-plus'} text-[9px]"></i>
+                      <span class="font-ar">${escapeHtml(c.section)}</span>
+                      <span class="text-[9px] opacity-80">(${c.studentsCount})</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `;
+
+          return `
+            <div class="p-2.5 sm:p-3 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 shadow-xs grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+              <div class="sm:col-span-3">
+                <label class="sm:hidden block text-[10px] font-bold text-slate-400 mb-1">${escapeHtml(AttI18n.t('pickerColLevel'))}</label>
+                <select onchange="MasterRosterManager.onRowLevelChange(${idx}, this.value)" class="input-field !h-9 font-ar font-bold text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+                  <option value="">${escapeHtml(AttI18n.t('pickerChooseLevel'))}</option>
+                  ${levels.map((lv) => `<option value="${escapeHtml(lv)}" ${row.level === lv ? 'selected' : ''}>${escapeHtml(lv)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="sm:hidden block text-[10px] font-bold text-slate-400 mb-1">${escapeHtml(AttI18n.t('pickerColField'))}</label>
+                <select onchange="MasterRosterManager.onRowFieldChange(${idx}, this.value)" ${!row.level ? 'disabled' : ''} class="input-field !h-9 font-ar font-bold text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-50">
+                  <option value="">${escapeHtml(AttI18n.t('pickerChooseField'))}</option>
+                  ${fields.map((fl) => `<option value="${escapeHtml(fl)}" ${row.field === fl ? 'selected' : ''}>${escapeHtml(fl)}</option>`).join('')}
+                </select>
+              </div>
+              <div class="sm:col-span-4">
+                <label class="sm:hidden block text-[10px] font-bold text-slate-400 mb-1">${escapeHtml(AttI18n.t('pickerColClasses'))}</label>
+                ${classesHtml}
+              </div>
+              <div class="sm:col-span-1 flex justify-end sm:justify-center">
+                <button type="button" onclick="MasterRosterManager.removePickerRow(${idx})" class="btn btn-sm btn-icon-sm !w-8 !h-8 bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/60 text-slate-400 hover:text-rose-600 border border-slate-200 dark:border-slate-700" title="Supprimer cette ligne">
+                  <i class="fa-solid fa-trash-can text-[11px]"></i>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const selectedKeys = this.getAllSelectedKeysFromRows();
+        const keySet = new Set(selectedKeys);
+        let totalStudents = 0;
+        (roster.classes || []).forEach((c) => {
+          const k = c.key || MasterRosterEngine.makeClassKey(c.level, c.field, c.section);
+          if (keySet.has(k)) totalStudents += (c.students || []).length;
+        });
+
+        if (summaryEl) {
+          summaryEl.textContent = AttI18n.t('pickerSummaryCounts', {
+            classes: selectedKeys.length,
+            students: totalStudents,
+          });
+        }
+        if (applyBtn) {
+          applyBtn.disabled = selectedKeys.length === 0;
+        }
+      },
+
+      applyPickerSelection() {
+        const keys = this.getAllSelectedKeysFromRows();
+        if (keys.length === 0) return;
+
+        if (this.pickerOptions?.pendingUid) {
+          this.savePendingSelection(this.pickerOptions.pendingUid, keys);
+          this.refreshPendingGateUI(this.pickerOptions.pendingUid);
+          this.closePickerModal();
+          showToast(AttI18n.t('pendingClassesReadyBadge', { classes: keys.length }));
+          return;
+        }
+
+        const roster = this.getRoster();
+        const prevCount = (db.getClasses() || []).length;
+        if (db.hasUserData() && prevCount > 0 && typeof VersionHistoryManager !== 'undefined') {
+          VersionHistoryManager.createSafetySnapshot('Avant ajout classes (Lycée)');
+        }
+
+        const res = MasterRosterEngine.assignSelectedClasses(db.cache, roster, keys, Date.now());
+        if (!currentClass || !db.getClasses().some((c) => c.id === currentClass)) {
+          const firstAssigned = db.getClasses().find((c) => c.masterKey && keys.includes(MasterRosterEngine.makeClassKey(c.masterKey.level, c.masterKey.field, c.masterKey.section)));
+          currentClass = firstAssigned ? firstAssigned.id : (db.getClasses()[0]?.id || null);
+        } else if (prevCount === 0 && db.getClasses().length > 0) {
+          currentClass = db.getClasses()[0].id;
+        }
+
+        db.save();
+        renderApp();
+        this.closePickerModal();
+        showToast(`${res.addedClasses + res.updatedClasses} classe(s) configurée(s) (+${res.addedStudents} élève(s))`);
+      },
+
+      renderAdminRosterUI() {
+        const roster = this.getRoster();
+        const badge = document.getElementById('adminRosterVersionBadge');
+        const summary = document.getElementById('adminRosterSummaryText');
+        const totalStudents = (roster.classes || []).reduce((acc, c) => acc + (c.students?.length || 0), 0);
+        if (badge) badge.textContent = `v${roster.version || 1}`;
+        if (summary) {
+          const dt = roster.updatedAt ? ` · ${new Date(roster.updatedAt).toLocaleDateString('fr-FR')}` : '';
+          summary.textContent = `${roster.schoolName || 'Établissement'} · ${roster.classes.length} classes · ${totalStudents} élèves${dt}`;
+        }
+      },
+
+      clearAdminDraft() {
+        this.adminDraftRoster = null;
+        document.getElementById('adminRosterPreviewCard')?.classList.add('hidden');
+        const inp = document.getElementById('adminMasterRosterFileInput');
+        if (inp) inp.value = '';
+      },
+
+      async handleAdminRosterFileSelected(event) {
+        const file = event?.target?.files?.[0];
+        if (!file) return;
+        try {
+          const buffer = await file.arrayBuffer();
+          const headText = new TextDecoder('utf-8', { fatal: false }).decode(buffer.slice(0, 4096));
+          let parsedRoster = null;
+
+          if (/<\s*(table|tr|html|!doctype)/i.test(headText)) {
+            const fullText = new TextDecoder('utf-8', { fatal: false }).decode(buffer);
+            const { schoolName, rows } = MasterRosterEngine.parseHtmlTable(fullText);
+            parsedRoster = MasterRosterEngine.parseRowsToRoster(rows, schoolName || this.getRoster().schoolName, (this.getRoster().version || 1) + 1);
+          } else if (typeof XLSX !== 'undefined') {
+            const wb = XLSX.read(buffer, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+            parsedRoster = MasterRosterEngine.parseRowsToRoster(rows, this.getRoster().schoolName, (this.getRoster().version || 1) + 1);
+          } else {
+            throw new Error('Librairie Excel non chargée.');
+          }
+
+          if (!parsedRoster || parsedRoster.classes.length === 0) {
+            showToast('Aucune classe ou élève valide détecté dans ce fichier.', 'error');
+            return;
+          }
+
+          this.adminDraftRoster = parsedRoster;
+          const diff = MasterRosterEngine.diffRosters(this.getRoster(), parsedRoster);
+          document.getElementById('adminRosterPreviewTitle').textContent = `${parsedRoster.schoolName || file.name} (v${parsedRoster.version})`;
+          document.getElementById('adminRosterPreviewDiff').textContent =
+            `${diff.totalClasses} classes · ${diff.totalStudents} élèves · +${diff.added} nouveau(x) · -${diff.removed} retiré(s) (délai 7j)`;
+          document.getElementById('adminRosterPreviewCard')?.classList.remove('hidden');
+        } catch (err) {
+          console.error('Roster upload parse error:', err);
+          showToast(err?.message || 'Erreur lors de la lecture du fichier.', 'error');
+        }
+      },
+
+      async publishRosterToFirestore(rosterObj, version, uid) {
+        const compactClasses = (rosterObj.classes || []).map((c) => ({
+          level: c.level,
+          field: c.field,
+          section: c.section,
+          students: (c.students || []).map((s) => ({
+            i: s.i || '',
+            l: s.l || '',
+            f: s.f || '',
+            g: s.g || '',
+            d: s.d || '',
+          })),
+        }));
+        const totalStudents = compactClasses.reduce((acc, c) => acc + c.students.length, 0);
+        const payloadJson = JSON.stringify({
+          schoolName: rosterObj.schoolName || '',
+          version,
+          classes: compactClasses,
+        });
+        if (new Blob([payloadJson]).size > 950000) {
+          throw new Error('Fichier trop volumineux pour Firestore (>950 Ko).');
+        }
+        await FirebaseSyncManager.firestore.collection('school_roster').doc('current').set({
+          schoolName: String(rosterObj.schoolName || '').slice(0, 200),
+          rosterVersion: version,
+          classesCount: compactClasses.length,
+          studentsCount: totalStudents,
+          payloadJson,
+          updatedByUid: uid,
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        });
+      },
+
+      async publishAdminDraft() {
+        const user = FirebaseSyncManager.user;
+        if (!user || !FirebaseSyncManager.isSuperAdmin || !this.adminDraftRoster) return;
+        const btn = document.getElementById('adminPublishRosterBtn');
+        if (btn) btn.disabled = true;
+        try {
+          const nextVer = Math.max((this.getRoster().version || 1) + 1, this.adminDraftRoster.version || 2);
+          await this.publishRosterToFirestore(this.adminDraftRoster, nextVer, user.uid);
+          this.clearAdminDraft();
+          showToast(`Liste globale v${nextVer} publiée à tous les enseignants !`);
+        } catch (err) {
+          console.error('publishAdminDraft error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        } finally {
+          if (btn) btn.disabled = false;
         }
       },
     };
