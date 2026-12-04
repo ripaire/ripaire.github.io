@@ -5817,7 +5817,11 @@
         this.showAuthGate('loading');
         try {
           const access = await AccessApprovalManager.ensureAndCheckAccess(u);
-          AccessApprovalManager.watchUserAccess(u);
+          if (AccessApprovalManager.shouldWatchAccessDoc(u, access)) {
+            AccessApprovalManager.watchUserAccess(u);
+          } else {
+            AccessApprovalManager.clearAllWatchers();
+          }
           await AccessApprovalManager.applyGateForAccess(u, access);
         } catch (err) {
           console.error('retrySessionVerification error:', err);
@@ -5990,7 +5994,11 @@
                 this.showAuthGate('loading');
                 const access = await AccessApprovalManager.ensureAndCheckAccess(user);
                 if (this.user?.uid !== user.uid) return;
-                AccessApprovalManager.watchUserAccess(user);
+                if (AccessApprovalManager.shouldWatchAccessDoc(user, access)) {
+                  AccessApprovalManager.watchUserAccess(user);
+                } else {
+                  AccessApprovalManager.clearAllWatchers();
+                }
                 await AccessApprovalManager.applyGateForAccess(user, access);
               } else {
                 this.isAdmin = false;
@@ -6854,6 +6862,13 @@
         }
       },
 
+      shouldWatchAccessDoc(user, access) {
+        if (!user) return false;
+        if (user.uid === this.BOOTSTRAP_ADMIN_UID) return true;
+        const st = access?.status;
+        return st === 'approved' || st === 'pending' || st === 'rejected';
+      },
+
       watchUserAccess(user) {
         if (this.userUnsub) {
           this.userUnsub();
@@ -6891,6 +6906,13 @@
           if (!snap.exists) {
             if (!isBootstrap) {
               if (FirebaseSyncManager.isCreatingAccessRequest) return;
+              if (snap.metadata?.fromCache) return;
+              try {
+                const verifySnap = await this.fetchDocFresh(docRef, 3000);
+                if (verifySnap === '__TIMEOUT__' || verifySnap?.exists) return;
+              } catch (_) {
+                return;
+              }
               // Check if account removal came from a definitive email ban
               if (emailKey) {
                 try {
