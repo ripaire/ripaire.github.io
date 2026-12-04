@@ -273,6 +273,21 @@
         </button>
 
         <div id="fbAuthErrorBox" class="hidden p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-[11px] text-rose-700 dark:text-rose-300 font-semibold"></div>
+        <div id="fbAuthRecoveryActions" class="hidden pt-2.5 border-t border-amber-200/80 dark:border-amber-800/70 space-y-2 text-[11px]">
+          <p class="font-bold text-amber-800 dark:text-amber-200 leading-relaxed" data-i18n="reRegisterRecoveryHint">
+            Pour réactiver cet e-mail après suppression, réinitialisez le mot de passe ou connectez-vous avec Google :
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <button type="button" onclick="FirebaseSyncManager.sendPasswordReset()" class="btn btn-sm !h-8 bg-amber-600 hover:bg-amber-700 text-white text-[11px]">
+              <i class="fa-solid fa-envelope-circle-check"></i>
+              <span data-i18n="sendResetLinkBtn">Lien de réinitialisation</span>
+            </button>
+            <button type="button" onclick="FirebaseSyncManager.signInWithGoogle()" class="btn btn-sm !h-8 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 text-[11px]">
+              <i class="fa-brands fa-google text-indigo-600 dark:text-indigo-400"></i>
+              <span data-i18n="continueWithGoogleBtn">Continuer avec Google</span>
+            </button>
+          </div>
+        </div>
 
         <!-- Collapsible Email & Password Login (flat divider, zero nested cards) -->
         <details id="authEmailDetails" class="group border-t border-slate-200 dark:border-slate-800 pt-2">
@@ -5732,6 +5747,8 @@
       isPushing: false,
       isAdmin: false,
       isSuperAdmin: false,
+      isCreatingAccessRequest: false,
+      pendingReRegisterCheck: false,
       pendingConflict: null,
       authMode: 'login',
       deviceId: null,
@@ -6319,18 +6336,20 @@
       async signInWithGoogle() {
         if (!this.auth) return;
         if (window.location.protocol === 'file:') {
-          this.showAuthError('La connexion Google nécessite http:// ou https:// (impossible en file://).');
+          this.showAuthError(AttI18n.t('fileProtocolWarn'));
           return;
         }
         try {
           this.clearAuthError();
-          const provider = this.buildGoogleProvider('', true);
+          this.pendingReRegisterCheck = false;
+          const hint = (document.getElementById('fbAuthEmail')?.value || '').trim();
+          const provider = this.buildGoogleProvider(hint, true);
           const result = await this.auth.signInWithPopup(provider);
           const cred = result?.credential || firebase.auth.GoogleAuthProvider.credentialFromResult(result);
           if (cred?.accessToken && typeof GoogleDriveManager !== 'undefined') {
             GoogleDriveManager.capturePendingToken(result?.user?.uid || '', cred.accessToken);
           }
-          showToast('Vérification de l\'accès en cours...');
+          showToast(AttI18n.t('verifyingAccessToast'));
         } catch (err) {
           console.error('Google Sign-In error:', err);
           this.showAuthError(this.getFriendlyAuthError(err));
@@ -6346,7 +6365,7 @@
           if (this.authMode === 'register') {
             try {
               await this.auth.createUserWithEmailAndPassword(email, password);
-              showToast('Compte créé, vérification d\'accès...');
+              showToast(AttI18n.t('accountCreatedCheckingToast'));
             } catch (regErr) {
               if (regErr?.code === 'auth/email-already-in-use') {
                 // Removed accounts keep their Firebase Auth credential if no Admin SDK deleted it;
@@ -6354,11 +6373,11 @@
                 try {
                   this.pendingReRegisterCheck = true;
                   await this.auth.signInWithEmailAndPassword(email, password);
-                  showToast('Vérification de réinscription...');
+                  showToast(AttI18n.t('reRegisterCheckingToast'));
                 } catch (reSignErr) {
                   this.pendingReRegisterCheck = false;
                   if (reSignErr?.code === 'auth/wrong-password' || reSignErr?.code === 'auth/invalid-credential') {
-                    this.showAuthError('Cet e-mail existe déjà dans Firebase. Utilisez « Connexion » ou « Mot de passe oublié ? » pour réactiver votre compte.');
+                    this.showAuthError(AttI18n.t('emailExistsRecoveryError'), { showRecovery: true });
                   } else {
                     this.showAuthError(this.getFriendlyAuthError(reSignErr));
                   }
@@ -6370,7 +6389,7 @@
           } else {
             this.pendingReRegisterCheck = false;
             await this.auth.signInWithEmailAndPassword(email, password);
-            showToast('Vérification de l\'accès en cours...');
+            showToast(AttI18n.t('verifyingAccessToast'));
           }
         } catch (err) {
           console.error('Email auth error:', err);
@@ -6384,13 +6403,13 @@
         if (!this.auth) return;
         const email = (document.getElementById('fbAuthEmail')?.value || '').trim();
         if (!email) {
-          this.showAuthError('Saisissez votre adresse e-mail ci-dessus pour réinitialiser le mot de passe.');
+          this.showAuthError(AttI18n.t('enterEmailForResetError'));
           return;
         }
         try {
           await this.auth.sendPasswordResetEmail(email);
           this.clearAuthError();
-          showToast('E-mail de réinitialisation envoyé !');
+          showToast(AttI18n.t('passwordResetSentToast'));
         } catch (err) {
           this.showAuthError(this.getFriendlyAuthError(err));
         }
@@ -6407,19 +6426,27 @@
         }
       },
 
-      showAuthError(msg) {
+      showAuthError(msg, opts = {}) {
         const box = document.getElementById('fbAuthErrorBox');
+        const recovery = document.getElementById('fbAuthRecoveryActions');
         if (box) {
           box.innerText = msg;
           box.classList.remove('hidden');
+        }
+        if (recovery) {
+          recovery.classList.toggle('hidden', !opts?.showRecovery);
         }
       },
 
       clearAuthError() {
         const box = document.getElementById('fbAuthErrorBox');
+        const recovery = document.getElementById('fbAuthRecoveryActions');
         if (box) {
           box.innerText = '';
           box.classList.add('hidden');
+        }
+        if (recovery) {
+          recovery.classList.add('hidden');
         }
       },
 
@@ -6597,6 +6624,33 @@
         }
       },
 
+      clearLocalUserKeys(uid) {
+        if (!uid) return;
+        try {
+          localStorage.removeItem(this.getCacheKey(uid));
+          localStorage.removeItem(FirebaseSyncManager.PENDING_KEY_PREFIX + uid);
+          if (typeof VersionHistoryManager !== 'undefined') {
+            localStorage.removeItem(VersionHistoryManager.LOCAL_VERSIONS_PREFIX + uid);
+            localStorage.removeItem(VersionHistoryManager.LAST_AUTO_KEY_PREFIX + uid);
+          }
+        } catch (_) {}
+      },
+
+      async fetchDocFresh(docRef, timeoutMs = 4500) {
+        if (!docRef) return '__TIMEOUT__';
+        if (typeof navigator === 'undefined' || navigator.onLine) {
+          try {
+            const serverSnap = await withTimeout(docRef.get({ source: 'server' }), timeoutMs, '__TIMEOUT__');
+            if (serverSnap !== '__TIMEOUT__') return serverSnap;
+          } catch (err) {
+            if (err?.code !== 'unavailable' && err?.code !== 'failed-precondition') {
+              throw err;
+            }
+          }
+        }
+        return await withTimeout(docRef.get(), timeoutMs, '__TIMEOUT__');
+      },
+
       async ensureAndCheckAccess(user) {
         const isBootstrap = user.uid === this.BOOTSTRAP_ADMIN_UID;
         if (!FirebaseSyncManager.firestore) {
@@ -6619,10 +6673,9 @@
         const emailKey = this.normalizeEmail(user.email);
         if (!isBootstrap && emailKey) {
           try {
-            const banSnap = await withTimeout(
-              FirebaseSyncManager.firestore.collection('banned_emails').doc(emailKey).get(),
-              4500,
-              '__TIMEOUT__'
+            const banSnap = await this.fetchDocFresh(
+              FirebaseSyncManager.firestore.collection('banned_emails').doc(emailKey),
+              4500
             );
             if (banSnap !== '__TIMEOUT__' && banSnap.exists) {
               FirebaseSyncManager.pendingReRegisterCheck = false;
@@ -6644,14 +6697,33 @@
 
         const docRef = FirebaseSyncManager.firestore.collection('access_requests').doc(user.uid);
         try {
-          const snap = await withTimeout(docRef.get(), 4500, '__TIMEOUT__');
+          const snap = await this.fetchDocFresh(docRef, 4500);
           if (snap === '__TIMEOUT__') {
             throw new Error('Firestore session timeout');
           }
           if (!snap.exists) {
             FirebaseSyncManager.pendingReRegisterCheck = false;
-            if (!isBootstrap && AppSettingsManager.settings.registrationDisabled) {
+            let regDisabled = Boolean(AppSettingsManager.settings.registrationDisabled);
+            if (!isBootstrap && !regDisabled) {
+              try {
+                const regSnap = await this.fetchDocFresh(
+                  FirebaseSyncManager.firestore.collection('app_settings').doc('global'),
+                  3000
+                );
+                if (regSnap && regSnap !== '__TIMEOUT__' && regSnap.exists && regSnap.data()?.registrationDisabled === true) {
+                  regDisabled = true;
+                }
+              } catch (_) {}
+            }
+            if (!isBootstrap && regDisabled) {
               return { status: 'regClosed', role: 'user', teachingSubject: '', assignedClasses: [] };
+            }
+            if (!isBootstrap) {
+              const hadCachedUser = Boolean(this.readCache(user.uid));
+              if (hadCachedUser && typeof db !== 'undefined' && typeof db.idbDelete === 'function') {
+                await db.idbDelete('user_' + user.uid).catch(() => {});
+              }
+              this.clearLocalUserKeys(user.uid);
             }
             const payload = {
               uid: user.uid,
@@ -6664,7 +6736,12 @@
               requestedAt: firebase.firestore.FieldValue.serverTimestamp(),
               updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             };
-            await docRef.set(payload);
+            FirebaseSyncManager.isCreatingAccessRequest = true;
+            try {
+              await docRef.set(payload);
+            } finally {
+              FirebaseSyncManager.isCreatingAccessRequest = false;
+            }
             this.writeCache(user.uid, payload.status, payload.role, '', '', []);
             return { status: payload.status, role: payload.role, teachingSubject: '', assignedClasses: [] };
           }
@@ -6674,7 +6751,7 @@
             FirebaseSyncManager.pendingReRegisterCheck = false;
             setTimeout(async () => {
               await FirebaseSyncManager.auth?.signOut();
-              FirebaseSyncManager.showAuthError('Un compte actif existe déjà avec cet e-mail. Connectez-vous via « Connexion ».');
+              FirebaseSyncManager.showAuthError(AttI18n.t('activeAccountDuplicateError'));
             }, 0);
             return { status: 'rejected_duplicate', role: 'user', teachingSubject: '' };
           }
@@ -6813,11 +6890,15 @@
           if (FirebaseSyncManager.user?.uid !== user.uid) return;
           if (!snap.exists) {
             if (!isBootstrap) {
+              if (FirebaseSyncManager.isCreatingAccessRequest) return;
               // Check if account removal came from a definitive email ban
               if (emailKey) {
                 try {
-                  const banSnap = await FirebaseSyncManager.firestore.collection('banned_emails').doc(emailKey).get();
-                  if (banSnap.exists) {
+                  const banSnap = await this.fetchDocFresh(
+                    FirebaseSyncManager.firestore.collection('banned_emails').doc(emailKey),
+                    3500
+                  );
+                  if (banSnap !== '__TIMEOUT__' && banSnap.exists) {
                     const reason = banSnap.data()?.reason || '';
                     this.writeCache(user.uid, 'banned', 'user', '', reason);
                     await this.applyGateForAccess(user, { status: 'banned', role: 'user', teachingSubject: '', banReason: reason });
@@ -6825,10 +6906,26 @@
                   }
                 } catch (_) {}
               }
+              this.clearAllWatchers();
               await FirebaseSyncManager.clearSessionForGate();
-              try { localStorage.removeItem(this.getCacheKey(user.uid)); } catch {}
-              await FirebaseSyncManager.auth?.signOut();
-              showToast('Votre compte et vos données ont été supprimés.', 'error');
+              this.clearLocalUserKeys(user.uid);
+              if (typeof db !== 'undefined' && typeof db.idbDelete === 'function') {
+                await db.idbDelete('user_' + user.uid).catch(() => {});
+              }
+              let authDeleted = false;
+              const currentAuthUser = FirebaseSyncManager.auth?.currentUser;
+              if (currentAuthUser && currentAuthUser.uid === user.uid && typeof currentAuthUser.delete === 'function') {
+                try {
+                  await currentAuthUser.delete();
+                  authDeleted = true;
+                } catch (_) {
+                  authDeleted = false;
+                }
+              }
+              if (!authDeleted) {
+                await FirebaseSyncManager.auth?.signOut();
+              }
+              showToast(AttI18n.t('accountDeletedToast'), 'error');
             }
             return;
           }
@@ -7104,24 +7201,27 @@
       },
 
       async purgeUserRecords(uid) {
-        if (!uid || uid === this.BOOTSTRAP_ADMIN_UID || !FirebaseSyncManager.firestore) return;
+        if (!uid || uid === this.BOOTSTRAP_ADMIN_UID || !FirebaseSyncManager.firestore) {
+          return { deletedAuth: false };
+        }
         const fsDb = FirebaseSyncManager.firestore;
         const appDocRef = fsDb.collection('users').doc(uid).collection('appdata').doc('attendance_db');
 
         // 1. Delete all snapshots in users/{uid}/appdata/attendance_db/versions
-        const versionsSnap = await appDocRef.collection('versions').get();
-        if (!versionsSnap.empty) {
-          await Promise.all(versionsSnap.docs.map(d => d.ref.delete()));
+        const versionsSnap = await appDocRef.collection('versions').get().catch(() => null);
+        if (versionsSnap && !versionsSnap.empty) {
+          await Promise.all(versionsSnap.docs.map(d => d.ref.delete().catch(() => {})));
         }
         // 2. Delete main attendance database document users/{uid}/appdata/attendance_db
         await appDocRef.delete().catch(() => {});
         // 3. Delete access request record access_requests/{uid}
         await fsDb.collection('access_requests').doc(uid).delete().catch(() => {});
         // 4. Delete Firebase Auth account if Worker admin endpoint is configured (non-fatal)
+        let deletedAuth = false;
         try {
           const idToken = await FirebaseSyncManager.user?.getIdToken();
           if (idToken) {
-            await fetch(`${DEFAULT_SCAN_PROXY_URL}/admin/delete-user`, {
+            const resp = await fetch(`${DEFAULT_SCAN_PROXY_URL}/admin/delete-user`, {
               method: 'POST',
               headers: {
                 'Authorization': `Bearer ${idToken}`,
@@ -7129,15 +7229,13 @@
               },
               body: JSON.stringify({ uid })
             });
+            const data = await resp.json().catch(() => ({}));
+            deletedAuth = Boolean(resp.ok && data?.deletedAuth);
           }
         } catch (_) {}
         // 5. Clean any local keys matching that UID
-        try {
-          localStorage.removeItem(this.getCacheKey(uid));
-          localStorage.removeItem(FirebaseSyncManager.PENDING_KEY_PREFIX + uid);
-          localStorage.removeItem(VersionHistoryManager.LOCAL_VERSIONS_PREFIX + uid);
-          localStorage.removeItem(VersionHistoryManager.LAST_AUTO_KEY_PREFIX + uid);
-        } catch (_) {}
+        this.clearLocalUserKeys(uid);
+        return { deletedAuth };
       },
 
       confirmDeleteUser(uid) {
@@ -7580,11 +7678,11 @@
       const submitLbl = document.getElementById('fbAuthSubmitLabel');
       if (loginBtn && regBtn) {
         loginBtn.className = mode === 'login'
-          ? 'btn btn-sm !h-7 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs'
-          : 'btn btn-sm !h-7 text-slate-500 dark:text-slate-400';
+          ? 'btn btn-sm !h-8 !rounded-md bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+          : 'btn btn-sm !h-8 !rounded-md text-slate-500 dark:text-slate-400';
         regBtn.className = mode === 'register'
-          ? 'btn btn-sm !h-7 bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs'
-          : 'btn btn-sm !h-7 text-slate-500 dark:text-slate-400';
+          ? 'btn btn-sm !h-8 !rounded-md bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
+          : 'btn btn-sm !h-8 !rounded-md text-slate-500 dark:text-slate-400';
       }
       if (submitLbl) {
         submitLbl.innerText = mode === 'register'
@@ -9544,6 +9642,17 @@
           authRegisterTab: 'Créer un compte',
           authLoginSubmit: 'Se connecter & Récupérer',
           authRegisterSubmit: 'Créer un compte & Synchroniser',
+          reRegisterRecoveryHint: 'Pour réactiver cet e-mail après suppression, réinitialisez le mot de passe ou connectez-vous avec Google :',
+          sendResetLinkBtn: 'Lien de réinitialisation',
+          continueWithGoogleBtn: 'Continuer avec Google',
+          verifyingAccessToast: "Vérification de l'accès en cours...",
+          accountCreatedCheckingToast: "Compte créé, vérification d'accès...",
+          reRegisterCheckingToast: 'Vérification de réinscription...',
+          emailExistsRecoveryError: 'Cet e-mail existe déjà dans Firebase (compte actif ou supprimé avec un autre mot de passe / Google). Réinitialisez votre mot de passe ou continuez avec Google ci-dessous.',
+          enterEmailForResetError: 'Saisissez votre adresse e-mail ci-dessus pour réinitialiser le mot de passe.',
+          passwordResetSentToast: 'E-mail de réinitialisation envoyé ! Vérifiez votre boîte mail.',
+          activeAccountDuplicateError: 'Un compte actif existe déjà avec cet e-mail. Connectez-vous via « Connexion ».',
+          accountDeletedToast: 'Votre compte et vos données ont été supprimés.',
           emailLabel: 'Adresse E-mail',
           emailPlaceholder: 'enseignant@exemple.com',
           passwordLabel: 'Mot de passe',
@@ -9945,6 +10054,17 @@
           authRegisterTab: 'Register',
           authLoginSubmit: 'Sign In & Sync',
           authRegisterSubmit: 'Create Account & Sync',
+          reRegisterRecoveryHint: 'To reactivate this email after removal, reset the password or continue with Google:',
+          sendResetLinkBtn: 'Send Reset Link',
+          continueWithGoogleBtn: 'Continue with Google',
+          verifyingAccessToast: 'Checking account access...',
+          accountCreatedCheckingToast: 'Account created, verifying access...',
+          reRegisterCheckingToast: 'Checking re-registration...',
+          emailExistsRecoveryError: 'This email already exists in Firebase (active or previously deleted account with a different password or Google). Reset your password or continue with Google below.',
+          enterEmailForResetError: 'Enter your email address above to reset your password.',
+          passwordResetSentToast: 'Password reset email sent! Check your inbox.',
+          activeAccountDuplicateError: 'An active account already exists with this email. Sign in via "Sign In".',
+          accountDeletedToast: 'Your account and data have been removed.',
           emailLabel: 'Email Address',
           emailPlaceholder: 'teacher@example.com',
           passwordLabel: 'Password',
@@ -10346,6 +10466,17 @@
           authRegisterTab: 'إنشاء حساب',
           authLoginSubmit: 'دخول ومزامنة',
           authRegisterSubmit: 'إنشاء حساب ومزامنة',
+          reRegisterRecoveryHint: 'لإعادة تفعيل هذا البريد بعد الحذف، أعد تعيين كلمة المرور أو سجّل عبر Google:',
+          sendResetLinkBtn: 'إرسال رابط التعيين',
+          continueWithGoogleBtn: 'المتابعة عبر Google',
+          verifyingAccessToast: 'جاري التحقق من صلاحية الدخول...',
+          accountCreatedCheckingToast: 'تم إنشاء الحساب، جاري التحقق من الصلاحية...',
+          reRegisterCheckingToast: 'جاري التحقق من إعادة التسجيل...',
+          emailExistsRecoveryError: 'هذا البريد مسجّل مسبقاً في Firebase (حساب نشط أو محذوف بكلمة مرور مختلفة أو عبر Google). أعد تعيين كلمة المرور أو واصل عبر Google أدناه.',
+          enterEmailForResetError: 'أدخل بريدك الإلكتروني أعلاه لإعادة تعيين كلمة المرور.',
+          passwordResetSentToast: 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني!',
+          activeAccountDuplicateError: 'يوجد حساب نشط بهذا البريد الإلكتروني. سجّل الدخول من تبويب «تسجيل الدخول».',
+          accountDeletedToast: 'تم حذف حسابك وبياناتك بنجاح.',
           emailLabel: 'البريد الإلكتروني',
           emailPlaceholder: 'teacher@example.com',
           passwordLabel: 'كلمة المرور',
@@ -10977,8 +11108,18 @@
         document.getElementById('authRegisterClosedBox')?.classList.toggle('hidden', !(closed && isRegisterTab));
         document.getElementById('fbAuthEmailForm')?.classList.toggle('hidden', closed && isRegisterTab);
 
+        const lockBar = document.getElementById('adminRegLockBar');
         const badge = document.getElementById('adminRegLockBadge');
         const sw = document.getElementById('adminRegLockSwitch');
+        if (lockBar) {
+          lockBar.classList.toggle('bg-amber-50', closed);
+          lockBar.classList.toggle('dark:bg-amber-950/40', closed);
+          lockBar.classList.toggle('border', closed);
+          lockBar.classList.toggle('border-amber-300', closed);
+          lockBar.classList.toggle('dark:border-amber-800', closed);
+          lockBar.classList.toggle('bg-slate-50', !closed);
+          lockBar.classList.toggle('dark:bg-slate-900', !closed);
+        }
         if (badge) {
           badge.textContent = closed ? AttI18n.t('regClosedBadge') : AttI18n.t('regOpenBadge');
           badge.className = closed
