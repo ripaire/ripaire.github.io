@@ -508,11 +508,6 @@
             <span class="hidden sm:inline" data-i18n="accessNavBtn">Accès</span>
             <span id="headerAdminPendingBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black inline-flex items-center justify-center num-tabular">0</span>
           </button>
-          <button onclick="openCloudAccountModal()" id="headerCloudBtn" class="btn btn-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-2.5" data-i18n-title="cloudVersionsBtn" title="Cloud & Versions">
-            <span id="headerCloudDot" class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-            <i id="headerCloudIcon" class="fa-solid fa-cloud text-xs text-emerald-500"></i>
-            <span id="headerCloudLabel" class="hidden sm:inline truncate max-w-[110px]" data-i18n="syncStatusOk">Synchro OK</span>
-          </button>
 
           <!-- User Profile Avatar Button (clean, no status dot) -->
           <button onclick="openAccountProfileModal()" id="headerProfileBtn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center overflow-hidden shrink-0 transition" data-i18n-title="accountModalTitle" title="Mon compte">
@@ -542,14 +537,6 @@
         <button onclick="openClassStatsModal()" id="onboardingAdminStatsBtn" class="hidden btn w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs px-4">
           <i class="fa-solid fa-chart-line"></i>
           <span data-i18n="analyticsSchoolOpenBtn">Analytique &amp; Rapports</span>
-        </button>
-        <button onclick="openCloudAccountModal('versions')" class="btn w-full sm:w-auto bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/50 dark:hover:bg-violet-950/80 text-violet-700 dark:text-violet-300 px-4">
-          <i class="fa-solid fa-clock-rotate-left"></i>
-          <span data-i18n="versionsRollbackBtn">Versions / Rollback</span>
-        </button>
-        <button onclick="document.getElementById('dbFileInput').click()" class="btn w-full sm:w-auto bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 px-4">
-          <i class="fa-solid fa-file-arrow-up"></i>
-          <span data-i18n="restoreJsonBtn">Restaurer DB (.json)</span>
         </button>
       </div>
     </div>
@@ -997,38 +984,6 @@
             </button>
           </div>
           <div id="settingsClassesList" class="space-y-1.5"></div>
-        </section>
-
-        <!-- SECTION: SAUVEGARDE LOCALE & CLOUD -->
-        <section class="py-3.5 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-1">
-            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
-              <i class="fa-solid fa-database"></i>
-              <span data-i18n="settingsBackupTitle">Sauvegarde &amp; Cloud</span>
-            </h3>
-            <span id="lastBackupBadge" class="text-[10px] font-bold text-slate-400"></span>
-          </div>
-
-          <button type="button" onclick="closeSettingsModal(); openCloudAccountModal('firebase');" class="btn btn-sm w-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-950/60 text-amber-800 dark:text-amber-300">
-            <i class="fa-solid fa-cloud"></i>
-            <span data-i18n="cloudVersionsBtn">Cloud, Drive &amp; Versions</span>
-          </button>
-
-          <!-- Local JSON Backup & Reset -->
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="downloadJsonDbExport()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
-              <i class="fa-solid fa-cloud-arrow-down"></i>
-              <span class="truncate" data-i18n="saveJsonBtn">Sauvegarder (.json)</span>
-            </button>
-            <button type="button" onclick="document.getElementById('dbFileInput').click()" class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
-              <i class="fa-solid fa-file-arrow-up"></i>
-              <span class="truncate" data-i18n="restoreJsonShortBtn">Restaurer (.json)</span>
-            </button>
-          </div>
-          <button type="button" onclick="confirmFactoryResetDb()" class="btn btn-sm w-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400">
-            <i class="fa-solid fa-trash-can"></i>
-            <span data-i18n="wipeLocalDataBtn">Effacer toutes les données locales</span>
-          </button>
         </section>
 
       </div>
@@ -1841,174 +1796,6 @@
     </div>
   </div>
 
-  <!-- ========================================================================= -->
-  <!-- CLOUD ACCOUNT & VERSION ROLLBACK MODAL                                    -->
-  <!-- ========================================================================= -->
-  <div id="cloudAccountModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 hidden">
-    <div class="bg-white dark:bg-[#0f172a] rounded-xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[92vh]">
-      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0">
-            <i class="fa-solid fa-cloud"></i>
-          </div>
-          <div class="min-w-0">
-            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white truncate" data-i18n="cloudModalTitle">Cloud &amp; Versions</h2>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-i18n="cloudModalSubtitle">Synchro Firebase &amp; Rollback</p>
-          </div>
-        </div>
-        <button onclick="closeCloudAccountModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 shrink-0">
-          <i class="fa-solid fa-xmark text-sm"></i>
-        </button>
-      </div>
-
-      <!-- Modal Tabs -->
-      <div class="px-3 pt-2.5 pb-2 bg-white dark:bg-[#0f172a] border-b border-slate-100 dark:border-slate-800">
-        <div class="grid grid-cols-3 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-900">
-          <button type="button" id="cloudTabBtn_firebase" onclick="switchCloudModalTab('firebase')" class="btn btn-sm !h-8 bg-white dark:bg-slate-800 text-amber-600 dark:text-amber-400 shadow-xs">
-            <i class="fa-solid fa-fire"></i>
-            <span>Firebase</span>
-          </button>
-          <button type="button" id="cloudTabBtn_gdrive" onclick="switchCloudModalTab('gdrive')" class="btn btn-sm !h-8 text-slate-500 dark:text-slate-400">
-            <i class="fa-brands fa-google-drive"></i>
-            <span>Drive</span>
-          </button>
-          <button type="button" id="cloudTabBtn_versions" onclick="switchCloudModalTab('versions')" class="btn btn-sm !h-8 text-slate-500 dark:text-slate-400">
-            <i class="fa-solid fa-clock-rotate-left"></i>
-            <span data-i18n="versionsTabLabel">Versions</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="p-4 overflow-y-auto flex-1 space-y-3 text-xs bg-white dark:bg-[#0f172a]">
-
-        <!-- TAB 1: FIREBASE SYNC -->
-        <div id="cloudTabPanel_firebase" class="space-y-3">
-          <div class="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div id="fbUserAvatar" class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-sm shrink-0 overflow-hidden">U</div>
-              <div class="min-w-0">
-                <h3 id="fbUserName" class="text-xs font-extrabold text-slate-900 dark:text-white truncate">Utilisateur</h3>
-                <p id="fbUserEmail" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
-              </div>
-            </div>
-            <span id="fbModalSyncBadge" class="px-2 py-1 rounded-md text-[10px] font-extrabold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 shrink-0" data-i18n="syncBadgeSynced">
-              Synchronisé
-            </span>
-          </div>
-
-          <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-900 flex items-center justify-between gap-2 text-[11px]">
-            <span class="text-slate-500 dark:text-slate-400 font-semibold" data-i18n="lastCloudSyncLabel">Dernière synchro Cloud :</span>
-            <span id="fbLastSyncLabel" class="font-bold text-slate-800 dark:text-slate-200">—</span>
-          </div>
-
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="cloudRealtimeHint">
-            Chaque modification locale est envoyée automatiquement vers votre compte Firebase en temps réel.
-          </p>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="FirebaseSyncManager.pushToCloud(true)" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
-              <i class="fa-solid fa-cloud-arrow-up"></i>
-              <span data-i18n="pushCloudBtn">Envoyer vers Cloud</span>
-            </button>
-            <button type="button" onclick="FirebaseSyncManager.pullFromCloud(true)" class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
-              <i class="fa-solid fa-cloud-arrow-down"></i>
-              <span data-i18n="pullCloudBtn">Récupérer du Cloud</span>
-            </button>
-          </div>
-
-          <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn btn-sm w-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400">
-            <i class="fa-solid fa-right-from-bracket"></i>
-            <span data-i18n="signOutBtn">Se déconnecter</span>
-          </button>
-        </div>
-
-        <!-- TAB 2: GOOGLE DRIVE -->
-        <div id="cloudTabPanel_gdrive" class="hidden space-y-3">
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="gdriveIntro">
-            Connectez votre Google Drive pour sauvegarder la base JSON et stocker vos justificatifs/documents (dossier privé « Attendance Tracker »).
-          </p>
-          <p id="gdriveStatusLine" class="py-2 border-y border-slate-100 dark:border-slate-800 text-xs font-semibold text-amber-700 dark:text-amber-400">
-            Google Drive non connecté pour cette session.
-          </p>
-          <div id="gdriveQuotaBox" class="hidden space-y-1.5">
-            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-300">
-              <span id="gdriveQuotaText">0 o</span>
-              <span id="gdriveQuotaPct" class="num-tabular text-indigo-600 dark:text-indigo-400 font-bold">0%</span>
-            </div>
-            <div class="h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-              <div id="gdriveQuotaBar" class="h-full rounded-full transition-all duration-300 bg-indigo-600" style="width:0%"></div>
-            </div>
-          </div>
-
-          <button type="button" id="gdriveConnectBtn" onclick="GoogleDriveManager.handleConnectOrRefresh()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-xs font-semibold transition flex items-center justify-center gap-2">
-            <span class="w-5 h-5 rounded-md bg-white flex items-center justify-center shrink-0">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
-                <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
-                <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
-                <path d="m43.65 25 13.75-23.8c-1.35-.8-2.9-1.2-4.5-1.2h-18.5c-1.6 0-3.15.45-4.5 1.2z" fill="#00832d"/>
-                <path d="m59.8 53h-32.3l-13.75 23.8c1.35.8 2.9 1.2 4.5 1.2h50.8c1.6 0 3.15-.45 4.5-1.2z" fill="#2684fc"/>
-                <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
-              </svg>
-            </span>
-            <span id="gdriveConnectBtnLabel" data-i18n="gdriveConnectBtn">Connecter Google Drive</span>
-          </button>
-
-          <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="GoogleDriveManager.backupDatabaseToDrive()" class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
-              <i class="fa-solid fa-cloud-arrow-up"></i>
-              <span class="truncate" data-i18n="gdriveBackupBtn">Sauvegarder DB</span>
-            </button>
-            <button type="button" onclick="GoogleDriveManager.restoreDatabaseFromDrive()" class="btn btn-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
-              <i class="fa-solid fa-cloud-arrow-down"></i>
-              <span class="truncate" data-i18n="gdriveRestoreBtn">Restaurer DB</span>
-            </button>
-          </div>
-
-          <button type="button" id="gdriveDisconnectBtn" onclick="GoogleDriveManager.confirmDisconnect()" class="hidden w-full py-2 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-semibold transition">
-            <span data-i18n="gdriveDisconnectBtn">Déconnecter Google Drive</span>
-          </button>
-        </div>
-
-        <!-- TAB 3: VERSION MANAGEMENT & ROLLBACK -->
-        <div id="cloudTabPanel_versions" class="hidden space-y-3">
-          <div class="space-y-2.5 pb-3 border-b border-slate-100 dark:border-slate-800">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h3 class="text-xs font-extrabold text-slate-900 dark:text-white" data-i18n="versionsTitle">Gestion des Versions &amp; Rollback</h3>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400"><b id="modalAppVersionLabel">v2.0.0</b></p>
-              </div>
-              <button type="button" onclick="VersionHistoryManager.loadVersions()" class="btn btn-sm !h-7 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 shrink-0">
-                <i class="fa-solid fa-rotate text-[10px]"></i>
-              </button>
-            </div>
-
-            <form onsubmit="VersionHistoryManager.submitManualVersion(event)" class="flex gap-1.5">
-              <input type="text" id="newVersionLabelInput" placeholder="Nom du point (ex: Fin Trimestre 1)..." data-i18n-placeholder="versionLabelPlaceholder" class="input-field !h-8 flex-1 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
-              <button type="submit" class="btn btn-sm bg-violet-600 hover:bg-violet-700 text-white shadow-xs shrink-0">
-                <i class="fa-solid fa-bookmark"></i>
-                <span data-i18n="saveShortBtn">Sauver</span>
-              </button>
-            </form>
-          </div>
-
-          <div class="space-y-2">
-            <h4 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="cloudVersionsHistoryLabel">Historique des versions (Cloud)</h4>
-            <div id="versionsHistoryList" class="space-y-1.5 max-h-64 overflow-y-auto">
-              <p class="text-[11px] text-slate-400 text-center py-3" data-i18n="loadingVersionsLabel">Chargement des versions...</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-4 py-3 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-end gap-2">
-        <button type="button" onclick="closeCloudAccountModal()" class="btn bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" data-i18n="closeAction">
-          Fermer
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- CLOUD SYNC CONFLICT RESOLUTION MODAL -->
   <div id="cloudConflictModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 hidden">
     <div class="bg-white dark:bg-[#0f172a] rounded-xl max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop">
@@ -2337,37 +2124,68 @@
         </div>
       </div>
 
-      <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 space-y-1.5 text-[11px]">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
-            <i class="fa-solid fa-shield-halved text-emerald-500"></i>
-            <span data-i18n="smartBackupTitle">Sauvegarde automatique</span>
-          </span>
-          <span id="profileSmartBackupBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">Active</span>
-        </div>
-        <p id="profileSmartBackupDetail" class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">Cloud + Drive automatique</p>
-      </div>
-
       <div class="space-y-2">
         <button type="button" id="profileAdminBtn" onclick="closeAccountProfileModal(); openAccessApprovalsModal();" class="hidden w-full py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/60 hover:bg-violet-100 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 text-xs font-semibold transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-user-shield"></i>
           <span data-i18n="adminAccessBtn">Gestion des Accès</span>
           <span id="profileAdminPendingBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold num-tabular">0</span>
         </button>
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="closeAccountProfileModal(); openCloudAccountModal('firebase');" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-cloud text-indigo-500"></i>
-            <span data-i18n="cloudVersionsBtn">Cloud &amp; Drive</span>
-          </button>
-          <button type="button" onclick="closeAccountProfileModal(); openSettingsModal();" class="py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-1.5">
-            <i class="fa-solid fa-sliders text-slate-500"></i>
-            <span data-i18n="settingsShortBtn">Paramètres</span>
-          </button>
-        </div>
+        <button type="button" id="profileSuperAdminDataBtn" onclick="closeAccountProfileModal(); openSuperAdminDataModal();" class="hidden w-full py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-database"></i>
+          <span data-i18n="superAdminBackupBtn">Sauvegarde &amp; Données (.json)</span>
+        </button>
+        <button type="button" onclick="closeAccountProfileModal(); openSettingsModal();" class="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-sliders text-slate-500"></i>
+          <span data-i18n="settingsShortBtn">Paramètres</span>
+        </button>
         <button type="button" onclick="closeAccountProfileModal(); FirebaseSyncManager.signOut();" class="w-full py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-xs font-semibold transition flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-right-from-bracket"></i>
           <span data-i18n="signOutBtn">Se déconnecter</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REIMAGINED SUPERADMIN-ONLY DATA BACKUP / RESTORE MODAL (ACCESSIBLE ONLY VIA PROFILE) -->
+  <div id="superAdminDataModal" class="fixed inset-0 z-[59] flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 hidden" onclick="if(event.target===this) closeSuperAdminDataModal()">
+    <div class="w-full max-w-sm bg-white dark:bg-[#0f172a] rounded-2xl shadow-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden animate-pop">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0">
+            <i class="fa-solid fa-database"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white truncate" data-i18n="superAdminBackupTitle">Sauvegarde SuperAdmin</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-i18n="superAdminBackupSubtitle">Export et restauration JSON</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeSuperAdminDataModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500 shrink-0">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div class="flex items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400 pb-2 border-b border-slate-100 dark:border-slate-800">
+          <span data-i18n="superAdminBackupHint">La synchronisation Cloud est automatique. Exportez ou restaurez un fichier JSON si nécessaire :</span>
+        </div>
+        <div class="flex items-center justify-end">
+          <span id="superAdminLastBackupBadge" class="text-[10px] font-bold text-slate-400"></span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="downloadJsonDbExport()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
+            <i class="fa-solid fa-cloud-arrow-down"></i>
+            <span class="truncate" data-i18n="saveJsonBtn">Exporter (.json)</span>
+          </button>
+          <button type="button" onclick="document.getElementById('dbFileInput').click()" class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
+            <i class="fa-solid fa-file-arrow-up"></i>
+            <span class="truncate" data-i18n="restoreJsonShortBtn">Restaurer (.json)</span>
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <button type="button" onclick="confirmFactoryResetDb()" class="btn btn-sm w-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400">
+            <i class="fa-solid fa-trash-can"></i>
+            <span data-i18n="wipeLocalDataBtn">Effacer toutes les données locales</span>
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -3408,7 +3226,7 @@
         }
       });
 
-      const backupBadge = document.getElementById('lastBackupBadge');
+      const backupBadge = document.getElementById('superAdminLastBackupBadge');
       if (backupBadge) {
         backupBadge.innerText = prefs.lastBackupDate
           ? AttI18n.t('lastBackupPrefix', { date: prefs.lastBackupDate })
@@ -3534,6 +3352,7 @@
     }
 
     function confirmFactoryResetDb() {
+      if (!FirebaseSyncManager.isSuperAdmin) return;
       openGenericConfirmModal(
         'Effacer toutes les données ?',
         'Toutes vos classes, listes d\'élèves, présences et observations seront supprimées de cet appareil.',
@@ -3541,6 +3360,7 @@
           db.resetAll();
           currentClass = null;
           selectedStudentIds.clear();
+          closeSuperAdminDataModal();
           closeSettingsModal();
           renderApp();
           showToast('Données effacées avec succès');
@@ -5596,6 +5416,7 @@
 
     // DB & EXCEL EXPORTS
     function downloadJsonDbExport() {
+      if (!FirebaseSyncManager.isSuperAdmin) return;
       if (!db.cache.preferences) db.cache.preferences = {};
       db.cache.preferences.lastBackupDate = currentDate;
       db.save();
@@ -5617,6 +5438,10 @@
     function handleDbFileImport(e) {
       const file = e.target.files[0];
       if (!file) return;
+      if (!FirebaseSyncManager.isSuperAdmin) {
+        e.target.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = (event) => {
         try {
@@ -5627,6 +5452,7 @@
           if (ok) {
             const classes = db.getClasses();
             currentClass = classes.length > 0 ? classes[0].id : null;
+            closeSuperAdminDataModal();
             closeSettingsModal();
             renderApp();
             showToast('Base de données restaurée avec succès !');
@@ -5920,9 +5746,8 @@
           this.unsubscribeSnapshot = null;
         }
         clearTimeout(this.pushTimer);
-        if (typeof GoogleDriveManager !== 'undefined') GoogleDriveManager.stopSmartAutoLoop();
         await db.setActiveUserUid(null);
-        closeCloudAccountModal();
+        closeSuperAdminDataModal();
         closeSettingsModal();
         closeAccessApprovalsModal();
         updateCloudStatusUI();
@@ -6009,7 +5834,7 @@
                 await db.setActiveUserUid(null);
                 currentClass = null;
                 selectedStudentIds.clear();
-                closeCloudAccountModal();
+                closeSuperAdminDataModal();
                 closeSettingsModal();
                 closeAccessApprovalsModal();
                 this.showAuthGate('login');
@@ -6051,8 +5876,6 @@
 
         VersionHistoryManager.initForUser(user);
         GoogleDriveManager.initForUser(user);
-        GoogleDriveManager.startSmartAutoLoop();
-        GoogleDriveManager.scheduleSmartBackup({ immediate: true });
         document.getElementById('settingsSuperAdminBrandingCard')?.classList.toggle('hidden', !this.isSuperAdmin);
         document.getElementById('settingsSuperAdminRosterCard')?.classList.toggle('hidden', !this.isSuperAdmin);
         document.getElementById('adminRegLockBar')?.classList.toggle('hidden', !this.isSuperAdmin);
@@ -6127,8 +5950,8 @@
             if (localHasData) {
               await this.pushToCloud(true);
             } else {
-              const restored = await GoogleDriveManager.tryAutoRestoreIfEmpty();
-              if (restored) {
+              const recovered = await VersionHistoryManager.tryAutoRecoverLatest(user.uid);
+              if (recovered) {
                 await this.pushToCloud(false);
               } else {
                 this.syncStatus = 'synced';
@@ -6202,7 +6025,6 @@
         if (this.isApplyingRemote || !this.user || !this.firestore) return;
         this.setPendingPush(true);
         clearTimeout(this.pushTimer);
-        if (typeof GoogleDriveManager !== 'undefined') GoogleDriveManager.scheduleSmartBackup();
         if (!navigator.onLine) {
           this.syncStatus = 'offline';
           updateCloudStatusUI();
@@ -6330,7 +6152,7 @@
         document.getElementById('cloudConflictModal').classList.remove('hidden');
       },
 
-      buildGoogleProvider(loginHint = '', includeDrive = true) {
+      buildGoogleProvider(loginHint = '', includeDrive = false) {
         const provider = new firebase.auth.GoogleAuthProvider();
         if (includeDrive && typeof GoogleDriveManager !== 'undefined') {
           provider.addScope(GoogleDriveManager.SCOPE);
@@ -6351,7 +6173,7 @@
           this.clearAuthError();
           this.pendingReRegisterCheck = false;
           const hint = (document.getElementById('fbAuthEmail')?.value || '').trim();
-          const provider = this.buildGoogleProvider(hint, true);
+          const provider = this.buildGoogleProvider(hint, false);
           const result = await this.auth.signInWithPopup(provider);
           const cred = result?.credential || firebase.auth.GoogleAuthProvider.credentialFromResult(result);
           if (cred?.accessToken && typeof GoogleDriveManager !== 'undefined') {
@@ -6640,6 +6462,7 @@
           if (typeof VersionHistoryManager !== 'undefined') {
             localStorage.removeItem(VersionHistoryManager.LOCAL_VERSIONS_PREFIX + uid);
             localStorage.removeItem(VersionHistoryManager.LAST_AUTO_KEY_PREFIX + uid);
+            localStorage.removeItem(VersionHistoryManager.LAST_HASH_PREFIX + uid);
           }
         } catch (_) {}
       },
@@ -7378,18 +7201,20 @@
     }
 
     // =========================================================================
-    // VERSION MANAGEMENT & ROLLBACK MANAGER
+    // SMART BEHIND-THE-SCENES VERSION CHECKPOINT & AUTO-RECOVERY MANAGER
     // =========================================================================
     const VersionHistoryManager = {
-      AUTO_INTERVAL_MS: 30 * 60 * 1000,
+      AUTO_INTERVAL_MS: 6 * 60 * 60 * 1000,
       LAST_AUTO_KEY_PREFIX: 'attendance_last_auto_ver_',
       LOCAL_VERSIONS_PREFIX: 'attendance_local_versions_',
-      MAX_VERSIONS: 25,
+      LAST_HASH_PREFIX: 'attendance_last_ver_hash_',
+      MAX_VERSIONS: 3,
+      MAX_LOCAL_VERSIONS: 3,
       versions: [],
       isLoading: false,
 
       initForUser(user) {
-        this.versions = this.loadLocalVersions(user?.uid);
+        this.versions = this.loadLocalVersions(user?.uid).slice(0, this.MAX_LOCAL_VERSIONS);
       },
 
       clearSession() {
@@ -7403,7 +7228,8 @@
       loadLocalVersions(uid) {
         if (!uid) return [];
         try {
-          return JSON.parse(localStorage.getItem(this.LOCAL_VERSIONS_PREFIX + uid) || '[]') || [];
+          const list = JSON.parse(localStorage.getItem(this.LOCAL_VERSIONS_PREFIX + uid) || '[]') || [];
+          return Array.isArray(list) ? list.slice(0, this.MAX_LOCAL_VERSIONS) : [];
         } catch (_) {
           return [];
         }
@@ -7414,7 +7240,10 @@
         const list = this.loadLocalVersions(uid).filter(v => v.versionId !== docObj.versionId);
         list.unshift(docObj);
         try {
-          localStorage.setItem(this.LOCAL_VERSIONS_PREFIX + uid, JSON.stringify(list.slice(0, 8)));
+          localStorage.setItem(this.LOCAL_VERSIONS_PREFIX + uid, JSON.stringify(list.slice(0, this.MAX_LOCAL_VERSIONS)));
+          if (docObj.stateHash) {
+            localStorage.setItem(this.LAST_HASH_PREFIX + uid, docObj.stateHash);
+          }
         } catch (_) {}
       },
 
@@ -7426,12 +7255,34 @@
         } catch (_) {}
       },
 
+      computeStateHash(cleanState) {
+        try {
+          if (typeof FirebaseSyncManager !== 'undefined' && typeof FirebaseSyncManager.stateSignature === 'function') {
+            const raw = FirebaseSyncManager.stateSignature(cleanState);
+            let h = 2166136261;
+            for (let i = 0; i < raw.length; i++) {
+              h ^= raw.charCodeAt(i);
+              h = Math.imul(h, 16777619);
+            }
+            return (h >>> 0).toString(36) + '_' + raw.length;
+          }
+        } catch (_) {}
+        return '';
+      },
+
       maybeCreateAutoVersion() {
         const user = FirebaseSyncManager.user;
         if (!user || !db.hasUserData()) return;
         const key = this.LAST_AUTO_KEY_PREFIX + user.uid;
         const lastTs = Number(localStorage.getItem(key) || '0');
         if (Date.now() - lastTs < this.AUTO_INTERVAL_MS) return;
+        const clean = db.exportCleanState();
+        const hash = this.computeStateHash(clean);
+        const lastHash = localStorage.getItem(this.LAST_HASH_PREFIX + user.uid) || '';
+        if (hash && hash === lastHash) {
+          localStorage.setItem(key, String(Date.now()));
+          return;
+        }
         localStorage.setItem(key, String(Date.now()));
         this.createVersion({ label: 'Sauvegarde automatique', kind: 'auto', silent: true });
       },
@@ -7441,255 +7292,110 @@
         this.createVersion({ label: label || 'Point de sécurité', kind: 'safety', silent: true });
       },
 
-      async createManualVersionPrompt() {
-        const label = `Point manuel (${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })})`;
-        await this.createVersion({ label, kind: 'manual', silent: false });
-      },
-
-      async submitManualVersion(e) {
-        e.preventDefault();
-        const input = document.getElementById('newVersionLabelInput');
-        const customLabel = (input?.value || '').trim() || `Version manuelle (${new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })})`;
-        const ok = await this.createVersion({ label: customLabel, kind: 'manual', silent: false });
-        if (ok && input) input.value = '';
-      },
-
-      async createVersion({ label, kind = 'manual', silent = false }) {
+      async createVersion({ label, kind = 'auto', silent = true }) {
         const user = FirebaseSyncManager.user;
         if (!user) return false;
         const clean = db.exportCleanState();
+        const stateHash = this.computeStateHash(clean);
+        const lastHash = (() => { try { return localStorage.getItem(this.LAST_HASH_PREFIX + user.uid) || ''; } catch { return ''; } })();
+        if (stateHash && stateHash === lastHash && kind === 'auto') {
+          return false;
+        }
         const payloadJson = JSON.stringify(clean);
         if (new Blob([payloadJson]).size > 950000) {
-          if (!silent) showToast('Base trop volumineuse pour l\'historique Firestore (>950 Ko)', 'error');
           return false;
         }
         const versionId = 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
         const createdAt = new Date().toISOString();
         const safeLabel = String(label || 'Point de restauration').slice(0, 120);
-        const docObj = {
+        const localDocObj = {
           versionId,
           label: safeLabel,
-          kind: ['manual', 'auto', 'safety'].includes(kind) ? kind : 'manual',
+          kind: ['manual', 'auto', 'safety'].includes(kind) ? kind : 'auto',
           createdAt,
-          deviceId: FirebaseSyncManager.getDeviceId(),
           appVersion: APP_VERSION,
           schoolName: String(clean.schoolName || '').slice(0, 200),
           classesCount: clean.classes.length,
           studentsCount: clean.students.length,
+          stateHash,
           payloadJson
         };
-
-        this.saveLocalVersion(user.uid, docObj);
+        this.saveLocalVersion(user.uid, localDocObj);
+        this.versions = this.loadLocalVersions(user.uid);
 
         if (FirebaseSyncManager.firestore && navigator.onLine) {
           try {
-            await this.getCollectionRef(user.uid).doc(versionId).set({
-              ...docObj,
+            const firestoreDocObj = {
+              versionId,
+              label: safeLabel,
+              kind: localDocObj.kind,
+              createdAt,
+              deviceId: FirebaseSyncManager.getDeviceId(),
+              appVersion: APP_VERSION,
+              schoolName: localDocObj.schoolName,
+              classesCount: localDocObj.classesCount,
+              studentsCount: localDocObj.studentsCount,
+              payloadJson,
               serverCreatedAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-            await this.pruneOldAutoVersions(user.uid);
-            await this.loadVersions();
-            if (!silent) showToast('Version enregistrée dans le Cloud !');
+            };
+            await this.getCollectionRef(user.uid).doc(versionId).set(firestoreDocObj);
+            await this.pruneExcessVersions(user.uid);
             return true;
           } catch (err) {
-            console.error('createVersion Firestore error:', err);
-            if (!silent) showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+            console.warn('Smart background version sync warning:', err?.message || err);
             return false;
           }
-        } else {
-          this.versions = this.loadLocalVersions(user.uid);
-          this.renderVersionsList();
-          if (!silent) showToast('Version enregistrée localement (hors ligne)');
-          return true;
         }
+        return true;
       },
 
-      async pruneOldAutoVersions(uid) {
+      async pruneExcessVersions(uid) {
         try {
           const snap = await this.getCollectionRef(uid).orderBy('createdAt', 'desc').get();
           if (snap.size <= this.MAX_VERSIONS) return;
-          const docs = snap.docs;
-          const toDelete = [];
-          for (let i = this.MAX_VERSIONS; i < docs.length; i++) {
-            const d = docs[i].data();
-            if (d.kind === 'auto') toDelete.push(docs[i].ref);
-          }
-          await Promise.all(toDelete.slice(0, 10).map(ref => ref.delete()));
+          const excessDocs = snap.docs.slice(this.MAX_VERSIONS);
+          await Promise.all(excessDocs.map(doc => doc.ref.delete().catch(() => {})));
         } catch (_) {}
       },
 
-      async loadVersions() {
-        const user = FirebaseSyncManager.user;
-        const listEl = document.getElementById('versionsHistoryList');
-        if (!user) return;
-        if (listEl) {
-          listEl.innerHTML = `<p class="text-[11px] text-slate-400 text-center py-3"><i class="fa-solid fa-spinner fa-spin mr-1"></i>Chargement des versions...</p>`;
-        }
-        const localMap = new Map(this.loadLocalVersions(user.uid).map(v => [v.versionId, v]));
-
+      async tryAutoRecoverLatest(uid) {
+        if (!uid || db.hasUserData()) return false;
+        const candidates = [...this.loadLocalVersions(uid)];
         if (FirebaseSyncManager.firestore && navigator.onLine) {
           try {
-            const snap = await this.getCollectionRef(user.uid).orderBy('createdAt', 'desc').limit(30).get();
+            const snap = await this.getCollectionRef(uid).orderBy('createdAt', 'desc').limit(this.MAX_VERSIONS).get();
             snap.docs.forEach(doc => {
-              localMap.set(doc.id, doc.data());
+              const d = doc.data();
+              if (d?.payloadJson) candidates.push(d);
             });
-          } catch (err) {
-            console.warn('loadVersions error:', err);
-          }
+          } catch (_) {}
         }
-        this.versions = Array.from(localMap.values()).sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-        this.renderVersionsList();
-      },
-
-      renderVersionsList() {
-        const listEl = document.getElementById('versionsHistoryList');
-        if (!listEl) return;
-        if (this.versions.length === 0) {
-          listEl.innerHTML = `<p class="text-[11px] text-slate-400 italic text-center py-4">Aucune version enregistrée. Créez votre premier point de restauration ci-dessus.</p>`;
-          return;
-        }
-
-        const kindMeta = {
-          manual: ['Manuel', 'bg-violet-100 dark:bg-violet-950/70 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800'],
-          safety: ['Sécurité', 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-800'],
-          auto: ['Auto', 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700']
-        };
-
-        listEl.innerHTML = this.versions.map(v => {
-          const km = kindMeta[v.kind] || kindMeta.auto;
-          const dt = v.createdAt ? new Date(v.createdAt).toLocaleString('fr-FR') : '';
-          const sizeKb = v.payloadJson ? `${Math.max(1, Math.round(v.payloadJson.length / 1024))} Ko` : '';
-          const safeId = escapeHtml(v.versionId);
-          return `
-            <div class="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 space-y-1.5">
-              <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="px-1.5 py-0.2 rounded border text-[9px] font-extrabold ${km[1]}">${km[0]}</span>
-                    <span class="text-[11px] font-extrabold text-slate-800 dark:text-slate-100 truncate">${escapeHtml(v.label)}</span>
-                  </div>
-                  <p class="text-[10px] text-slate-400 mt-0.5">${escapeHtml([dt, `${v.classesCount ?? 0} cl.`, `${v.studentsCount ?? 0} él.`, sizeKb, v.appVersion ? 'v' + v.appVersion : ''].filter(Boolean).join(' • '))}</p>
-                </div>
-              </div>
-              <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-slate-200/70 dark:border-slate-800">
-                <button type="button" onclick="VersionHistoryManager.downloadVersion('${safeId}')" class="btn btn-sm !h-7 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 px-2" title="Télécharger .json">
-                  <i class="fa-solid fa-download text-[10px]"></i>
-                </button>
-                <button type="button" onclick="VersionHistoryManager.deleteVersion('${safeId}')" class="btn btn-sm !h-7 bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900/60 px-2" title="Supprimer">
-                  <i class="fa-solid fa-trash-can text-[10px]"></i>
-                </button>
-                <button type="button" onclick="VersionHistoryManager.rollbackToVersion('${safeId}')" class="btn btn-sm !h-7 bg-violet-600 hover:bg-violet-700 text-white px-2.5 shadow-xs">
-                  <i class="fa-solid fa-clock-rotate-left text-[10px]"></i>
-                  <span>Rollback</span>
-                </button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      },
-
-      rollbackToVersion(versionId) {
-        const ver = this.versions.find(v => v.versionId === versionId);
-        if (!ver || !ver.payloadJson) return;
-        const dt = ver.createdAt ? new Date(ver.createdAt).toLocaleString('fr-FR') : '';
-        openGenericConfirmModal(
-          'Effectuer un Rollback ?',
-          `Revenir à la version "${ver.label}" (${dt}) ? Un point de sécurité de votre état actuel sera créé avant le retour arrière.`,
-          async () => {
-            if (db.hasUserData()) {
-              await this.createVersion({ label: `Avant rollback vers "${ver.label}"`, kind: 'safety', silent: true });
-            }
-            if (db.importDatabaseContent(ver.payloadJson)) {
+        candidates.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        for (const candidate of candidates) {
+          if (!candidate?.payloadJson) continue;
+          try {
+            const parsed = JSON.parse(candidate.payloadJson);
+            if (Array.isArray(parsed?.classes) && parsed.classes.length > 0 && db.applyRemoteState(parsed)) {
               const classes = db.getClasses();
               currentClass = classes.length > 0 ? classes[0].id : null;
-              if (db.cache.semesterConfig) activeBilanSemester = db.cache.semesterConfig.activeSemester || 1;
-              if (db.cache.preferences?.theme) setTheme(db.cache.preferences.theme, false);
-              closeCloudAccountModal();
-              closeSettingsModal();
               renderApp();
-              showToast('Rollback effectué avec succès !');
-            } else {
-              showToast('Version corrompue ou invalide', 'error');
+              return true;
             }
-          }
-        );
-      },
-
-      downloadVersion(versionId) {
-        const ver = this.versions.find(v => v.versionId === versionId);
-        if (!ver || !ver.payloadJson) return;
-        const blob = new Blob([ver.payloadJson], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `attendance_version_${(ver.createdAt || '').slice(0, 10) || 'backup'}_${versionId}.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      },
-
-      deleteVersion(versionId) {
-        const user = FirebaseSyncManager.user;
-        if (!user) return;
-        openGenericConfirmModal(
-          'Supprimer cette version ?',
-          'Cette copie de sauvegarde sera supprimée définitivement de votre historique.',
-          async () => {
-            this.removeLocalVersion(user.uid, versionId);
-            if (FirebaseSyncManager.firestore && navigator.onLine) {
-              try {
-                await this.getCollectionRef(user.uid).doc(versionId).delete();
-              } catch (err) {
-                showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
-              }
-            }
-            await this.loadVersions();
-            showToast('Version supprimée');
-          }
-        );
+          } catch (_) {}
+        }
+        return false;
       }
     };
 
-    // CLOUD UI CONTROLLERS
-    let activeCloudModalTab = 'firebase';
-
-    function openCloudAccountModal(tab = 'firebase') {
-      switchCloudModalTab(tab);
-      updateCloudStatusUI();
-      document.getElementById('cloudAccountModal').classList.remove('hidden');
+    // SUPERADMIN DATA & BACKGROUND SYNC STATUS HELPERS
+    function openSuperAdminDataModal() {
+      if (!FirebaseSyncManager.isSuperAdmin) return;
+      renderSettingsControlStates();
+      document.getElementById('superAdminDataModal')?.classList.remove('hidden');
     }
 
-    function closeCloudAccountModal() {
-      document.getElementById('cloudAccountModal').classList.add('hidden');
-    }
-
-    function switchCloudModalTab(tab) {
-      const targetTab = ['firebase', 'gdrive', 'versions'].includes(tab) ? tab : 'firebase';
-      activeCloudModalTab = targetTab;
-      const colorMap = {
-        firebase: 'text-amber-600 dark:text-amber-400',
-        gdrive: 'text-indigo-600 dark:text-indigo-400',
-        versions: 'text-violet-600 dark:text-violet-400'
-      };
-      ['firebase', 'gdrive', 'versions'].forEach(t => {
-        const btn = document.getElementById('cloudTabBtn_' + t);
-        const panel = document.getElementById('cloudTabPanel_' + t);
-        if (btn && panel) {
-          if (t === targetTab) {
-            btn.className = `btn btn-sm !h-8 bg-white dark:bg-slate-800 ${colorMap[t]} shadow-xs`;
-            panel.classList.remove('hidden');
-          } else {
-            btn.className = 'btn btn-sm !h-8 text-slate-500 dark:text-slate-400';
-            panel.classList.add('hidden');
-          }
-        }
-      });
-      if (targetTab === 'versions') {
-        VersionHistoryManager.loadVersions();
-      } else if (targetTab === 'gdrive') {
-        GoogleDriveManager.syncUI();
-      }
+    function closeSuperAdminDataModal() {
+      document.getElementById('superAdminDataModal')?.classList.add('hidden');
     }
 
     function setFirebaseAuthMode(mode) {
@@ -7741,93 +7447,6 @@
     }
 
     function updateCloudStatusUI() {
-      const user = FirebaseSyncManager.user;
-      const status = FirebaseSyncManager.syncStatus;
-
-      // 1. Header Cloud Button
-      const headerDot = document.getElementById('headerCloudDot');
-      const headerIcon = document.getElementById('headerCloudIcon');
-      const headerLabel = document.getElementById('headerCloudLabel');
-      if (headerDot && headerIcon && headerLabel) {
-        if (user) {
-          const dotMap = {
-            synced: 'w-2 h-2 rounded-full bg-emerald-500 shrink-0',
-            syncing: 'w-2 h-2 rounded-full bg-amber-400 shrink-0',
-            offline: 'w-2 h-2 rounded-full bg-amber-500 shrink-0',
-            error: 'w-2 h-2 rounded-full bg-rose-500 shrink-0',
-            idle: 'w-2 h-2 rounded-full bg-indigo-500 shrink-0'
-          };
-          const labelMap = {
-            synced: AttI18n.t('syncStatusOk'),
-            syncing: AttI18n.t('syncStatusSyncing'),
-            offline: AttI18n.t('syncStatusOffline'),
-            error: AttI18n.t('syncStatusError'),
-            idle: user.displayName || user.email?.split('@')[0] || AttI18n.t('syncStatusConnected')
-          };
-          headerDot.className = dotMap[status] || dotMap.idle;
-          headerIcon.className = status === 'syncing'
-            ? 'fa-solid fa-arrows-rotate fa-spin text-xs text-amber-500'
-            : 'fa-solid fa-cloud text-xs text-emerald-500';
-          headerLabel.innerText = labelMap[status] || AttI18n.t('syncStatusConnected');
-        }
-      }
-
-      // 2. Firebase Tab User Card
-      if (user) {
-        const avatarEl = document.getElementById('fbUserAvatar');
-        const nameEl = document.getElementById('fbUserName');
-        const emailEl = document.getElementById('fbUserEmail');
-        const syncBadgeEl = document.getElementById('fbModalSyncBadge');
-        const lastSyncEl = document.getElementById('fbLastSyncLabel');
-
-        const displayName = user.displayName || (user.email ? user.email.split('@')[0] : AttI18n.t('roleTeacher'));
-        if (nameEl) nameEl.innerText = displayName;
-        if (emailEl) emailEl.innerText = user.email || user.uid;
-        if (avatarEl) {
-          if (user.photoURL) {
-            avatarEl.innerHTML = `<img src="${escapeHtml(user.photoURL)}" alt="Avatar" class="w-full h-full object-cover">`;
-          } else {
-            avatarEl.innerText = displayName.charAt(0).toUpperCase();
-          }
-        }
-        if (syncBadgeEl) {
-          const badgeCfg = {
-            synced: [AttI18n.t('syncBadgeSynced'), 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'],
-            syncing: [AttI18n.t('syncStatusSyncing'), 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'],
-            offline: [AttI18n.t('syncStatusOffline'), 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300'],
-            error: [AttI18n.t('syncStatusError'), 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'],
-            idle: [AttI18n.t('syncStatusConnected'), 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300']
-          }[status] || [AttI18n.t('syncStatusConnected'), 'bg-slate-100 text-slate-600'];
-          syncBadgeEl.innerText = badgeCfg[0];
-          syncBadgeEl.className = `px-2 py-1 rounded-md text-[10px] font-extrabold shrink-0 ${badgeCfg[1]}`;
-        }
-        if (lastSyncEl) {
-          const locale = AttI18n.lang === 'ar' ? 'ar-DZ' : (AttI18n.lang === 'en' ? 'en-US' : 'fr-FR');
-          lastSyncEl.innerText = FirebaseSyncManager.lastSyncAt
-            ? new Date(FirebaseSyncManager.lastSyncAt).toLocaleString(locale)
-            : AttI18n.t('justNowLabel');
-        }
-      }
-
-      // 3. Settings Modal Section 9 Statuses
-      const setFbBadge = document.getElementById('settingsFirebaseStatusBadge');
-      const setFbInfo = document.getElementById('settingsFirebaseAccountInfo');
-      if (setFbBadge && setFbInfo && user) {
-        const textMap = {
-          synced: AttI18n.t('syncBadgeSynced'),
-          syncing: AttI18n.t('syncStatusSyncing'),
-          offline: AttI18n.t('syncStatusOffline'),
-          error: AttI18n.t('syncStatusError'),
-          idle: AttI18n.t('syncStatusConnected')
-        };
-        setFbBadge.innerText = textMap[status] || AttI18n.t('syncStatusConnected');
-        setFbBadge.className = status === 'error'
-          ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 shrink-0'
-          : 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 shrink-0';
-        setFbInfo.innerText = AttI18n.t('connectedAsLabel', { account: user.email || user.displayName || user.uid });
-      }
-
-      // 4. Header Profile Avatar + Account Modal sync
       syncAccountProfileUI();
     }
 
@@ -7849,9 +7468,8 @@
       const modRole = document.getElementById('profileModalRoleBadge');
       const modSubj = document.getElementById('profileModalSubjectBadge');
       const modAdminBtn = document.getElementById('profileAdminBtn');
+      const modSuperBackupBtn = document.getElementById('profileSuperAdminDataBtn');
       const modPendingBadge = document.getElementById('profileAdminPendingBadge');
-      const modBackupBadge = document.getElementById('profileSmartBackupBadge');
-      const modBackupDetail = document.getElementById('profileSmartBackupDetail');
 
       if (!user) return;
       const displayName = user.displayName || (user.email ? user.email.split('@')[0] : 'Enseignant');
@@ -7884,23 +7502,11 @@
       }
 
       if (modAdminBtn) modAdminBtn.classList.toggle('hidden', !isAdm);
+      if (modSuperBackupBtn) modSuperBackupBtn.classList.toggle('hidden', !isSuper);
       if (modPendingBadge) {
         const pCount = (AccessApprovalManager.requests || []).filter(r => r.status === 'pending').length;
         modPendingBadge.textContent = String(pCount);
         modPendingBadge.classList.toggle('hidden', pCount === 0);
-      }
-
-      const driveSt = typeof GoogleDriveManager !== 'undefined' ? GoogleDriveManager.getSmartBackupSummary() : { active: false, label: '' };
-      if (modBackupBadge) {
-        modBackupBadge.textContent = driveSt.active ? AttI18n.t('smartBackupDriveActive') : AttI18n.t('smartBackupCloudOnly');
-        modBackupBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold ${
-          driveSt.active
-            ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300'
-            : 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'
-        }`;
-      }
-      if (modBackupDetail) {
-        modBackupDetail.textContent = driveSt.label || AttI18n.t('smartBackupHint');
       }
     }
 
@@ -9797,7 +9403,11 @@
           banReasonPlaceholder: 'Motif (optionnel)',
           banEmailSubmitBtn: 'Bannir',
           settingsModalTitle: 'Paramètres de l\'Application',
-          settingsModalSubtitle: 'Configuration complète, classes, tags, sauvegarde & compte',
+          settingsModalSubtitle: 'Configuration complète, classes et tags',
+          superAdminBackupBtn: 'Sauvegarde & Données (.json)',
+          superAdminBackupTitle: 'Sauvegarde SuperAdmin',
+          superAdminBackupSubtitle: 'Export et restauration JSON',
+          superAdminBackupHint: 'La synchronisation Cloud est automatique. Exportez ou restaurez un fichier JSON si nécessaire :',
           settingsLangPwaTitle: '0. Langue & Application (PWA)',
           pwaSectionTitle: "Installer l'application",
           pwaInstallDesc: 'Accès rapide hors ligne sur bureau & mobile',
@@ -10209,7 +9819,11 @@
           banReasonPlaceholder: 'Reason (optional)',
           banEmailSubmitBtn: 'Ban',
           settingsModalTitle: 'Application Settings',
-          settingsModalSubtitle: 'Configuration, classes, tags, backups & account',
+          settingsModalSubtitle: 'Preferences, classes, and tags',
+          superAdminBackupBtn: 'Backup & Data (.json)',
+          superAdminBackupTitle: 'SuperAdmin Backup',
+          superAdminBackupSubtitle: 'JSON export and restore',
+          superAdminBackupHint: 'Cloud sync runs automatically in the background. Export or restore a JSON file when needed:',
           settingsLangPwaTitle: '0. Language & App (PWA)',
           pwaSectionTitle: 'Install Application',
           pwaInstallDesc: 'Quick offline launch on desktop & mobile',
@@ -10621,7 +10235,11 @@
           banReasonPlaceholder: 'السبب (اختياري)',
           banEmailSubmitBtn: 'حظر',
           settingsModalTitle: 'إعدادات التطبيق',
-          settingsModalSubtitle: 'الإعدادات العامة، الأقسام، الوسوم والنسخ الاحتياطي',
+          settingsModalSubtitle: 'التفضيلات العامة، الأقسام والوسوم',
+          superAdminBackupBtn: 'النسخ والاستعادة (.json)',
+          superAdminBackupTitle: 'نسخ احتياطي (المدير العام)',
+          superAdminBackupSubtitle: 'تصدير واستيراد ملف JSON',
+          superAdminBackupHint: 'تتم المزامنة السحابية تلقائياً في الخلفية. يمكنك تصدير أو استرجاع ملف JSON عند الحاجة:',
           settingsLangPwaTitle: '0. اللغة وتثبيت التطبيق (PWA)',
           pwaSectionTitle: 'تثبيت التطبيق',
           pwaInstallDesc: 'فتح سريع بدون إنترنت على الهاتف والحاسوب',
@@ -11338,24 +10956,15 @@
     // =========================================================================
     // GOOGLE DRIVE STORAGE + SMART AUTOMATIC BACKUP ENGINE
     // =========================================================================
+    // =========================================================================
+    // GOOGLE DRIVE ATTACHMENT MANAGER (ON-DEMAND STUDENT DOCUMENTS ONLY)
+    // =========================================================================
     const GoogleDriveManager = {
       SCOPE: 'https://www.googleapis.com/auth/drive.file',
       FOLDER_NAME: 'Attendance Tracker',
-      AUTO_LATEST_NAME: 'attendance-smart-latest.json',
-      DAILY_PREFIX: 'attendance-daily-',
       TOKEN_KEY_PREFIX: 'att_gdrive_token_',
       FOLDER_KEY_PREFIX: 'att_gdrive_folder_',
-      AUTO_SIG_PREFIX: 'att_gdrive_auto_sig_',
-      AUTO_AT_PREFIX: 'att_gdrive_auto_at_',
-      AUTO_FILE_ID_PREFIX: 'att_gdrive_auto_file_',
-      DAILY_DAY_PREFIX: 'att_gdrive_daily_day_',
-      MIN_INTERVAL_MS: 90 * 1000,
-      LOOP_INTERVAL_MS: 12 * 60 * 1000,
       pendingLoginAuth: null, // { uid, token }
-      autoTimer: null,
-      autoLoopTimer: null,
-      autoInFlight: false,
-      lastAttemptAt: 0,
       state: { connected: false, accessToken: '', expiresAt: 0, folderId: '', usedBytes: 0, limitBytes: 0, error: '' },
 
       capturePendingToken(uid, token) {
@@ -11367,10 +10976,8 @@
       },
 
       initForUser(user) {
-        this.stopSmartAutoLoop();
         if (!user?.uid) {
           this.state = { connected: false, accessToken: '', expiresAt: 0, folderId: '', usedBytes: 0, limitBytes: 0, error: '' };
-          this.syncUI();
           return;
         }
         if (this.pendingLoginAuth?.token && (!this.pendingLoginAuth.uid || this.pendingLoginAuth.uid === user.uid)) {
@@ -11383,212 +10990,9 @@
         if (this.state.connected) {
           this.ensureRootFolder(this.state.accessToken).then(() => this.loadQuota()).catch(() => {});
         }
-        this.syncUI();
       },
 
-      getLastAutoAt(uid = FirebaseSyncManager.user?.uid) {
-        if (!uid) return '';
-        try { return localStorage.getItem(this.AUTO_AT_PREFIX + uid) || ''; } catch { return ''; }
-      },
-
-      getSmartBackupSummary() {
-        const uid = FirebaseSyncManager.user?.uid;
-        const lastAutoAt = this.getLastAutoAt(uid);
-        const cloudAt = FirebaseSyncManager.lastSyncAt;
-        const driveActive = Boolean(this.state.connected && this.state.expiresAt > Date.now());
-        const fmt = (iso) => {
-          if (!iso) return '';
-          try { return new Date(iso).toLocaleString(AttI18n.lang === 'ar' ? 'ar-DZ' : (AttI18n.lang === 'en' ? 'en-GB' : 'fr-FR')); } catch { return iso; }
-        };
-        const parts = [];
-        if (cloudAt) parts.push(`Cloud : ${fmt(cloudAt)}`);
-        if (lastAutoAt) parts.push(`Drive : ${fmt(lastAutoAt)}`);
-        return {
-          active: driveActive,
-          lastAutoAt,
-          label: parts.join(' • '),
-        };
-      },
-
-      startSmartAutoLoop() {
-        this.stopSmartAutoLoop();
-        this.autoLoopTimer = setInterval(() => {
-          if (!document.hidden) this.runSmartBackup({ silent: true });
-        }, this.LOOP_INTERVAL_MS);
-        this._visHandler = () => {
-          if (document.hidden) {
-            this.runSmartBackup({ silent: true, forceThrottleBypass: true });
-          } else {
-            this.scheduleSmartBackup({ immediate: true });
-          }
-        };
-        document.addEventListener('visibilitychange', this._visHandler);
-      },
-
-      stopSmartAutoLoop() {
-        clearTimeout(this.autoTimer);
-        this.autoTimer = null;
-        if (this.autoLoopTimer) {
-          clearInterval(this.autoLoopTimer);
-          this.autoLoopTimer = null;
-        }
-        if (this._visHandler) {
-          document.removeEventListener('visibilitychange', this._visHandler);
-          this._visHandler = null;
-        }
-      },
-
-      scheduleSmartBackup({ immediate = false } = {}) {
-        clearTimeout(this.autoTimer);
-        if (!FirebaseSyncManager.user || !FirebaseSyncManager.isSessionActive) return;
-        this.autoTimer = setTimeout(() => {
-          this.runSmartBackup({ silent: true });
-        }, immediate ? 2000 : 10000);
-      },
-
-      async findFileInFolder(token, folderId, exactName) {
-        const q = encodeURIComponent(`'${folderId}' in parents and name='${exactName}' and trashed=false`);
-        const resp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&pageSize=1&fields=files(id,name,modifiedTime)`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!resp.ok) throw new Error(`Drive find HTTP ${resp.status}`);
-        const data = await resp.json();
-        return data?.files?.[0] || null;
-      },
-
-      async upsertJsonFile(token, folderId, filename, jsonText, cachedFileId = '') {
-        let targetId = cachedFileId;
-        if (!targetId) {
-          const existing = await this.findFileInFolder(token, folderId, filename);
-          if (existing?.id) targetId = existing.id;
-        }
-        if (targetId) {
-          const patchResp = await fetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(targetId)}?uploadType=media&fields=id,name`, {
-            method: 'PATCH',
-            headers: {
-              Authorization: `Bearer ${token}`,
-              'Content-Type': 'application/json; charset=UTF-8',
-            },
-            body: jsonText,
-          });
-          if (patchResp.status === 404) {
-            targetId = '';
-          } else if (!patchResp.ok) {
-            throw new Error(`Drive patch HTTP ${patchResp.status}`);
-          } else {
-            return await patchResp.json();
-          }
-        }
-        const fileObj = new File([jsonText], filename, { type: 'application/json' });
-        return await this.uploadFile(token, folderId, fileObj);
-      },
-
-      async pruneOldDailyBackups(token, folderId, keepDays = 7) {
-        try {
-          const q = encodeURIComponent(`'${folderId}' in parents and name contains '${this.DAILY_PREFIX}' and trashed=false`);
-          const resp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime desc&pageSize=30&fields=files(id,name)`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (!resp.ok) return;
-          const files = (await resp.json())?.files || [];
-          for (let i = keepDays; i < files.length; i++) {
-            await this.deleteFile(files[i].id);
-          }
-        } catch {}
-      },
-
-      async runSmartBackup({ silent = true, forceThrottleBypass = false } = {}) {
-        const user = FirebaseSyncManager.user;
-        if (!user?.uid || !navigator.onLine || this.autoInFlight) return false;
-        if (!db.hasUserData()) return false;
-
-        const token = await this.ensureActiveToken();
-        if (!token) return false;
-
-        const uid = user.uid;
-        const sig = FirebaseSyncManager.stateSignature(db.cache);
-        let prevSig = '';
-        try { prevSig = localStorage.getItem(this.AUTO_SIG_PREFIX + uid) || ''; } catch {}
-        if (sig === prevSig) return false;
-
-        const now = Date.now();
-        if (!forceThrottleBypass && now - this.lastAttemptAt < this.MIN_INTERVAL_MS) {
-          return false;
-        }
-
-        this.autoInFlight = true;
-        this.lastAttemptAt = now;
-        try {
-          const folderId = await this.ensureRootFolder(token);
-          const jsonText = JSON.stringify(db.exportCleanState(), null, 2);
-          let cachedAutoId = '';
-          try { cachedAutoId = localStorage.getItem(this.AUTO_FILE_ID_PREFIX + uid) || ''; } catch {}
-
-          const up = await this.upsertJsonFile(token, folderId, this.AUTO_LATEST_NAME, jsonText, cachedAutoId);
-          if (up?.id) {
-            try { localStorage.setItem(this.AUTO_FILE_ID_PREFIX + uid, up.id); } catch {}
-          }
-
-          // Smart rolling daily checkpoint (1 file per day, max 7 days retained)
-          const todayKey = new Date().toISOString().slice(0, 10);
-          let lastDaily = '';
-          try { lastDaily = localStorage.getItem(this.DAILY_DAY_PREFIX + uid) || ''; } catch {}
-          if (lastDaily !== todayKey) {
-            await this.upsertJsonFile(token, folderId, `${this.DAILY_PREFIX}${todayKey}.json`, jsonText);
-            try { localStorage.setItem(this.DAILY_DAY_PREFIX + uid, todayKey); } catch {}
-            await this.pruneOldDailyBackups(token, folderId, 7);
-          }
-
-          const nowIso = new Date().toISOString();
-          try {
-            localStorage.setItem(this.AUTO_SIG_PREFIX + uid, sig);
-            localStorage.setItem(this.AUTO_AT_PREFIX + uid, nowIso);
-          } catch {}
-          if (db.cache.preferences) {
-            db.cache.preferences.lastDriveBackupDate = nowIso;
-          }
-          await this.loadQuota();
-          syncAccountProfileUI();
-          this.syncUI();
-          if (!silent) showToast(AttI18n.t('toastSaved'));
-          return true;
-        } catch (err) {
-          if (String(err?.message || '').includes('401')) {
-            this.state.connected = false;
-            this.state.accessToken = '';
-            this.syncUI();
-          }
-          if (!silent) showToast(err?.message || 'Erreur Drive', 'error');
-          return false;
-        } finally {
-          this.autoInFlight = false;
-        }
-      },
-
-      async tryAutoRestoreIfEmpty() {
-        if (db.hasUserData() || !navigator.onLine) return false;
-        const token = await this.ensureActiveToken();
-        if (!token) return false;
-        try {
-          const folderId = await this.ensureRootFolder(token);
-          const latest = await this.findFileInFolder(token, folderId, this.AUTO_LATEST_NAME);
-          if (!latest?.id) return false;
-          const dlResp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(latest.id)}?alt=media`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (!dlResp.ok) return false;
-          const parsed = await dlResp.json();
-          if (!parsed || !Array.isArray(parsed.classes) || parsed.classes.length === 0) return false;
-          if (db.applyRemoteState(parsed)) {
-            const classes = db.getClasses();
-            currentClass = classes.length > 0 ? classes[0].id : null;
-            renderApp();
-            showToast(AttI18n.t('toastSaved'));
-            return true;
-          }
-        } catch {}
-        return false;
-      },
+      stopSmartAutoLoop() {},
 
       storeToken(uid, token, expiresInSec = 3500) {
         const expiresAt = Date.now() + Math.max(60, Number(expiresInSec) - 60) * 1000;
@@ -11596,7 +11000,6 @@
         let folderId = this.state.folderId;
         try { folderId = folderId || localStorage.getItem(this.FOLDER_KEY_PREFIX + uid) || ''; } catch {}
         this.state = { ...this.state, connected: true, accessToken: token, expiresAt, folderId, error: '' };
-        this.syncUI();
       },
 
       restoreToken(uid) {
@@ -11637,13 +11040,10 @@
           this.storeToken(user.uid, token, 3500);
           await this.ensureRootFolder(token);
           await this.loadQuota();
-          this.scheduleSmartBackup({ immediate: true });
-          showToast(AttI18n.t('toastSaved'));
           return token;
         } catch (err) {
           const msg = err?.message || 'Erreur Google Drive';
           this.state = { ...this.state, error: msg };
-          this.syncUI();
           showToast(msg, 'error');
           return null;
         }
@@ -11655,16 +11055,7 @@
         if (!tok) return await this.connect();
         await this.ensureRootFolder(tok);
         await this.loadQuota();
-        showToast(AttI18n.t('toastSaved'));
         return tok;
-      },
-
-      confirmDisconnect() {
-        openGenericConfirmModal(
-          AttI18n.t('gdriveDisconnectBtn'),
-          AttI18n.t('gdriveIntro'),
-          () => this.disconnect()
-        );
       },
 
       disconnect() {
@@ -11676,7 +11067,6 @@
           }
         } catch {}
         this.state = { connected: false, accessToken: '', expiresAt: 0, folderId: '', usedBytes: 0, limitBytes: 0, error: '' };
-        this.syncUI();
       },
 
       async loadQuota() {
@@ -11796,56 +11186,6 @@
         } catch {}
       },
 
-      async backupDatabaseToDrive() {
-        const token = (await this.ensureActiveToken()) || (await this.connect());
-        if (!token) return;
-        try {
-          const uid = FirebaseSyncManager.user?.uid;
-          if (uid) {
-            try { localStorage.removeItem(this.AUTO_SIG_PREFIX + uid); } catch {}
-          }
-          await this.runSmartBackup({ silent: false, forceThrottleBypass: true });
-        } catch (err) {
-          showToast(err?.message || 'Erreur Drive', 'error');
-        }
-      },
-
-      async restoreDatabaseFromDrive() {
-        const token = (await this.ensureActiveToken()) || (await this.connect());
-        if (!token) return;
-        try {
-          const folderId = await this.ensureRootFolder(token);
-          const q = encodeURIComponent(`'${folderId}' in parents and mimeType='application/json' and trashed=false`);
-          const listResp = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=1&fields=files(id,name,modifiedTime)`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (!listResp.ok) throw new Error(`Drive list HTTP ${listResp.status}`);
-          const files = (await listResp.json())?.files || [];
-          if (files.length === 0) {
-            showToast(AttI18n.t('gdriveFileNotFound'), 'error');
-            return;
-          }
-          const latest = files[0];
-          const dlResp = await fetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(latest.id)}?alt=media`, {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (!dlResp.ok) throw new Error(`Drive read HTTP ${dlResp.status}`);
-          const parsed = await dlResp.json();
-          openGenericConfirmModal(
-            AttI18n.t('gdriveRestoreBtn'),
-            `${latest.name} (${parsed.classes?.length || 0} classe(s))`,
-            () => {
-              VersionHistoryManager.createSafetySnapshot('Avant restauration Google Drive');
-              db.applyRemoteState(parsed);
-              renderApp();
-              showToast(AttI18n.t('toastSaved'));
-            }
-          );
-        } catch (err) {
-          showToast(err?.message || 'Erreur Drive', 'error');
-        }
-      },
-
       formatBytes(bytes) {
         const b = Number(bytes) || 0;
         if (b < 1024) return `${b} B`;
@@ -11854,36 +11194,7 @@
         return `${(b / 1073741824).toFixed(2)} GB`;
       },
 
-      syncUI() {
-        const statusEl = document.getElementById('gdriveStatusLine');
-        const quotaBox = document.getElementById('gdriveQuotaBox');
-        const quotaText = document.getElementById('gdriveQuotaText');
-        const quotaPct = document.getElementById('gdriveQuotaPct');
-        const quotaBar = document.getElementById('gdriveQuotaBar');
-        const btnLbl = document.getElementById('gdriveConnectBtnLabel');
-        const discBtn = document.getElementById('gdriveDisconnectBtn');
-        const st = this.state;
-
-        if (statusEl) {
-          const sum = this.getSmartBackupSummary();
-          statusEl.textContent = st.error || (st.connected
-            ? `${AttI18n.t('gdriveConnectedMsg')}${sum.lastAutoAt ? ' • ' + sum.label : ''}`
-            : AttI18n.t('gdriveNotConnectedMsg'));
-          statusEl.className = `py-2 border-y border-slate-100 dark:border-slate-800 text-xs font-semibold ${st.error ? 'text-rose-600 dark:text-rose-400' : st.connected ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'}`;
-        }
-        if (typeof syncAccountProfileUI === 'function') syncAccountProfileUI();
-        if (btnLbl) btnLbl.textContent = st.connected ? AttI18n.t('gdriveRefreshBtn') : AttI18n.t('gdriveConnectBtn');
-        if (discBtn) discBtn.classList.toggle('hidden', !st.connected);
-        if (quotaBox) {
-          quotaBox.classList.toggle('hidden', !st.connected);
-          if (st.connected) {
-            const pct = st.limitBytes > 0 ? Math.min(100, Math.round((st.usedBytes / st.limitBytes) * 1000) / 10) : 0;
-            if (quotaText) quotaText.textContent = st.limitBytes > 0 ? `${this.formatBytes(st.usedBytes)} / ${this.formatBytes(st.limitBytes)}` : this.formatBytes(st.usedBytes);
-            if (quotaPct) quotaPct.textContent = `${pct}%`;
-            if (quotaBar) quotaBar.style.width = `${Math.max(st.usedBytes > 0 ? 2 : 0, pct)}%`;
-          }
-        }
-      },
+      syncUI() {},
     };
 
     // =========================================================================
