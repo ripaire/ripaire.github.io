@@ -199,12 +199,13 @@
         <span id="printDateRange"></span>
       </div>
     </div>
-    <table class="w-full border-collapse border border-black text-xs">
+    <table id="printMainTable" class="w-full border-collapse border border-black text-xs">
       <thead>
         <tr id="printTableHead" class="bg-slate-100"></tr>
       </thead>
       <tbody id="printTableBody"></tbody>
     </table>
+    <div id="printExtraSections" class="space-y-4 mt-4 hidden"></div>
     <div class="mt-6 flex justify-between text-xs font-bold">
       <span>Signature de l'Enseignant :</span>
       <span>Visa de l'Administration :</span>
@@ -498,16 +499,6 @@
             <span id="headerCloudLabel" class="hidden sm:inline truncate max-w-[110px]" data-i18n="syncStatusOk">Synchro OK</span>
           </button>
 
-          <button onclick="openSpeedCallModal()" id="headerSpeedCallBtn" class="btn btn-sm bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-950/80 text-amber-700 dark:text-amber-300 px-2.5" data-i18n-title="speedCallBtn" title="Appel Rapide">
-            <i class="fa-solid fa-bolt text-xs"></i>
-            <span class="hidden sm:inline" data-i18n="speedCallBtn">Appel Rapide</span>
-          </button>
-
-          <button onclick="openAddStudentModal()" id="headerAddStudentBtn" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs px-2.5" data-i18n-title="addStudentNavBtn" title="Ajouter un élève">
-            <i class="fa-solid fa-user-plus text-xs"></i>
-            <span class="hidden sm:inline" data-i18n="studentShortBtn">Élève</span>
-          </button>
-
           <!-- User Profile Avatar Button (clean, no status dot) -->
           <button onclick="openAccountProfileModal()" id="headerProfileBtn" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center overflow-hidden shrink-0 transition" data-i18n-title="accountModalTitle" title="Mon compte">
             <span id="headerProfileAvatar" class="w-full h-full flex items-center justify-center text-[11px] font-extrabold">U</span>
@@ -518,7 +509,7 @@
     </div>
   </header>
 
-  <main id="appMain" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-3 space-y-2.5">
+  <main id="appMain" class="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-3 pb-24 sm:pb-20 space-y-2.5">
 
     <!-- ONBOARDING / NO CLASSES YET STATE -->
     <div id="onboardingState" class="hidden bg-white dark:bg-[#0f172a] rounded-xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-5 mt-4">
@@ -533,6 +524,10 @@
       </div>
 
       <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2 pt-1">
+        <button onclick="openClassStatsModal()" id="onboardingAdminStatsBtn" class="hidden btn w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs px-4">
+          <i class="fa-solid fa-chart-line"></i>
+          <span data-i18n="analyticsSchoolOpenBtn">Analytique &amp; Rapports</span>
+        </button>
         <button onclick="openCloudAccountModal('versions')" class="btn w-full sm:w-auto bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/50 dark:hover:bg-violet-950/80 text-violet-700 dark:text-violet-300 px-4">
           <i class="fa-solid fa-clock-rotate-left"></i>
           <span data-i18n="versionsRollbackBtn">Versions / Rollback</span>
@@ -647,6 +642,11 @@
           <i id="selectAllIcon" class="fa-regular fa-square-check text-xs"></i>
           <span id="selectAllText" class="hidden sm:inline" data-i18n="selectShortBtn">Sélect.</span>
         </button>
+
+        <button id="toolbarAddStudentBtn" onclick="openAddStudentModal()" class="btn !h-[2.125rem] px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs shrink-0" data-i18n-title="addStudentNavBtn" title="Ajouter un élève">
+          <i class="fa-solid fa-user-plus text-xs"></i>
+          <span class="hidden sm:inline" data-i18n="studentShortBtn">Élève</span>
+        </button>
       </div>
 
       <!-- Student Cards Container -->
@@ -681,6 +681,14 @@
     </div>
 
   </main>
+
+  <!-- Floating Speed Call Button (bottom-right above bottom bar) -->
+  <div id="floatingSpeedCallWrap" class="hidden fixed bottom-[4.35rem] sm:bottom-[5rem] right-3 sm:right-6 z-30 pointer-events-none">
+    <button type="button" onclick="openSpeedCallModal()" id="floatingSpeedCallBtn" class="pointer-events-auto btn !h-10 px-3.5 rounded-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-extrabold shadow-lg border border-amber-400/80 tap-bounce flex items-center gap-2" data-i18n-title="speedCallBtn" title="Appel Rapide">
+      <i class="fa-solid fa-bolt text-xs"></i>
+      <span class="text-xs" data-i18n="speedCallBtn">Appel Rapide</span>
+    </button>
+  </div>
 
   <!-- Mobile Bottom Navigation -->
   <aside id="mobileBottomBar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 sm:hidden shadow-[0_-4px_16px_-5px_rgba(0,0,0,0.08)]">
@@ -1398,97 +1406,219 @@
     </div>
   </div>
 
-  <!-- Class Stats Modal (Bilan) -->
-  <div id="classStatsModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-3 hidden">
-    <div class="bg-white dark:bg-[#0f172a] rounded-xl max-w-md w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[88vh]">
-      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-900/70">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs">
-            <i class="fa-solid fa-chart-pie"></i>
+  <!-- Redesigned Analytics & Reports Modal (Bilan Multi-Niveaux) -->
+  <div id="classStatsModal" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-xs p-0 sm:p-3 hidden">
+    <div class="bg-white dark:bg-[#0f172a] rounded-t-2xl sm:rounded-xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[92dvh] sm:max-h-[90vh]">
+      <!-- Modal Header -->
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/70">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center text-xs shrink-0">
+            <i class="fa-solid fa-chart-line"></i>
           </div>
-          <div>
-            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white" data-i18n="classStatsTitle">Statistiques de la Classe</h2>
-            <p id="classStatsTitleSubtitle" class="text-[11px] font-ar font-bold text-indigo-600 dark:text-indigo-400"></p>
-          </div>
-        </div>
-        <button onclick="closeClassStatsModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-400">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="p-3 bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 space-y-2">
-        <div class="grid grid-cols-4 gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-lg">
-          <button onclick="setClassStatsPeriod('week')" id="periodBtn_week" class="period-btn py-1.5 text-[11px] font-bold rounded-md" data-i18n="periodWeek">Semaine</button>
-          <button onclick="setClassStatsPeriod('month')" id="periodBtn_month" class="period-btn py-1.5 text-[11px] font-bold rounded-md" data-i18n="periodMonth">Mois</button>
-          <button onclick="setClassStatsPeriod('semester')" id="periodBtn_semester" class="period-btn py-1.5 text-[11px] font-bold rounded-md" data-i18n="periodTerm">Trimestre</button>
-          <button onclick="setClassStatsPeriod('year')" id="periodBtn_year" class="period-btn py-1.5 text-[11px] font-bold rounded-md" data-i18n="periodYear">Année</button>
-        </div>
-
-        <div id="bilanSemesterNavContainer" class="hidden flex items-center justify-center gap-1.5 pt-1">
-          <span class="text-[11px] font-bold text-slate-400 mr-1" data-i18n="termSliceLabel">Trimestre :</span>
-          <button onclick="setBilanSemester(1)" id="bilanSemBtn_1" class="btn btn-sm">1</button>
-          <button onclick="setBilanSemester(2)" id="bilanSemBtn_2" class="btn btn-sm">2</button>
-          <button onclick="setBilanSemester(3)" id="bilanSemBtn_3" class="btn btn-sm">3</button>
-        </div>
-
-        <div class="flex items-center justify-between text-[11px] text-slate-500 px-1 num-tabular">
-          <span id="classStatsRangeLabel">--</span>
-          <span id="classStatsSessionsCount" class="font-bold text-indigo-600 dark:text-indigo-400">0</span>
-        </div>
-      </div>
-
-      <div class="p-3.5 overflow-y-auto overflow-x-hidden flex-1 space-y-3">
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="p-3 rounded-xl bg-emerald-500/10">
-            <span class="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-400" data-i18n="presenceRateLabel">Taux Présence</span>
-            <p id="classMetricPresenceRate" class="text-xl font-black text-emerald-600 dark:text-emerald-400 num-tabular">100%</p>
-            <p id="classMetricPresenceDetails" class="text-[11px] text-emerald-700/80 dark:text-emerald-400/80 num-tabular">0</p>
-          </div>
-          <div class="p-3 rounded-xl bg-rose-500/10">
-            <span class="text-[10px] font-bold uppercase text-rose-700 dark:text-rose-400" data-i18n="absenceRateLabel">Taux Absence</span>
-            <p id="classMetricAbsenceRate" class="text-xl font-black text-rose-600 dark:text-rose-400 num-tabular">0%</p>
-            <p id="classMetricAbsenceDetails" class="text-[11px] text-rose-700/80 dark:text-rose-400/80 num-tabular">0</p>
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white truncate" data-i18n="classStatsTitle">Analytique Présence &amp; Mérite</h2>
+            <p id="classStatsTitleSubtitle" class="text-[11px] font-ar font-bold text-indigo-700 dark:text-indigo-300 truncate"></p>
           </div>
         </div>
-
-        <div class="grid grid-cols-2 gap-2.5">
-          <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-500" data-i18n="totalBonusLabel">Total Bonus (+)</span>
-            <span id="classMetricPositivePoints" class="text-xs font-black text-emerald-600 dark:text-emerald-400 num-tabular">+0</span>
-          </div>
-          <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between">
-            <span class="text-[11px] font-bold text-slate-500" data-i18n="totalMalusLabel">Total Malus (-)</span>
-            <span id="classMetricNegativePoints" class="text-xs font-black text-rose-600 dark:text-rose-400 num-tabular">-0</span>
-          </div>
-        </div>
-
-        <div>
-          <h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-            <i class="fa-solid fa-ranking-star text-amber-500 mr-1"></i> <span data-i18n="topMeritTitle">Élèves les plus méritants &amp; assidus</span>
-          </h3>
-          <div id="classStatsTopStudents" class="space-y-1.5"></div>
-        </div>
-
-        <div>
-          <h3 class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-            <i class="fa-solid fa-triangle-exclamation text-rose-500 mr-1"></i> <span data-i18n="frequentAbsencesTitle">Absences fréquentes sur la période</span>
-          </h3>
-          <div id="classStatsAbsentStudents" class="space-y-1.5"></div>
-        </div>
-      </div>
-
-      <div class="px-4 py-3 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button onclick="exportPeriodClassStatsExcel()" class="btn btn-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs">
-            <i class="fa-solid fa-file-excel"></i>
-            <span>Excel</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="SchoolAnalyticsManager.refreshRemoteDatasets()" id="analyticsRefreshBtn" class="hidden btn btn-sm !h-7 px-2.5 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px]" data-i18n-title="refreshAnalyticsTitle" title="Actualiser toutes les matières">
+            <i id="analyticsRefreshIcon" class="fa-solid fa-arrows-rotate text-[11px]"></i>
+            <span class="hidden sm:inline" data-i18n="refreshShortBtn">Actualiser</span>
           </button>
-          <button onclick="printPeriodStatsSheet()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
+          <button type="button" onclick="closeClassStatsModal()" class="btn btn-sm btn-icon-sm bg-transparent hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-500">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Scope, Subject, Filters & Timeframe Strip -->
+      <div class="p-3 bg-slate-50/80 dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 space-y-2">
+        <!-- View Scope Selector -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-lg">
+          <button type="button" onclick="SchoolAnalyticsManager.setScope('class')" id="scopeBtn_class" class="py-1.5 text-[11px] font-bold rounded-md flex items-center justify-center gap-1">
+            <i class="fa-solid fa-chalkboard-user text-[11px]"></i>
+            <span data-i18n="scopeClassTab">Par Classe</span>
+          </button>
+          <button type="button" onclick="SchoolAnalyticsManager.setScope('student')" id="scopeBtn_student" class="py-1.5 text-[11px] font-bold rounded-md flex items-center justify-center gap-1">
+            <i class="fa-solid fa-user-graduate text-[11px]"></i>
+            <span data-i18n="scopeStudentTab">Par Élève</span>
+          </button>
+          <button type="button" onclick="SchoolAnalyticsManager.setScope('subject')" id="scopeBtn_subject" class="py-1.5 text-[11px] font-bold rounded-md flex items-center justify-center gap-1">
+            <i class="fa-solid fa-book-open text-[11px]"></i>
+            <span data-i18n="scopeSubjectTab">Cellule</span>
+          </button>
+          <button type="button" onclick="SchoolAnalyticsManager.setScope('school')" id="scopeBtn_school" class="hidden py-1.5 text-[11px] font-bold rounded-md flex items-center justify-center gap-1">
+            <i class="fa-solid fa-school text-[11px]"></i>
+            <span data-i18n="scopeSchoolTab">Lycée</span>
+          </button>
+        </div>
+
+        <!-- Subject / Class / Student Filters -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
+          <!-- Subject / Cellule Selector (Admin) or Locked Subject Badge (Teacher) -->
+          <div id="analyticsSubjectWrap">
+            <select id="analyticsSubjectSelect" onchange="SchoolAnalyticsManager.setSubjectFilter(this.value)" class="hidden input-field !h-8 !text-[11px] font-bold font-ar bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700"></select>
+            <div id="analyticsTeacherSubjectBadge" class="h-8 px-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold font-ar flex items-center gap-1.5 truncate">
+              <i class="fa-solid fa-lock text-[11px] shrink-0"></i>
+              <span id="analyticsTeacherSubjectText" class="truncate">--</span>
+            </div>
+          </div>
+
+          <div id="analyticsClassWrap">
+            <select id="analyticsClassSelect" onchange="SchoolAnalyticsManager.setClassFilter(this.value)" class="input-field !h-8 !text-[11px] font-bold font-ar bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700"></select>
+          </div>
+
+          <div id="analyticsStudentWrap" class="hidden">
+            <select id="analyticsStudentSelect" onchange="SchoolAnalyticsManager.setStudentFilter(this.value)" class="input-field !h-8 !text-[11px] font-bold font-ar bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700"></select>
+          </div>
+        </div>
+
+        <!-- 4 Timeframe Switchers -->
+        <div class="grid grid-cols-4 gap-1 p-1 bg-slate-200/70 dark:bg-slate-800 rounded-lg">
+          <button type="button" onclick="setClassStatsPeriod('week')" id="periodBtn_week" class="period-btn py-1.5 text-[11px] font-bold rounded-md" data-i18n="periodWeek">Semaine</button>
+          <button type="button" onclick="setClassStatsPeriod('month')" id="periodBtn_month" class="period-btn py-1.5 text-[11px] font-bold rounded-md" data-i18n="periodMonth">Mois</button>
+          <button type="button" onclick="setClassStatsPeriod('semester')" id="periodBtn_semester" class="period-btn py-1.5 text-[11px] font-bold rounded-md" data-i18n="periodTerm">Trimestre</button>
+          <button type="button" onclick="setClassStatsPeriod('year')" id="periodBtn_year" class="period-btn py-1.5 text-[11px] font-bold rounded-md" data-i18n="periodYear">Année</button>
+        </div>
+
+        <div id="bilanSemesterNavContainer" class="hidden flex items-center justify-center gap-1.5 pt-0.5">
+          <span class="text-[11px] font-bold text-slate-500 mr-1" data-i18n="termSliceLabel">Trimestre :</span>
+          <button type="button" onclick="setBilanSemester(1)" id="bilanSemBtn_1" class="btn btn-sm !h-7 px-3">1</button>
+          <button type="button" onclick="setBilanSemester(2)" id="bilanSemBtn_2" class="btn btn-sm !h-7 px-3">2</button>
+          <button type="button" onclick="setBilanSemester(3)" id="bilanSemBtn_3" class="btn btn-sm !h-7 px-3">3</button>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1 num-tabular">
+          <span id="classStatsRangeLabel">--</span>
+          <span id="classStatsSessionsCount" class="font-bold text-indigo-700 dark:text-indigo-300">0</span>
+        </div>
+      </div>
+
+      <!-- Main Analytics Body -->
+      <div class="p-3.5 overflow-y-auto overflow-x-hidden flex-1 space-y-3.5">
+        <div id="analyticsLoadingBanner" class="hidden p-2.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-2">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          <span data-i18n="loadingSchoolAnalytics">Chargement des données multi-matières de l'établissement...</span>
+        </div>
+
+        <!-- 4 Flat KPI Tiles -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="p-2.5 rounded-xl bg-emerald-500/10">
+            <span class="text-[11px] font-bold uppercase text-emerald-800 dark:text-emerald-300" data-i18n="presenceRateLabel">Taux Présence</span>
+            <p id="classMetricPresenceRate" class="text-xl font-black text-emerald-700 dark:text-emerald-400 num-tabular">100%</p>
+            <p id="classMetricPresenceDetails" class="text-[11px] text-emerald-800/80 dark:text-emerald-300/80 num-tabular">0</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-rose-500/10">
+            <span class="text-[11px] font-bold uppercase text-rose-800 dark:text-rose-300" data-i18n="absenceRateLabel">Taux Absence</span>
+            <p id="classMetricAbsenceRate" class="text-xl font-black text-rose-700 dark:text-rose-400 num-tabular">0%</p>
+            <p id="classMetricAbsenceDetails" class="text-[11px] text-rose-800/80 dark:text-rose-300/80 num-tabular">0</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-indigo-500/10">
+            <span class="text-[11px] font-bold uppercase text-indigo-800 dark:text-indigo-300" data-i18n="totalBonusLabel">Bonus (+)</span>
+            <p id="classMetricPositivePoints" class="text-xl font-black text-indigo-700 dark:text-indigo-400 num-tabular">+0</p>
+            <p id="classMetricNegativePoints" class="text-[11px] text-rose-700 dark:text-rose-400 font-bold num-tabular">-0</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+            <span class="text-[11px] font-bold uppercase text-slate-600 dark:text-slate-300" data-i18n="netMeritLabel">Score Net</span>
+            <p id="classMetricNetMerit" class="text-xl font-black text-slate-900 dark:text-white num-tabular">0</p>
+            <p id="classMetricSubjectsSummary" class="text-[11px] text-slate-500 dark:text-slate-400 num-tabular truncate">--</p>
+          </div>
+        </div>
+
+        <!-- Responsive Dual SVG Line Chart -->
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+              <i class="fa-solid fa-chart-area text-indigo-600 dark:text-indigo-400"></i>
+              <span data-i18n="trendChartTitle">Courbe d'évolution : Présence (%) &amp; Mérite Net</span>
+            </h3>
+            <div class="flex items-center gap-3 text-[11px] font-bold">
+              <span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
+                <span data-i18n="presenceShortLabel">Présence</span>
+              </span>
+              <span class="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-300">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-600 inline-block"></span>
+                <span data-i18n="netMeritLabel">Mérite Net</span>
+              </span>
+            </div>
+          </div>
+
+          <div id="analyticsLineChartHost" class="w-full"></div>
+
+          <div id="analyticsChartPointReadout" class="px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-[11px] font-semibold text-slate-600 dark:text-slate-300 flex flex-wrap items-center justify-between gap-2 num-tabular">
+            <span data-i18n="chartTapHint">Touchez ou survolez un point de la courbe pour voir le détail exact.</span>
+          </div>
+        </div>
+
+        <!-- Multi-Subject Breakdown (Admin across all subjects / Student multi-subject) -->
+        <div id="analyticsSubjectsSection" class="hidden space-y-1.5">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group text-indigo-500"></i>
+            <span data-i18n="subjectPerformanceTitle">Performance par Matière / Cellule</span>
+          </h3>
+          <div id="analyticsSubjectsList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Class Breakdown (when Cellule or High School scope is active) -->
+        <div id="analyticsClassesSection" class="hidden space-y-1.5">
+          <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+            <i class="fa-solid fa-chalkboard text-indigo-500"></i>
+            <span data-i18n="classBreakdownTitle">Performance par Classe</span>
+          </h3>
+          <div id="analyticsClassesList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- Individual Student Detail Logs (when Par Élève is active) -->
+        <div id="analyticsStudentDetailSection" class="hidden space-y-2.5">
+          <div id="analyticsStudentSupportBox" class="p-2.5 rounded-xl bg-amber-500/10 text-xs font-semibold text-amber-900 dark:text-amber-200 hidden"></div>
+          <div class="space-y-1">
+            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400" data-i18n="absenceDatesTitle">Historique des Absences</h3>
+            <div id="analyticsStudentAbsencesList" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="notesHistoryTitle">Notes &amp; Observations</h3>
+            <div id="analyticsStudentNotesList" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Top Merit & Priority Support Students -->
+        <div id="analyticsClassStudentsLists" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <i class="fa-solid fa-ranking-star text-amber-500 mr-1"></i> <span data-i18n="topMeritTitle">Top Mérite (Bonus)</span>
+            </h3>
+            <div id="classStatsTopStudents" class="space-y-1.5"></div>
+          </div>
+
+          <div>
+            <h3 class="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+              <i class="fa-solid fa-hand-holding-heart text-rose-500 mr-1"></i> <span data-i18n="frequentAbsencesTitle">Élèves à Accompagner (Absences / Malus)</span>
+            </h3>
+            <div id="classStatsAbsentStudents" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer: Full Multi-Scope Detailed Reports Export -->
+      <div class="px-3.5 py-2.5 bg-slate-50 dark:bg-slate-900/70 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-0">
+          <select id="analyticsExportScopeSelect" class="input-field !h-8 !w-auto max-w-[175px] !text-[11px] font-bold bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-700">
+            <option value="student" data-i18n="reportScopeStudentOpt">Rapport Élève</option>
+            <option value="class" data-i18n="reportScopeClassOpt">Rapport Classe</option>
+            <option value="subject" data-i18n="reportScopeSubjectOpt">Rapport Cellule / Matière</option>
+            <option value="school" data-i18n="reportScopeSchoolOpt" class="hidden">Rapport Tout le Lycée</option>
+          </select>
+          <button type="button" onclick="exportPeriodClassStatsExcel()" class="btn btn-sm !h-8 bg-emerald-700 hover:bg-emerald-800 text-white shadow-xs">
+            <i class="fa-solid fa-file-excel"></i>
+            <span data-i18n="exportReportExcelBtn">Excel</span>
+          </button>
+          <button type="button" onclick="printPeriodStatsSheet()" class="btn btn-sm !h-8 bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
             <i class="fa-solid fa-print"></i>
             <span data-i18n="printAction">Imprimer</span>
           </button>
         </div>
-        <button onclick="closeClassStatsModal()" class="btn btn-sm bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" data-i18n="closeAction">
+        <button type="button" onclick="closeClassStatsModal()" class="btn btn-sm !h-8 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" data-i18n="closeAction">
           Fermer
         </button>
       </div>
@@ -1509,6 +1639,9 @@
           </div>
         </div>
         <div class="flex items-center gap-1 shrink-0">
+          <button onclick="openAnalyticsFromProfile()" class="btn btn-sm btn-icon-sm bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300" data-i18n-title="openStudentAnalyticsTitle" title="Analytique &amp; Courbes">
+            <i class="fa-solid fa-chart-line text-xs"></i>
+          </button>
           <button onclick="openEditStudentFromProfile()" class="btn btn-sm btn-icon-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" data-i18n-title="editStudentTitle" title="Modifier l'élève">
             <i class="fa-solid fa-user-pen text-xs"></i>
           </button>
@@ -3005,6 +3138,11 @@
         if (count > 0) bar.classList.remove('hidden');
         else bar.classList.add('hidden');
       }
+      const speedWrap = document.getElementById('floatingSpeedCallWrap');
+      if (speedWrap) {
+        const shouldShowSpeed = count === 0 && Boolean(currentClass) && db.getClasses().length > 0;
+        speedWrap.classList.toggle('hidden', !shouldShowSpeed);
+      }
 
       const filtered = getFilteredStudents();
       const allFilteredSelected = filtered.length > 0 && filtered.every(s => selectedStudentIds.has(s.id));
@@ -4331,18 +4469,663 @@
       return dates.sort();
     }
 
-    function openClassStatsModal() {
-      if (!currentClass) { showToast('Créez d\'abord une classe', 'error'); return; }
-      const modal = document.getElementById('classStatsModal');
-      const cls = db.getClasses().find(c => c.id === currentClass);
-      document.getElementById('classStatsTitleSubtitle').innerText = `${cls ? cls.name : currentClass}`;
+    const SchoolAnalyticsManager = {
+      scope: 'class',
+      selectedSubject: 'all',
+      selectedClassKey: '',
+      selectedStudentKey: '',
+      remoteCacheAt: 0,
+      remoteDatasets: null,
+      loadingRemote: false,
+      lastResult: null,
+      selectedBucketIdx: -1,
 
-      setClassStatsPeriod(activeClassStatsPeriod);
-      modal.classList.remove('hidden');
+      getTeacherOwnDataset() {
+        const user = FirebaseSyncManager.user;
+        const cachedAccess = AccessApprovalManager.readCache(user?.uid);
+        const subj = AnalyticsEngine.clean(cachedAccess?.teachingSubject || '');
+        return {
+          uid: user?.uid || 'local',
+          teacherName: user?.displayName || user?.email || AttI18n.t('roleTeacher'),
+          email: user?.email || '',
+          teachingSubject: subj,
+          state: db.cache,
+        };
+      },
+
+      async ensureAdminDatasets(forceRefresh = false) {
+        if (!FirebaseSyncManager.isAdmin || !FirebaseSyncManager.firestore || !navigator.onLine) {
+          return [this.getTeacherOwnDataset()];
+        }
+        const now = Date.now();
+        if (!forceRefresh && Array.isArray(this.remoteDatasets) && (now - this.remoteCacheAt < 120000)) {
+          return this.remoteDatasets;
+        }
+        this.loadingRemote = true;
+        document.getElementById('analyticsLoadingBanner')?.classList.remove('hidden');
+        document.getElementById('analyticsRefreshIcon')?.classList.add('fa-spin');
+        try {
+          const fs = FirebaseSyncManager.firestore;
+          const reqSnap = await withTimeout(
+            fs.collection('access_requests').where('status', '==', 'approved').get(),
+            8000,
+            '__TIMEOUT__'
+          );
+          if (reqSnap === '__TIMEOUT__' || !reqSnap?.docs) {
+            return this.remoteDatasets || [this.getTeacherOwnDataset()];
+          }
+
+          const teachers = reqSnap.docs
+            .map((doc) => ({ id: doc.id, ...doc.data() }))
+            .filter((r) => r.role === 'user' || (r.teachingSubject && r.uid !== AccessApprovalManager.BOOTSTRAP_ADMIN_UID));
+
+          const fetched = await Promise.allSettled(
+            teachers.map(async (t) => {
+              const snap = await withTimeout(FirebaseSyncManager.getUserDocRef(t.uid || t.id).get(), 7000, '__TIMEOUT__');
+              if (snap === '__TIMEOUT__' || !snap?.exists) return null;
+              const raw = snap.data() || {};
+              if (!raw.payloadJson) return null;
+              const parsed = JSON.parse(raw.payloadJson);
+              return {
+                uid: t.uid || t.id,
+                teacherName: t.displayName || t.email || t.uid,
+                email: t.email || '',
+                teachingSubject: AnalyticsEngine.clean(t.teachingSubject || ''),
+                state: db.normalizeState(parsed),
+              };
+            })
+          );
+
+          const out = fetched
+            .filter((r) => r.status === 'fulfilled' && r.value)
+            .map((r) => r.value);
+
+          // Include own local classes if admin also holds local classes
+          const own = this.getTeacherOwnDataset();
+          if (own.state.classes?.length > 0 && !out.some((d) => d.uid === own.uid)) {
+            out.unshift(own);
+          }
+
+          this.remoteDatasets = out.length > 0 ? out : [own];
+          this.remoteCacheAt = Date.now();
+          return this.remoteDatasets;
+        } catch (err) {
+          console.warn('SchoolAnalytics fetch error:', err);
+          return this.remoteDatasets || [this.getTeacherOwnDataset()];
+        } finally {
+          this.loadingRemote = false;
+          document.getElementById('analyticsLoadingBanner')?.classList.add('hidden');
+          document.getElementById('analyticsRefreshIcon')?.classList.remove('fa-spin');
+        }
+      },
+
+      async refreshRemoteDatasets() {
+        await this.ensureAdminDatasets(true);
+        this.render();
+        showToast(AttI18n.t('analyticsRefreshedToast'));
+      },
+
+      open(initialOpts = {}) {
+        const isAdmin = Boolean(FirebaseSyncManager.isAdmin);
+        if (!isAdmin && !currentClass) {
+          showToast(AttI18n.t('createClassFirstToast'), 'error');
+          return;
+        }
+        if (initialOpts.scope) this.scope = initialOpts.scope;
+        else if (!currentClass && isAdmin) this.scope = 'school';
+        else if (!['class', 'student', 'subject', 'school'].includes(this.scope)) this.scope = 'class';
+
+        if (!isAdmin && this.scope === 'school') this.scope = 'class';
+
+        if (initialOpts.studentKey) {
+          this.selectedStudentKey = initialOpts.studentKey;
+        }
+        if (initialOpts.classKey !== undefined) {
+          this.selectedClassKey = initialOpts.classKey;
+        } else if (!this.selectedClassKey && currentClass) {
+          const curCls = db.getClasses().find((c) => c.id === currentClass);
+          this.selectedClassKey = curCls ? AnalyticsEngine.canonicalClassKey(curCls) : currentClass;
+        }
+        this.selectedBucketIdx = -1;
+
+        document.getElementById('analyticsRefreshBtn')?.classList.toggle('hidden', !isAdmin);
+        document.getElementById('scopeBtn_school')?.classList.toggle('hidden', !isAdmin);
+        const schoolOpt = document.querySelector('#analyticsExportScopeSelect option[value="school"]');
+        if (schoolOpt) schoolOpt.classList.toggle('hidden', !isAdmin);
+
+        document.getElementById('classStatsModal')?.classList.remove('hidden');
+        setClassStatsPeriod(activeClassStatsPeriod);
+
+        if (isAdmin) {
+          this.ensureAdminDatasets(false).then(() => this.render());
+        }
+      },
+
+      setScope(scope) {
+        if (!FirebaseSyncManager.isAdmin && scope === 'school') return;
+        this.scope = scope;
+        if (scope === 'school' || scope === 'subject') {
+          this.selectedClassKey = 'all';
+        } else if (scope === 'class' && (!this.selectedClassKey || this.selectedClassKey === 'all')) {
+          const first = this.lastResult?.availableClasses?.[0];
+          this.selectedClassKey = first ? first.classKey : '';
+        }
+        this.selectedBucketIdx = -1;
+        this.syncDefaultExportScope();
+        this.render();
+      },
+
+      setSubjectFilter(subj) {
+        if (!FirebaseSyncManager.isAdmin) return;
+        this.selectedSubject = subj || 'all';
+        this.selectedBucketIdx = -1;
+        this.render();
+      },
+
+      setClassFilter(cKey) {
+        this.selectedClassKey = cKey || 'all';
+        if (this.scope === 'student') {
+          this.selectedStudentKey = '';
+        }
+        this.selectedBucketIdx = -1;
+        this.render();
+      },
+
+      setStudentFilter(sKey) {
+        this.selectedStudentKey = sKey || '';
+        this.scope = 'student';
+        this.selectedBucketIdx = -1;
+        this.syncDefaultExportScope();
+        this.render();
+      },
+
+      inspectStudent(studentKey) {
+        this.selectedStudentKey = studentKey;
+        this.scope = 'student';
+        this.selectedBucketIdx = -1;
+        this.syncDefaultExportScope();
+        this.render();
+      },
+
+      syncDefaultExportScope() {
+        const expSel = document.getElementById('analyticsExportScopeSelect');
+        if (!expSel) return;
+        const target = (!FirebaseSyncManager.isAdmin && this.scope === 'school') ? 'subject' : this.scope;
+        if (['student', 'class', 'subject', 'school'].includes(target)) {
+          expSel.value = target;
+        }
+      },
+
+      selectBucket(idx) {
+        this.selectedBucketIdx = idx;
+        if (this.lastResult) {
+          this.renderLineChart(this.lastResult);
+        }
+      },
+
+      renderScopeButtons() {
+        ['class', 'student', 'subject', 'school'].forEach((sc) => {
+          const btn = document.getElementById('scopeBtn_' + sc);
+          if (!btn) return;
+          const active = this.scope === sc;
+          btn.className = `${sc === 'school' && !FirebaseSyncManager.isAdmin ? 'hidden ' : ''}py-1.5 text-[11px] font-bold rounded-md flex items-center justify-center gap-1 transition-colors ${
+            active
+              ? 'bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs'
+              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+          }`;
+        });
+      },
+
+      render() {
+        const isAdmin = Boolean(FirebaseSyncManager.isAdmin);
+        const user = FirebaseSyncManager.user;
+        const cachedAccess = AccessApprovalManager.readCache(user?.uid);
+        const teacherSubject = AnalyticsEngine.clean(cachedAccess?.teachingSubject || '');
+        const ownDataset = this.getTeacherOwnDataset();
+        const datasets = isAdmin
+          ? (Array.isArray(this.remoteDatasets) && this.remoteDatasets.length > 0 ? this.remoteDatasets : [ownDataset])
+          : [ownDataset];
+
+        const range = getDateRangeForPeriod(activeClassStatsPeriod, currentDate);
+        const res = AnalyticsEngine.computeAnalytics(datasets, {
+          isAdmin,
+          teacherSubject,
+          teacherUid: user?.uid || 'local',
+          selectedSubject: isAdmin ? this.selectedSubject : teacherSubject,
+          scope: this.scope,
+          classKey: this.selectedClassKey,
+          studentKey: this.selectedStudentKey,
+          period: activeClassStatsPeriod,
+          range,
+        });
+        this.lastResult = res;
+        this.selectedClassKey = res.activeClassKey;
+        if (res.scope === 'student' && res.activeStudentKey) {
+          this.selectedStudentKey = res.activeStudentKey;
+        }
+
+        this.renderScopeButtons();
+        this.renderFilterControls(res, isAdmin, teacherSubject);
+
+        document.getElementById('classStatsRangeLabel').innerText = AttI18n.t('rangeFromToFmt', { start: range.start, end: range.end });
+        document.getElementById('classStatsSessionsCount').innerText = AttI18n.t('sessionsCountFmt', { count: res.kpis.totalSessions });
+
+        const subTitleParts = [];
+        if (res.effectiveSubject === 'all') subTitleParts.push(AttI18n.t('allSubjectsLabel'));
+        else if (res.effectiveSubject && res.effectiveSubject !== 'default') subTitleParts.push(res.effectiveSubject);
+        if (res.scope === 'student' && res.studentDetail) subTitleParts.push(res.studentDetail.name);
+        else if (res.activeClassKey !== 'all') {
+          const cObj = res.availableClasses.find((c) => c.classKey === res.activeClassKey);
+          if (cObj) subTitleParts.push(cObj.className);
+        } else if (res.scope === 'school') subTitleParts.push(AttI18n.t('scopeSchoolTab'));
+        document.getElementById('classStatsTitleSubtitle').innerText = subTitleParts.join(' · ') || AttI18n.t('classStatsTitle');
+
+        document.getElementById('classMetricPresenceRate').innerText = `${res.kpis.presenceRate}%`;
+        document.getElementById('classMetricPresenceDetails').innerText = AttI18n.t('presenceChecksFmt', { count: res.kpis.presentChecks });
+        document.getElementById('classMetricAbsenceRate').innerText = `${res.kpis.absenceRate}%`;
+        document.getElementById('classMetricAbsenceDetails').innerText = AttI18n.t('absenceChecksFmt', { count: res.kpis.absentChecks });
+        document.getElementById('classMetricPositivePoints').innerText = `+${res.kpis.posPts}`;
+        document.getElementById('classMetricNegativePoints').innerText = `-${res.kpis.negPts}`;
+        const netSign = res.kpis.netMerit > 0 ? '+' : '';
+        document.getElementById('classMetricNetMerit').innerText = `${netSign}${res.kpis.netMerit}`;
+        document.getElementById('classMetricSubjectsSummary').innerText = AttI18n.t('studentsClassesSummaryFmt', {
+          students: res.kpis.totalStudents,
+          classes: res.kpis.totalClasses,
+        });
+
+        this.renderLineChart(res);
+        this.renderBreakdownSections(res, isAdmin);
+      },
+
+      renderFilterControls(res, isAdmin, teacherSubject) {
+        const subjSel = document.getElementById('analyticsSubjectSelect');
+        const teacherBadge = document.getElementById('analyticsTeacherSubjectBadge');
+        const teacherText = document.getElementById('analyticsTeacherSubjectText');
+        const classSel = document.getElementById('analyticsClassSelect');
+        const studentWrap = document.getElementById('analyticsStudentWrap');
+        const studentSel = document.getElementById('analyticsStudentSelect');
+
+        if (isAdmin) {
+          subjSel?.classList.remove('hidden');
+          teacherBadge?.classList.add('hidden');
+          if (subjSel) {
+            const opts = [`<option value="all">${escapeHtml(AttI18n.t('allSubjectsLabel'))}</option>`];
+            res.availableSubjects.forEach((s) => {
+              opts.push(`<option value="${escapeHtml(s)}"${res.effectiveSubject === s ? ' selected' : ''}>${escapeHtml(s)}</option>`);
+            });
+            subjSel.innerHTML = opts.join('');
+            subjSel.value = res.effectiveSubject || 'all';
+          }
+        } else {
+          subjSel?.classList.add('hidden');
+          teacherBadge?.classList.remove('hidden');
+          if (teacherText) teacherText.innerText = teacherSubject || AttI18n.t('subjectNotChosenBadge');
+        }
+
+        if (classSel) {
+          const showAllOpt = res.scope !== 'class' || res.availableClasses.length === 0;
+          const opts = [];
+          if (showAllOpt) {
+            opts.push(`<option value="all">${escapeHtml(AttI18n.t('allClassesLabel'))}</option>`);
+          }
+          res.availableClasses.forEach((c) => {
+            opts.push(`<option value="${escapeHtml(c.classKey)}"${res.activeClassKey === c.classKey ? ' selected' : ''}>${escapeHtml(c.className)}</option>`);
+          });
+          classSel.innerHTML = opts.join('');
+          classSel.value = res.activeClassKey || (showAllOpt ? 'all' : (res.availableClasses[0]?.classKey || 'all'));
+        }
+
+        if (studentWrap && studentSel) {
+          studentWrap.classList.toggle('hidden', res.scope !== 'student');
+          if (res.scope === 'student') {
+            studentSel.innerHTML = res.availableStudents.length === 0
+              ? `<option value="">${escapeHtml(AttI18n.t('noStudentsOpt'))}</option>`
+              : res.availableStudents.map((s) =>
+                  `<option value="${escapeHtml(s.studentKey)}"${res.activeStudentKey === s.studentKey ? ' selected' : ''}>#${s.num} ${escapeHtml(s.name)}</option>`
+                ).join('');
+            if (res.activeStudentKey) studentSel.value = res.activeStudentKey;
+          }
+        }
+      },
+
+      renderLineChart(res) {
+        const host = document.getElementById('analyticsLineChartHost');
+        const readout = document.getElementById('analyticsChartPointReadout');
+        if (!host) return;
+
+        const geo = AnalyticsEngine.buildSvgLineChartGeometry(res.series, 560, 185);
+        if (geo.points.length === 0) {
+          host.innerHTML = `<p class="text-xs text-slate-500 text-center py-8">${escapeHtml(AttI18n.t('noChartDataLabel'))}</p>`;
+          return;
+        }
+
+        const innerW = geo.width - geo.padL - geo.padR;
+        const innerH = geo.height - geo.padT - geo.padB;
+        const gridY = [0, 50, 100].map((pct) => ({
+          pct,
+          y: Math.round((geo.padT + ((100 - pct) / 100) * innerH) * 10) / 10,
+        }));
+
+        // Default highlight = latest bucket with data or last point
+        let focusIdx = this.selectedBucketIdx;
+        if (focusIdx < 0 || focusIdx >= geo.points.length) {
+          const withData = [...geo.points].reverse().find((p) => p.hasData);
+          focusIdx = withData ? withData.index : geo.points.length - 1;
+        }
+        const focusPt = geo.points[focusIdx];
+
+        const areaPts = geo.points.filter((p) => p.attY != null);
+        const areaPath = areaPts.length >= 2
+          ? `${geo.attendancePath} L ${areaPts[areaPts.length - 1].x} ${geo.padT + innerH} L ${areaPts[0].x} ${geo.padT + innerH} Z`
+          : '';
+
+        const xStepLabel = geo.points.length > 8 ? 2 : 1;
+
+        host.innerHTML = `
+          <svg viewBox="0 0 ${geo.width} ${geo.height}" class="w-full h-44 sm:h-48 select-none" role="img" aria-label="${escapeHtml(AttI18n.t('trendChartTitle'))}">
+            <defs>
+              <linearGradient id="attChartFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#059669" stop-opacity="0.22"></stop>
+                <stop offset="100%" stop-color="#059669" stop-opacity="0.01"></stop>
+              </linearGradient>
+            </defs>
+
+            ${gridY.map((g) => `
+              <line x1="${geo.padL}" y1="${g.y}" x2="${geo.width - geo.padR}" y2="${g.y}" stroke="currentColor" stroke-opacity="0.12" stroke-dasharray="3 3"></line>
+              <text x="${geo.padL - 6}" y="${g.y + 4}" text-anchor="end" fill="currentColor" fill-opacity="0.55" font-size="11" font-weight="700">${g.pct}%</text>
+            `).join('')}
+
+            ${focusPt ? `<line x1="${focusPt.x}" y1="${geo.padT}" x2="${focusPt.x}" y2="${geo.padT + innerH}" stroke="#6366f1" stroke-opacity="0.35" stroke-width="1.5"></line>` : ''}
+            ${areaPath ? `<path d="${areaPath}" fill="url(#attChartFill)"></path>` : ''}
+            ${geo.meritPath ? `<path d="${geo.meritPath}" fill="none" stroke="#4f46e5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 3"></path>` : ''}
+            ${geo.attendancePath ? `<path d="${geo.attendancePath}" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>` : ''}
+
+            ${geo.points.map((p) => {
+              const isFocus = p.index === focusIdx;
+              const showLbl = (p.index % xStepLabel === 0) || (p.index === geo.points.length - 1);
+              return `
+                <g class="cursor-pointer" onclick="SchoolAnalyticsManager.selectBucket(${p.index})">
+                  <rect x="${p.x - Math.max(12, innerW / Math.max(2, geo.points.length * 2))}" y="${geo.padT}" width="${Math.max(24, innerW / Math.max(1, geo.points.length))}" height="${innerH + 20}" fill="transparent"></rect>
+                  <circle cx="${p.x}" cy="${p.meritY}" r="${isFocus ? 4.5 : 3}" fill="#4f46e5" stroke="#ffffff" stroke-width="1.5"></circle>
+                  ${p.attY != null ? `<circle cx="${p.x}" cy="${p.attY}" r="${isFocus ? 5.5 : 3.5}" fill="#059669" stroke="#ffffff" stroke-width="1.5"></circle>` : ''}
+                  ${showLbl ? `<text x="${p.x}" y="${geo.height - 6}" text-anchor="middle" fill="currentColor" fill-opacity="${isFocus ? '0.95' : '0.55'}" font-size="11" font-weight="${isFocus ? '800' : '600'}">${escapeHtml(p.label)}</text>` : ''}
+                </g>
+              `;
+            }).join('')}
+          </svg>
+        `;
+
+        if (readout && focusPt) {
+          const attTxt = focusPt.presenceRate == null ? '--' : `${focusPt.presenceRate}%`;
+          const netTxt = `${focusPt.netMerit > 0 ? '+' : ''}${focusPt.netMerit}`;
+          readout.innerHTML = `
+            <span class="font-extrabold text-slate-800 dark:text-slate-100">${escapeHtml(focusPt.label)} <span class="font-normal text-slate-500">(${focusPt.start === focusPt.end ? focusPt.start : `${focusPt.start} → ${focusPt.end}`})</span></span>
+            <span class="flex items-center gap-3">
+              <span class="text-emerald-700 dark:text-emerald-300 font-bold">${escapeHtml(AttI18n.t('presenceShortLabel'))}: ${attTxt}</span>
+              <span class="text-indigo-700 dark:text-indigo-300 font-bold">+${focusPt.posPts} / -${focusPt.negPts} (${netTxt})</span>
+            </span>
+          `;
+        }
+      },
+
+      renderBreakdownSections(res, isAdmin) {
+        const subjSec = document.getElementById('analyticsSubjectsSection');
+        const subjList = document.getElementById('analyticsSubjectsList');
+        const clsSec = document.getElementById('analyticsClassesSection');
+        const clsList = document.getElementById('analyticsClassesList');
+        const stDetailSec = document.getElementById('analyticsStudentDetailSection');
+        const stListsSec = document.getElementById('analyticsClassStudentsLists');
+
+        // Subject breakdown visible when Admin has multiple subjects or inside Student multi-subject view
+        const showSubjList = res.scope === 'student'
+          ? (res.studentDetail?.subjectStats?.length > 0)
+          : (isAdmin && res.subjectBreakdown.length > 0 && (res.effectiveSubject === 'all' || res.scope === 'subject' || res.scope === 'school'));
+
+        subjSec?.classList.toggle('hidden', !showSubjList);
+        if (showSubjList && subjList) {
+          const rows = res.scope === 'student' ? (res.studentDetail?.subjectStats || []) : res.subjectBreakdown;
+          subjList.innerHTML = rows.map((r) => {
+            const lowAtt = r.presenceRate < 85;
+            return `
+              <div class="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="min-w-0">
+                  <div class="font-ar font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(r.subject)}</div>
+                  ${r.teachersCount ? `<div class="text-[11px] text-slate-500 dark:text-slate-400 truncate">${r.teachersCount} prof(s) · ${r.sessions} séance(s)</div>` : ''}
+                </div>
+                <div class="flex items-center gap-2 shrink-0 num-tabular">
+                  <span class="px-2 py-0.5 rounded-md font-extrabold text-[11px] ${lowAtt ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300'}">${r.presenceRate}%</span>
+                  <span class="text-[11px] font-bold text-emerald-700 dark:text-emerald-400">+${r.posPts}</span>
+                  <span class="text-[11px] font-bold text-rose-700 dark:text-rose-400">-${r.negPts}</span>
+                  <span class="text-[11px] font-extrabold text-indigo-700 dark:text-indigo-300">${r.netMerit > 0 ? '+' : ''}${r.netMerit}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        // Class breakdown (for Cellule or High School scopes)
+        const showClassList = (res.scope === 'subject' || res.scope === 'school') && res.classBreakdown.length > 0;
+        clsSec?.classList.toggle('hidden', !showClassList);
+        if (showClassList && clsList) {
+          clsList.innerHTML = res.classBreakdown.map((c) => `
+            <button type="button" onclick="SchoolAnalyticsManager.setClassFilter('${escapeHtml(c.classKey)}'); SchoolAnalyticsManager.setScope('class');" class="w-full text-left p-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 flex items-center justify-between gap-2 text-xs transition-colors">
+              <div class="min-w-0">
+                <div class="font-ar font-extrabold text-slate-900 dark:text-white truncate">${escapeHtml(c.className)}</div>
+                <div class="text-[11px] text-slate-500 num-tabular">${c.studentsCount} élèves · ${c.sessions} séance(s)</div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 num-tabular">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[11px] font-extrabold">${c.presenceRate}%</span>
+                <span class="text-[11px] font-bold text-indigo-700 dark:text-indigo-300">${c.netMerit > 0 ? '+' : ''}${c.netMerit}</span>
+              </div>
+            </button>
+          `).join('');
+        }
+
+        // Student detail logs vs Class top/support student lists
+        const isStMode = res.scope === 'student';
+        stDetailSec?.classList.toggle('hidden', !isStMode);
+        stListsSec?.classList.toggle('hidden', isStMode);
+
+        if (isStMode) {
+          const st = res.studentDetail;
+          const supportBox = document.getElementById('analyticsStudentSupportBox');
+          const absList = document.getElementById('analyticsStudentAbsencesList');
+          const notesList = document.getElementById('analyticsStudentNotesList');
+          if (supportBox) {
+            if (st && (st.absentChecks > 0 || st.netMerit < 0) && st.weakestSubject) {
+              supportBox.classList.remove('hidden');
+              supportBox.innerText = AttI18n.t('studentHelpInsightFmt', {
+                name: st.name,
+                subject: st.weakestSubject,
+                absences: st.absentChecks,
+                net: `${st.netMerit > 0 ? '+' : ''}${st.netMerit}`,
+              });
+            } else {
+              supportBox.classList.add('hidden');
+            }
+          }
+          if (absList) {
+            absList.innerHTML = (!st || st.absenceDates.length === 0)
+              ? `<span class="text-xs text-emerald-700 dark:text-emerald-400 font-bold">${escapeHtml(AttI18n.t('noAbsencesPeriodLabel'))}</span>`
+              : st.absenceDates.map((a) => `
+                  <span class="px-2 py-1 rounded-md bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 text-[11px] font-bold num-tabular">${escapeHtml(a.date)} · ${escapeHtml(a.subject)}</span>
+                `).join('');
+          }
+          if (notesList) {
+            notesList.innerHTML = (!st || st.notes.length === 0)
+              ? `<p class="text-xs text-slate-400">${escapeHtml(AttI18n.t('noNotesPeriodLabel'))}</p>`
+              : st.notes.slice(0, 15).map((n) => `
+                  <div class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/70 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                      <div class="font-bold text-slate-900 dark:text-white truncate font-ar">${escapeHtml(n.tag || n.comment || '--')}</div>
+                      <div class="text-[11px] text-slate-500 num-tabular">${escapeHtml(n.date)} · ${escapeHtml(n.subject)}</div>
+                    </div>
+                    <span class="px-2 py-0.5 rounded text-[11px] font-extrabold shrink-0 num-tabular ${n.type === 'positive' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950/70 dark:text-rose-300'}">${n.type === 'positive' ? `+${n.points}` : `-${n.points}`}</span>
+                  </div>
+                `).join('');
+          }
+        } else {
+          const topSorted = [...res.studentBreakdown]
+            .sort((a, b) => (b.netMerit * 2 + b.presentChecks) - (a.netMerit * 2 + a.presentChecks))
+            .slice(0, 6);
+          const topContainer = document.getElementById('classStatsTopStudents');
+          if (topContainer) {
+            topContainer.innerHTML = topSorted.length === 0
+              ? `<p class="text-xs text-slate-400 py-2">${escapeHtml(AttI18n.t('noStudentsInClassToast'))}</p>`
+              : topSorted.map((st, idx) => `
+                  <button type="button" onclick="SchoolAnalyticsManager.inspectStudent('${escapeHtml(st.studentKey)}')" class="w-full text-left p-2 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/70 dark:hover:bg-slate-800 flex items-center justify-between gap-2 text-xs transition-colors">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="w-5 h-5 rounded-md ${idx === 0 ? 'bg-amber-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'} flex items-center justify-center text-[11px] font-black shrink-0 num-tabular">${idx + 1}</span>
+                      <span class="font-ar font-bold text-slate-900 dark:text-white truncate">${escapeHtml(st.name)}</span>
+                    </div>
+                    <span class="flex items-center gap-1.5 shrink-0 num-tabular text-[11px] font-bold">
+                      <span class="text-emerald-700 dark:text-emerald-400">+${st.posPts}</span>
+                      <span class="text-rose-700 dark:text-rose-400">-${st.negPts}</span>
+                      <span class="text-slate-500">${st.presenceRate}%</span>
+                    </span>
+                  </button>
+                `).join('');
+          }
+
+          const absContainer = document.getElementById('classStatsAbsentStudents');
+          if (absContainer) {
+            absContainer.innerHTML = res.helpAlerts.length === 0
+              ? `<p class="text-xs text-emerald-700 dark:text-emerald-400 font-bold py-2">${escapeHtml(AttI18n.t('noAbsencesPeriodLabel'))} ✓</p>`
+              : res.helpAlerts.slice(0, 6).map((st) => `
+                  <button type="button" onclick="SchoolAnalyticsManager.inspectStudent('${escapeHtml(st.studentKey)}')" class="w-full text-left p-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/15 flex items-center justify-between gap-2 text-xs transition-colors">
+                    <div class="min-w-0">
+                      <div class="font-ar font-bold text-slate-900 dark:text-white truncate">#${st.num} ${escapeHtml(st.name)}</div>
+                      ${st.weakestSubject ? `<div class="text-[11px] text-rose-700 dark:text-rose-300 truncate">${escapeHtml(st.weakestSubject)}</div>` : ''}
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md bg-rose-700 text-white text-[11px] font-bold shrink-0 num-tabular">${st.absentChecks} abs.</span>
+                  </button>
+                `).join('');
+          }
+        }
+      },
+
+      buildCurrentReport(reportScopeOverride = null) {
+        const isAdmin = Boolean(FirebaseSyncManager.isAdmin);
+        const user = FirebaseSyncManager.user;
+        const cachedAccess = AccessApprovalManager.readCache(user?.uid);
+        const teacherSubject = AnalyticsEngine.clean(cachedAccess?.teachingSubject || '');
+        const ownDataset = this.getTeacherOwnDataset();
+        const datasets = isAdmin
+          ? (Array.isArray(this.remoteDatasets) && this.remoteDatasets.length > 0 ? this.remoteDatasets : [ownDataset])
+          : [ownDataset];
+
+        const rawScope = reportScopeOverride || document.getElementById('analyticsExportScopeSelect')?.value || this.scope || 'class';
+        const reportScope = (!isAdmin && rawScope === 'school') ? 'subject' : rawScope;
+        const range = getDateRangeForPeriod(activeClassStatsPeriod, currentDate);
+
+        // Compute full scoped dataset aligned to the requested report level
+        const evalResult = AnalyticsEngine.computeAnalytics(datasets, {
+          isAdmin,
+          teacherSubject,
+          teacherUid: user?.uid || 'local',
+          selectedSubject: isAdmin ? (reportScope === 'school' ? 'all' : this.selectedSubject) : teacherSubject,
+          scope: reportScope,
+          classKey: reportScope === 'class' || reportScope === 'student' ? this.selectedClassKey : 'all',
+          studentKey: reportScope === 'student' ? this.selectedStudentKey : '',
+          period: activeClassStatsPeriod,
+          range,
+        });
+
+        const schoolName = db.cache.schoolName || MasterRosterManager?.cachedRoster?.schoolName || AttI18n.t('defaultSchoolName');
+        const labels = {
+          school: AttI18n.t('reportColSchool'),
+          student: AttI18n.t('reportColStudent'),
+          classCol: AttI18n.t('reportColClass'),
+          period: AttI18n.t('reportColPeriod'),
+          presenceCount: AttI18n.t('reportColPresence'),
+          absenceCount: AttI18n.t('reportColAbsences'),
+          presenceRate: AttI18n.t('reportColRate'),
+          bonus: AttI18n.t('reportColBonus'),
+          malus: AttI18n.t('reportColMalus'),
+          netScore: AttI18n.t('reportColNet'),
+          weakestSubject: AttI18n.t('reportColWeakest'),
+          subject: AttI18n.t('reportColSubject'),
+          teachers: AttI18n.t('reportColTeachers'),
+          sessions: AttI18n.t('reportColSessions'),
+          students: AttI18n.t('reportColStudentsCount'),
+          subjects: AttI18n.t('reportColSubjectsCount'),
+          date: AttI18n.t('reportColDate'),
+          type: AttI18n.t('reportColType'),
+          detail: AttI18n.t('reportColDetail'),
+          absence: AttI18n.t('absentLabel'),
+          absent: AttI18n.t('absentLabel'),
+          studentReport: AttI18n.t('reportScopeStudentOpt'),
+          classReport: AttI18n.t('reportScopeClassOpt'),
+          celluleReport: AttI18n.t('reportScopeSubjectOpt'),
+          schoolReport: AttI18n.t('reportScopeSchoolOpt'),
+        };
+        return AnalyticsEngine.buildReportSheets(evalResult, reportScope, {
+          schoolName,
+          classKey: this.selectedClassKey,
+          studentKey: this.selectedStudentKey,
+          selectedSubject: isAdmin ? this.selectedSubject : teacherSubject,
+          labels,
+        });
+      },
+
+      exportExcel(reportScopeOverride = null) {
+        if (typeof XLSX === 'undefined') {
+          showToast('SheetJS indisponible', 'error');
+          return;
+        }
+        const report = this.buildCurrentReport(reportScopeOverride);
+        const wb = XLSX.utils.book_new();
+        report.sheets.forEach((sh) => {
+          const rows = sh.rows.length > 0 ? sh.rows : [{ Info: AttI18n.t('noChartDataLabel') }];
+          const ws = XLSX.utils.json_to_sheet(rows);
+          XLSX.utils.book_append_sheet(wb, ws, String(sh.name).slice(0, 31));
+        });
+        const range = getDateRangeForPeriod(activeClassStatsPeriod, currentDate);
+        XLSX.writeFile(wb, `${report.filePrefix}_${range.start}_${range.end}.xlsx`);
+        showToast(AttI18n.t('reportExportedToast'));
+      },
+
+      printReport(reportScopeOverride = null) {
+        const report = this.buildCurrentReport(reportScopeOverride);
+        document.getElementById('printSchoolName').innerText = db.cache.schoolName || AttI18n.t('defaultSchoolName');
+        document.getElementById('printSheetTitle').innerText = report.title;
+        document.getElementById('printClassName').innerText = '';
+        document.getElementById('printDateRange').innerText = report.subtitle;
+
+        document.getElementById('printMainTable')?.classList.add('hidden');
+        const extra = document.getElementById('printExtraSections');
+        if (extra) {
+          extra.classList.remove('hidden');
+          extra.innerHTML = report.sheets.map((sh) => {
+            const cols = sh.rows.length > 0 ? Object.keys(sh.rows[0]) : [];
+            if (cols.length === 0) return '';
+            return `
+              <div class="mb-4">
+                <h3 class="text-xs font-extrabold uppercase mb-1 border-b border-black pb-0.5">${escapeHtml(sh.name.replace(/_/g, ' '))}</h3>
+                <table class="w-full border-collapse border border-black text-[11px]">
+                  <thead>
+                    <tr class="bg-slate-100">${cols.map((c) => `<th class="border border-black p-1 text-center font-bold">${escapeHtml(c)}</th>`).join('')}</tr>
+                  </thead>
+                  <tbody>
+                    ${sh.rows.map((row) => `
+                      <tr>${cols.map((c) => `<td class="border border-black p-1 text-center font-ar">${escapeHtml(String(row[c] ?? ''))}</td>`).join('')}</tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `;
+          }).join('');
+        }
+        window.print();
+      },
+    };
+
+    function openClassStatsModal() {
+      SchoolAnalyticsManager.open();
     }
 
     function closeClassStatsModal() {
-      document.getElementById('classStatsModal').classList.add('hidden');
+      document.getElementById('classStatsModal')?.classList.add('hidden');
     }
 
     function setClassStatsPeriod(period) {
@@ -4351,8 +5134,8 @@
         const btn = document.getElementById('periodBtn_' + p);
         if (btn) {
           btn.className = p === period
-            ? 'period-btn py-1.5 text-[11px] font-bold rounded-md bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-            : 'period-btn py-1.5 text-[11px] font-bold rounded-md text-slate-500 dark:text-slate-400';
+            ? 'period-btn py-1.5 text-[11px] font-bold rounded-md bg-white dark:bg-slate-900 text-indigo-700 dark:text-indigo-300 shadow-xs'
+            : 'period-btn py-1.5 text-[11px] font-bold rounded-md text-slate-600 dark:text-slate-400';
         }
       });
 
@@ -4381,113 +5164,14 @@
         if (btn) {
           const isAct = i === activeBilanSemester;
           btn.className = isAct
-            ? 'btn btn-sm !h-7 bg-indigo-600 text-white shadow-xs'
-            : 'btn btn-sm !h-7 bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+            ? 'btn btn-sm !h-7 px-3 bg-indigo-600 text-white shadow-xs'
+            : 'btn btn-sm !h-7 px-3 bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
         }
       }
     }
 
     function renderClassStatsContent() {
-      const range = getDateRangeForPeriod(activeClassStatsPeriod, currentDate);
-      const students = db.getStudents(currentClass);
-      const allAttendance = db.cache.attendance;
-      const allNotes = db.cache.notes;
-
-      document.getElementById('classStatsRangeLabel').innerText = `Du ${range.start} au ${range.end}`;
-
-      const studentStatsMap = {};
-      students.forEach(s => {
-        studentStatsMap[s.id] = { student: s, present: 0, absent: 0, posPts: 0, negPts: 0 };
-      });
-
-      const datesInRange = getClassSessionDatesInRange(currentClass, range);
-      const totalSessions = datesInRange.length;
-      let totalPresenceChecks = 0;
-      let totalAbsentChecks = 0;
-
-      datesInRange.forEach(dt => {
-        const map = allAttendance[dt] || {};
-        students.forEach(s => {
-          const st = map[s.id] || 'present';
-          if (st === 'present') {
-            totalPresenceChecks++;
-            studentStatsMap[s.id].present++;
-          } else {
-            totalAbsentChecks++;
-            studentStatsMap[s.id].absent++;
-          }
-        });
-      });
-
-      let totalPosPts = 0;
-      let totalNegPts = 0;
-      allNotes.forEach(n => {
-        if (isDateInRange(n.date, range) && studentStatsMap[n.student_id]) {
-          const pts = n.points || 1;
-          if (n.type === 'positive') {
-            totalPosPts += pts;
-            studentStatsMap[n.student_id].posPts += pts;
-          } else {
-            totalNegPts += pts;
-            studentStatsMap[n.student_id].negPts += pts;
-          }
-        }
-      });
-
-      document.getElementById('classStatsSessionsCount').innerText = `${totalSessions} séance(s) enregistrée(s)`;
-
-      const totalChecks = totalPresenceChecks + totalAbsentChecks;
-      const presenceRate = totalChecks > 0 ? Math.round((totalPresenceChecks / totalChecks) * 100) : 100;
-      const absenceRate = totalChecks > 0 ? (100 - presenceRate) : 0;
-
-      document.getElementById('classMetricPresenceRate').innerText = presenceRate + '%';
-      document.getElementById('classMetricPresenceDetails').innerText = `${totalPresenceChecks} présence(s)`;
-      document.getElementById('classMetricAbsenceRate').innerText = absenceRate + '%';
-      document.getElementById('classMetricAbsenceDetails').innerText = `${totalAbsentChecks} absence(s)`;
-      document.getElementById('classMetricPositivePoints').innerText = '+' + totalPosPts;
-      document.getElementById('classMetricNegativePoints').innerText = '-' + totalNegPts;
-
-      const sortedTop = Object.values(studentStatsMap)
-        .sort((a, b) => ((b.posPts - b.negPts) * 2 + b.present) - ((a.posPts - a.negPts) * 2 + a.present))
-        .slice(0, 5);
-
-      const topContainer = document.getElementById('classStatsTopStudents');
-      if (sortedTop.length === 0) {
-        topContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">Aucun élève dans cette classe.</p>`;
-      } else {
-        topContainer.innerHTML = sortedTop.map((item, idx) => `
-          <div onclick="closeClassStatsModal(); openStudentProfile('${item.student.id}');" class="cursor-pointer p-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/80 flex items-center justify-between text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-5 h-5 rounded-md ${idx === 0 ? 'bg-amber-500 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'} flex items-center justify-center text-[10px] font-black shrink-0">
-                ${idx + 1}
-              </span>
-              <span class="font-ar font-bold text-slate-900 dark:text-white truncate">${escapeHtml(item.student.name)}</span>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">+${item.posPts}</span>
-              <span class="text-[11px] font-bold text-rose-600 dark:text-rose-400">-${item.negPts}</span>
-              <span class="text-[11px] text-slate-400">${item.present}/${totalSessions}</span>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      const sortedAbsent = Object.values(studentStatsMap)
-        .filter(item => item.absent > 0)
-        .sort((a, b) => b.absent - a.absent)
-        .slice(0, 5);
-
-      const absContainer = document.getElementById('classStatsAbsentStudents');
-      if (sortedAbsent.length === 0) {
-        absContainer.innerHTML = `<p class="text-xs text-emerald-600 dark:text-emerald-400 font-bold text-center py-2">Aucune absence enregistrée sur cette période ✓</p>`;
-      } else {
-        absContainer.innerHTML = sortedAbsent.map(item => `
-          <div onclick="closeClassStatsModal(); openStudentProfile('${item.student.id}');" class="cursor-pointer p-2 rounded-lg border border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20 flex items-center justify-between text-xs">
-            <span class="font-ar font-bold text-slate-900 dark:text-white truncate">#${item.student.num} ${escapeHtml(item.student.name)}</span>
-            <span class="px-2 py-0.5 rounded-md bg-rose-500 text-white text-[10px] font-bold">${item.absent} absence(s)</span>
-          </div>
-        `).join('');
-      }
+      SchoolAnalyticsManager.render();
     }
 
     // STUDENT PROFILE MODAL
@@ -4636,6 +5320,8 @@
         workspaceEl.classList.add('hidden');
         if (mobileBar) mobileBar.classList.add('hidden');
         if (desktopBar) desktopBar.classList.add('hidden');
+        document.getElementById('floatingSpeedCallWrap')?.classList.add('hidden');
+        document.getElementById('onboardingAdminStatsBtn')?.classList.toggle('hidden', !FirebaseSyncManager.isAdmin);
         const badge = document.getElementById('sessionRecordedBadge');
         if (badge) badge.classList.add('hidden');
         return;
@@ -4645,6 +5331,7 @@
       workspaceEl.classList.remove('hidden');
       if (mobileBar) mobileBar.classList.remove('hidden');
       if (desktopBar) desktopBar.classList.remove('hidden');
+      document.getElementById('floatingSpeedCallWrap')?.classList.toggle('hidden', selectedStudentIds.size > 0);
 
       const sessionBadge = document.getElementById('sessionRecordedBadge');
       if (sessionBadge) {
@@ -4836,6 +5523,9 @@
       const allNotes = db.cache.notes;
       const cls = db.getClasses().find(c => c.id === currentClass);
 
+      document.getElementById('printMainTable')?.classList.remove('hidden');
+      const extraPrint = document.getElementById('printExtraSections');
+      if (extraPrint) { extraPrint.innerHTML = ''; extraPrint.classList.add('hidden'); }
       document.getElementById('printSchoolName').innerText = db.cache.schoolName || 'Établissement Scolaire';
       document.getElementById('printSheetTitle').innerText = 'Feuille d\'Appel Quotidien';
       document.getElementById('printClassName').innerText = `Classe : ${cls ? cls.name : currentClass}`;
@@ -4870,58 +5560,23 @@
       window.print();
     }
 
+    function openAnalyticsFromProfile() {
+      const st = db.cache.students.find((s) => s.id === activeStudentProfileId);
+      closeProfileModal();
+      if (!st) {
+        SchoolAnalyticsManager.open();
+        return;
+      }
+      const cls = db.getClasses().find((c) => c.id === st.class_id);
+      SchoolAnalyticsManager.open({
+        scope: 'student',
+        classKey: cls ? AnalyticsEngine.canonicalClassKey(cls) : st.class_id,
+        studentKey: AnalyticsEngine.canonicalStudentKey(st),
+      });
+    }
+
     function printPeriodStatsSheet() {
-      if (!currentClass) { showToast('Créez d\'abord une classe', 'error'); return; }
-      const range = getDateRangeForPeriod(activeClassStatsPeriod, currentDate);
-      const students = db.getStudents(currentClass);
-      const allAtt = db.cache.attendance;
-      const allNotes = db.cache.notes;
-      const cls = db.getClasses().find(c => c.id === currentClass);
-      const datesInRange = getClassSessionDatesInRange(currentClass, range);
-
-      document.getElementById('printSchoolName').innerText = db.cache.schoolName || 'Établissement Scolaire';
-      document.getElementById('printSheetTitle').innerText = `Bilan Périodique (${datesInRange.length} séances)`;
-      document.getElementById('printClassName').innerText = `Classe : ${cls ? cls.name : currentClass}`;
-      document.getElementById('printDateRange').innerText = `Du ${range.start} au ${range.end}`;
-
-      document.getElementById('printTableHead').innerHTML = `
-        <th class="border border-black p-1.5 text-center">N°</th>
-        <th class="border border-black p-1.5 text-right font-ar">Nom & Prénom</th>
-        <th class="border border-black p-1.5 text-center">Présences</th>
-        <th class="border border-black p-1.5 text-center">Absences</th>
-        <th class="border border-black p-1.5 text-center">Taux (%)</th>
-        <th class="border border-black p-1.5 text-center">Bonus (+)</th>
-        <th class="border border-black p-1.5 text-center">Malus (-)</th>
-        <th class="border border-black p-1.5 text-center">Score Net</th>
-      `;
-
-      document.getElementById('printTableBody').innerHTML = students.map(s => {
-        let pres = 0, abs = 0;
-        datesInRange.forEach(dt => {
-          if (((allAtt[dt] || {})[s.id] || 'present') === 'present') pres++;
-          else abs++;
-        });
-        const total = pres + abs;
-        const rate = total > 0 ? Math.round((pres / total) * 100) : 100;
-        const sNotes = allNotes.filter(n => n.student_id === s.id && isDateInRange(n.date, range));
-        const pos = sNotes.filter(n => n.type === 'positive').reduce((a, c) => a + (c.points || 1), 0);
-        const neg = sNotes.filter(n => n.type === 'negative').reduce((a, c) => a + (c.points || 1), 0);
-
-        return `
-          <tr>
-            <td class="border border-black p-1 text-center font-bold">${s.num}</td>
-            <td class="border border-black p-1 text-right font-ar font-bold">${escapeHtml(s.name)}</td>
-            <td class="border border-black p-1 text-center">${pres}</td>
-            <td class="border border-black p-1 text-center font-bold">${abs}</td>
-            <td class="border border-black p-1 text-center">${rate}%</td>
-            <td class="border border-black p-1 text-center">+${pos}</td>
-            <td class="border border-black p-1 text-center">-${neg}</td>
-            <td class="border border-black p-1 text-center font-bold">${pos - neg}</td>
-          </tr>
-        `;
-      }).join('');
-
-      window.print();
+      SchoolAnalyticsManager.printReport();
     }
 
     // DB & EXCEL EXPORTS
@@ -5034,50 +5689,7 @@
     }
 
     function exportPeriodClassStatsExcel() {
-      if (!currentClass) return;
-      const range = getDateRangeForPeriod(activeClassStatsPeriod, currentDate);
-      const students = db.getStudents(currentClass);
-      const allAtt = db.cache.attendance;
-      const allNotes = db.cache.notes;
-      const cls = db.getClasses().find(c => c.id === currentClass);
-      const className = cls ? cls.name : currentClass;
-
-      const datesInRange = getClassSessionDatesInRange(currentClass, range);
-
-      const rows = students.map(s => {
-        let pres = 0, abs = 0;
-        datesInRange.forEach(dt => {
-          if (((allAtt[dt] || {})[s.id] || 'present') === 'present') pres++;
-          else abs++;
-        });
-        const total = pres + abs;
-        const rate = total > 0 ? Math.round((pres / total) * 100) : 100;
-        const sNotes = allNotes.filter(n => n.student_id === s.id && isDateInRange(n.date, range));
-        const pos = sNotes.filter(n => n.type === 'positive').reduce((a, c) => a + (c.points || 1), 0);
-        const neg = sNotes.filter(n => n.type === 'negative').reduce((a, c) => a + (c.points || 1), 0);
-
-        const rowObj = {
-          'N°': s.num,
-          'Nom et Prénom': s.name,
-          'Présences': pres,
-          'Absences': abs,
-          'Taux Présence (%)': rate + '%',
-          'Bonus (+)': pos,
-          'Malus (-)': neg,
-          'Score Net': pos - neg,
-          'Période': `${range.start} au ${range.end}`
-        };
-        if (s.customFields) {
-          Object.entries(s.customFields).forEach(([k, v]) => { rowObj[k] = v; });
-        }
-        return rowObj;
-      });
-
-      const ws = XLSX.utils.json_to_sheet(rows);
-      const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'Statistiques');
-      XLSX.writeFile(wb, `Statistiques_${className.replace(/\s+/g, '_')}_${range.start}_${range.end}.xlsx`);
-      showToast('Bilan statistique exporté (.xlsx)');
+      SchoolAnalyticsManager.exportExcel();
     }
 
     let toastTimeout;
@@ -9266,6 +9878,58 @@
           exportConfirmTitle: 'Exporter ?',
           presentLabel: 'Présent',
           absentLabel: 'Absent',
+          analyticsSchoolOpenBtn: 'Analytique & Rapports',
+          refreshAnalyticsTitle: 'Actualiser toutes les matières',
+          refreshShortBtn: 'Actualiser',
+          scopeClassTab: 'Par Classe',
+          scopeStudentTab: 'Par Élève',
+          scopeSubjectTab: 'Cellule',
+          scopeSchoolTab: 'Lycée',
+          loadingSchoolAnalytics: 'Chargement des données multi-matières de l\'établissement...',
+          netMeritLabel: 'Score Net',
+          trendChartTitle: 'Courbe d\'évolution : Présence (%) & Mérite Net',
+          chartTapHint: 'Touchez ou survolez un point de la courbe pour voir le détail exact.',
+          subjectPerformanceTitle: 'Performance par Matière / Cellule',
+          classBreakdownTitle: 'Performance par Classe',
+          reportScopeStudentOpt: 'Rapport Élève',
+          reportScopeClassOpt: 'Rapport Classe',
+          reportScopeSubjectOpt: 'Rapport Cellule / Matière',
+          reportScopeSchoolOpt: 'Rapport Tout le Lycée',
+          exportReportExcelBtn: 'Excel',
+          analyticsRefreshedToast: 'Données analytiques actualisées !',
+          rangeFromToFmt: 'Du {start} au {end}',
+          sessionsCountFmt: '{count} séance(s)',
+          allSubjectsLabel: 'Toutes les matières',
+          allClassesLabel: 'Toutes les classes',
+          noStudentsOpt: 'Aucun élève',
+          presenceChecksFmt: '{count} présence(s)',
+          absenceChecksFmt: '{count} absence(s)',
+          studentsClassesSummaryFmt: '{students} él. · {classes} cl.',
+          noChartDataLabel: 'Aucune donnée enregistrée sur cette période.',
+          studentHelpInsightFmt: '{name} nécessite un soutien prioritaire en {subject} ({absences} abs., score net {net}).',
+          noAbsencesPeriodLabel: 'Aucune absence sur cette période',
+          noNotesPeriodLabel: 'Aucune observation sur cette période.',
+          reportExportedToast: 'Rapport détaillé exporté (.xlsx) !',
+          openStudentAnalyticsTitle: 'Analytique & Courbes',
+          reportColSchool: 'Établissement',
+          reportColStudent: 'Élève',
+          reportColClass: 'Classe',
+          reportColPeriod: 'Période',
+          reportColPresence: 'Présences',
+          reportColAbsences: 'Absences',
+          reportColRate: 'Taux Présence (%)',
+          reportColBonus: 'Bonus (+)',
+          reportColMalus: 'Malus (-)',
+          reportColNet: 'Score Net',
+          reportColWeakest: 'Matière Prioritaire',
+          reportColSubject: 'Matière / Cellule',
+          reportColTeachers: 'Enseignants',
+          reportColSessions: 'Séances',
+          reportColStudentsCount: 'Élèves',
+          reportColSubjectsCount: 'Matières',
+          reportColDate: 'Date',
+          reportColType: 'Type',
+          reportColDetail: 'Détail',
         },
         en: {
           appTitle: 'Attendance Tracker',
@@ -9615,6 +10279,58 @@
           exportConfirmTitle: 'Export?',
           presentLabel: 'Present',
           absentLabel: 'Absent',
+          analyticsSchoolOpenBtn: 'Analytics & Reports',
+          refreshAnalyticsTitle: 'Refresh all subjects',
+          refreshShortBtn: 'Refresh',
+          scopeClassTab: 'By Class',
+          scopeStudentTab: 'By Student',
+          scopeSubjectTab: 'Subject Cell',
+          scopeSchoolTab: 'High School',
+          loadingSchoolAnalytics: 'Loading cross-subject high school data...',
+          netMeritLabel: 'Net Merit',
+          trendChartTitle: 'Trend Chart: Attendance (%) & Net Merit',
+          chartTapHint: 'Tap or hover any point on the chart to inspect metrics.',
+          subjectPerformanceTitle: 'Performance by Subject / Cell',
+          classBreakdownTitle: 'Performance by Class',
+          reportScopeStudentOpt: 'Student Report',
+          reportScopeClassOpt: 'Class Report',
+          reportScopeSubjectOpt: 'Subject / Cell Report',
+          reportScopeSchoolOpt: 'Whole School Report',
+          exportReportExcelBtn: 'Excel',
+          analyticsRefreshedToast: 'Analytics refreshed!',
+          rangeFromToFmt: 'From {start} to {end}',
+          sessionsCountFmt: '{count} session(s)',
+          allSubjectsLabel: 'All Subjects',
+          allClassesLabel: 'All Classes',
+          noStudentsOpt: 'No students',
+          presenceChecksFmt: '{count} present',
+          absenceChecksFmt: '{count} absent',
+          studentsClassesSummaryFmt: '{students} st. · {classes} cls.',
+          noChartDataLabel: 'No sessions recorded in this period.',
+          studentHelpInsightFmt: '{name} needs extra support in {subject} ({absences} abs., net merit {net}).',
+          noAbsencesPeriodLabel: 'No absences in this period',
+          noNotesPeriodLabel: 'No observations in this period.',
+          reportExportedToast: 'Detailed report exported (.xlsx)!',
+          openStudentAnalyticsTitle: 'Analytics & Trends',
+          reportColSchool: 'School',
+          reportColStudent: 'Student',
+          reportColClass: 'Class',
+          reportColPeriod: 'Period',
+          reportColPresence: 'Present',
+          reportColAbsences: 'Absences',
+          reportColRate: 'Attendance (%)',
+          reportColBonus: 'Bonus (+)',
+          reportColMalus: 'Malus (-)',
+          reportColNet: 'Net Score',
+          reportColWeakest: 'Priority Subject',
+          reportColSubject: 'Subject / Cell',
+          reportColTeachers: 'Teachers',
+          reportColSessions: 'Sessions',
+          reportColStudentsCount: 'Students',
+          reportColSubjectsCount: 'Subjects',
+          reportColDate: 'Date',
+          reportColType: 'Type',
+          reportColDetail: 'Detail',
         },
         ar: {
           appTitle: 'متابعة الحضور',
@@ -9964,6 +10680,58 @@
           exportConfirmTitle: 'تصدير؟',
           presentLabel: 'حاضر',
           absentLabel: 'غائب',
+          analyticsSchoolOpenBtn: 'التحليلات والتقارير',
+          refreshAnalyticsTitle: 'تحديث بيانات جميع المواد',
+          refreshShortBtn: 'تحديث',
+          scopeClassTab: 'حسب القسم',
+          scopeStudentTab: 'حسب التلميذ',
+          scopeSubjectTab: 'المادة / الخلية',
+          scopeSchoolTab: 'الثانوية كاملة',
+          loadingSchoolAnalytics: 'جاري تحميل إحصائيات جميع المواد...',
+          netMeritLabel: 'صافي النقاط',
+          trendChartTitle: 'منحنى التطور: الحضور (%) وصافي الاستحقاق',
+          chartTapHint: 'اضغط أو مرر على أي نقطة في المنحنى لعرض التفاصيل.',
+          subjectPerformanceTitle: 'الأداء حسب المادة / الخلية',
+          classBreakdownTitle: 'الأداء حسب القسم',
+          reportScopeStudentOpt: 'تقرير التلميذ',
+          reportScopeClassOpt: 'تقرير القسم',
+          reportScopeSubjectOpt: 'تقرير المادة / الخلية',
+          reportScopeSchoolOpt: 'تقرير الثانوية كاملة',
+          exportReportExcelBtn: 'Excel',
+          analyticsRefreshedToast: 'تم تحديث الإحصائيات!',
+          rangeFromToFmt: 'من {start} إلى {end}',
+          sessionsCountFmt: '{count} حصة',
+          allSubjectsLabel: 'جميع المواد',
+          allClassesLabel: 'جميع الأقسام',
+          noStudentsOpt: 'لا يوجد تلاميذ',
+          presenceChecksFmt: '{count} حضور',
+          absenceChecksFmt: '{count} غياب',
+          studentsClassesSummaryFmt: '{students} تلميذ · {classes} قسم',
+          noChartDataLabel: 'لا توجد حصص مسجلة في هذه الفترة.',
+          studentHelpInsightFmt: 'يحتاج {name} إلى مرافقة إضافية في مادة {subject} ({absences} غيابات، صافي {net}).',
+          noAbsencesPeriodLabel: 'لا توجد غيابات في هذه الفترة',
+          noNotesPeriodLabel: 'لا توجد ملاحظات في هذه الفترة.',
+          reportExportedToast: 'تم تصدير التقرير المفصل (.xlsx)!',
+          openStudentAnalyticsTitle: 'التحليلات والمنحنيات',
+          reportColSchool: 'المؤسسة',
+          reportColStudent: 'التلميذ',
+          reportColClass: 'القسم',
+          reportColPeriod: 'الفترة',
+          reportColPresence: 'الحضور',
+          reportColAbsences: 'الغيابات',
+          reportColRate: 'نسبة الحضور (%)',
+          reportColBonus: 'المكافآت (+)',
+          reportColMalus: 'الخصومات (-)',
+          reportColNet: 'صافي النقاط',
+          reportColWeakest: 'المادة ذات الأولوية',
+          reportColSubject: 'المادة / الخلية',
+          reportColTeachers: 'الأساتذة',
+          reportColSessions: 'الحصص',
+          reportColStudentsCount: 'التلاميذ',
+          reportColSubjectsCount: 'المواد',
+          reportColDate: 'التاريخ',
+          reportColType: 'النوع',
+          reportColDetail: 'التفاصيل',
         },
       },
 
@@ -10017,6 +10785,9 @@
         }
         if (typeof renderApp === 'function' && typeof FirebaseSyncManager !== 'undefined' && FirebaseSyncManager.isSessionActive) {
           renderApp();
+        }
+        if (typeof SchoolAnalyticsManager !== 'undefined' && !document.getElementById('classStatsModal')?.classList.contains('hidden')) {
+          SchoolAnalyticsManager.render();
         }
       },
 
@@ -11225,6 +11996,936 @@
         }
       },
     };
+
+    // === ANALYTICS_ENGINE_START ===
+    const AnalyticsEngine = {
+      clean(v) {
+        return String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+      },
+
+      norm(v) {
+        return this.clean(v).toLowerCase();
+      },
+
+      canonicalClassKey(cls) {
+        if (cls?.masterKey?.level && cls?.masterKey?.field) {
+          return `${this.clean(cls.masterKey.level)}|${this.clean(cls.masterKey.field)}|${this.clean(cls.masterKey.section || '')}`;
+        }
+        return this.norm(cls?.id || cls?.name || '');
+      },
+
+      canonicalStudentKey(student) {
+        const nid = this.clean(student?.nationalId);
+        if (nid) return `nid:${nid}`;
+        return `nd:${this.norm(student?.name)}|${this.clean(student?.dob)}`;
+      },
+
+      parseYmd(str) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(str || ''));
+        if (!m) return null;
+        return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+      },
+
+      fmtYmd(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      },
+
+      isDateInRange(dateStr, range) {
+        if (!dateStr || !range?.start || !range?.end) return false;
+        return dateStr >= range.start && dateStr <= range.end;
+      },
+
+      buildTimeBuckets(period, range) {
+        const startD = this.parseYmd(range?.start) || new Date();
+        const endD = this.parseYmd(range?.end) || new Date();
+        if (endD < startD) return [];
+
+        const buckets = [];
+        if (period === 'week') {
+          const cur = new Date(startD);
+          while (cur <= endD && buckets.length < 14) {
+            const ymd = this.fmtYmd(cur);
+            buckets.push({
+              key: ymd,
+              label: `${String(cur.getDate()).padStart(2, '0')}/${String(cur.getMonth() + 1).padStart(2, '0')}`,
+              start: ymd,
+              end: ymd,
+            });
+            cur.setDate(cur.getDate() + 1);
+          }
+          return buckets;
+        }
+
+        if (period === 'year') {
+          let cur = new Date(startD.getFullYear(), startD.getMonth(), 1);
+          const endMonth = new Date(endD.getFullYear(), endD.getMonth(), 1);
+          while (cur <= endMonth && buckets.length < 16) {
+            const mStart = new Date(cur.getFullYear(), cur.getMonth(), 1);
+            const mEnd = new Date(cur.getFullYear(), cur.getMonth() + 1, 0);
+            const sStr = this.fmtYmd(mStart < startD ? startD : mStart);
+            const eStr = this.fmtYmd(mEnd > endD ? endD : mEnd);
+            buckets.push({
+              key: `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}`,
+              label: `${String(cur.getMonth() + 1).padStart(2, '0')}/${String(cur.getFullYear()).slice(-2)}`,
+              start: sStr,
+              end: eStr,
+            });
+            cur = new Date(cur.getFullYear(), cur.getMonth() + 1, 1);
+          }
+          return buckets;
+        }
+
+        // 'month' (~4-5 weekly chunks) or 'semester' (up to 10 proportional week/biweek chunks)
+        const totalDays = Math.max(1, Math.round((endD - startD) / 86400000) + 1);
+        const stepDays = period === 'month' ? 7 : Math.max(7, Math.ceil(totalDays / 10));
+        let cur = new Date(startD);
+        let idx = 1;
+        while (cur <= endD && buckets.length < 12) {
+          const bEnd = new Date(cur);
+          bEnd.setDate(bEnd.getDate() + stepDays - 1);
+          const clippedEnd = bEnd > endD ? endD : bEnd;
+          buckets.push({
+            key: `b${idx}`,
+            label: period === 'month'
+              ? `S${idx} (${String(cur.getDate()).padStart(2, '0')})`
+              : `${String(cur.getDate()).padStart(2, '0')}/${String(cur.getMonth() + 1).padStart(2, '0')}`,
+            start: this.fmtYmd(cur),
+            end: this.fmtYmd(clippedEnd),
+          });
+          cur = new Date(clippedEnd);
+          cur.setDate(cur.getDate() + 1);
+          idx++;
+        }
+        return buckets;
+      },
+
+      getSessionDatesForClass(state, classId, classStudentIds, range) {
+        const meta = state?.attendanceMeta || {};
+        const att = state?.attendance || {};
+        const dates = new Set();
+        Object.keys(meta).forEach((dt) => {
+          if (this.isDateInRange(dt, range) && meta[dt] && Object.prototype.hasOwnProperty.call(meta[dt], classId)) {
+            dates.add(dt);
+          }
+        });
+        Object.keys(att).forEach((dt) => {
+          if (!this.isDateInRange(dt, range)) return;
+          const map = att[dt] || {};
+          for (const sid of classStudentIds) {
+            if (Object.prototype.hasOwnProperty.call(map, sid)) {
+              dates.add(dt);
+              break;
+            }
+          }
+        });
+        return Array.from(dates).sort();
+      },
+
+      computeAnalytics(datasets, options = {}) {
+        const isAdmin = Boolean(options.isAdmin);
+        const teacherSubject = this.clean(options.teacherSubject);
+        const teacherUid = this.clean(options.teacherUid);
+        const period = ['week', 'month', 'semester', 'year'].includes(options.period) ? options.period : 'month';
+        const range = options.range || { start: '2026-01-01', end: '2026-12-31' };
+        const validDatasets = Array.isArray(datasets) ? datasets.filter((d) => d && d.state) : [];
+
+        // Strict teacher isolation: regular teacher can ONLY inspect their own subject & datasets
+        let authorizedDatasets = validDatasets;
+        let effectiveSubject = 'all';
+        if (!isAdmin) {
+          authorizedDatasets = validDatasets.filter((ds) => {
+            const dsSubj = this.clean(ds.teachingSubject);
+            if (teacherUid && ds.uid) {
+              if (teacherSubject && dsSubj) return ds.uid === teacherUid || dsSubj === teacherSubject;
+              return ds.uid === teacherUid;
+            }
+            return !teacherSubject || dsSubj === teacherSubject;
+          });
+          if (teacherUid && authorizedDatasets.some((d) => d.uid === teacherUid)) {
+            authorizedDatasets = authorizedDatasets.filter((d) => d.uid === teacherUid);
+          }
+          effectiveSubject = teacherSubject || this.clean(authorizedDatasets[0]?.teachingSubject) || 'default';
+        }
+
+        const subjectSet = new Set();
+        authorizedDatasets.forEach((ds) => {
+          const s = this.clean(ds.teachingSubject);
+          if (s) subjectSet.add(s);
+        });
+        if (!isAdmin && effectiveSubject && effectiveSubject !== 'default') {
+          subjectSet.add(effectiveSubject);
+        }
+        const availableSubjects = Array.from(subjectSet).sort((a, b) => a.localeCompare(b, 'ar'));
+
+        if (isAdmin) {
+          const requested = this.clean(options.selectedSubject);
+          effectiveSubject = (requested && requested !== 'all' && availableSubjects.includes(requested)) ? requested : 'all';
+        }
+
+        let scope = ['class', 'student', 'subject', 'school'].includes(options.scope) ? options.scope : 'class';
+        if (!isAdmin && scope === 'school') {
+          scope = 'class';
+        }
+
+        const scopedDatasets = (isAdmin && effectiveSubject !== 'all')
+          ? authorizedDatasets.filter((ds) => this.clean(ds.teachingSubject) === effectiveSubject)
+          : authorizedDatasets;
+
+        // Collect merged classes & students across scoped datasets
+        const classMetaMap = new Map();
+        const studentMetaMap = new Map();
+
+        scopedDatasets.forEach((ds) => {
+          const stState = ds.state || {};
+          const classes = Array.isArray(stState.classes) ? stState.classes : [];
+          const students = Array.isArray(stState.students) ? stState.students : [];
+          const classKeyById = new Map();
+
+          classes.forEach((cls) => {
+            if (!cls || !cls.id) return;
+            const cKey = this.canonicalClassKey(cls);
+            classKeyById.set(cls.id, cKey);
+            if (!classMetaMap.has(cKey)) {
+              classMetaMap.set(cKey, {
+                classKey: cKey,
+                className: this.clean(cls.name) || cls.id,
+                rawIds: new Set([cls.id]),
+              });
+            } else {
+              classMetaMap.get(cKey).rawIds.add(cls.id);
+            }
+          });
+
+          students.forEach((st) => {
+            if (!st || !st.id) return;
+            const cKey = classKeyById.get(st.class_id) || this.norm(st.class_id);
+            const sKey = this.canonicalStudentKey(st);
+            if (!studentMetaMap.has(sKey)) {
+              studentMetaMap.set(sKey, {
+                studentKey: sKey,
+                num: st.num || 0,
+                name: this.clean(st.name),
+                dob: this.clean(st.dob),
+                classKey: cKey,
+                className: classMetaMap.get(cKey)?.className || this.clean(st.class_id),
+              });
+            }
+          });
+        });
+
+        const availableClasses = Array.from(classMetaMap.values()).map((c) => ({
+          classKey: c.classKey,
+          className: c.className,
+          rawIds: Array.from(c.rawIds),
+        }));
+
+        const reqClassRaw = this.clean(options.classKey);
+        let activeClassKey = 'all';
+        if (scope === 'class' || (reqClassRaw && reqClassRaw !== 'all')) {
+          const matchCls = availableClasses.find((c) =>
+            c.classKey === reqClassRaw || c.rawIds.includes(reqClassRaw) || c.className === reqClassRaw
+          );
+          if (matchCls) {
+            activeClassKey = matchCls.classKey;
+          } else if (scope === 'class' && availableClasses.length > 0 && reqClassRaw !== 'all') {
+            activeClassKey = availableClasses[0].classKey;
+          } else if (scope === 'class' && !reqClassRaw && availableClasses.length > 0) {
+            activeClassKey = availableClasses[0].classKey;
+          }
+        }
+
+        const availableStudents = Array.from(studentMetaMap.values())
+          .filter((s) => activeClassKey === 'all' || s.classKey === activeClassKey)
+          .sort((a, b) => (a.num - b.num) || a.name.localeCompare(b.name, 'ar'));
+
+        let activeStudentKey = '';
+        if (scope === 'student') {
+          const reqSt = this.clean(options.studentKey);
+          const foundSt = availableStudents.find((s) => s.studentKey === reqSt)
+            || Array.from(studentMetaMap.values()).find((s) => s.studentKey === reqSt);
+          activeStudentKey = foundSt ? foundSt.studentKey : (availableStudents[0]?.studentKey || '');
+        }
+
+        // Prepare buckets & accumulators
+        const buckets = this.buildTimeBuckets(period, range).map((b) => ({
+          ...b,
+          sessions: 0,
+          presentChecks: 0,
+          absentChecks: 0,
+          posPts: 0,
+          negPts: 0,
+          _sessionSet: new Set(),
+        }));
+
+        const subjectAcc = new Map();
+        const classAcc = new Map();
+        const studentAcc = new Map();
+
+        const getOrCreateSubjectAcc = (subjName) => {
+          const key = subjName || 'Matière';
+          if (!subjectAcc.has(key)) {
+            subjectAcc.set(key, {
+              subject: key,
+              teachersSet: new Set(),
+              sessionsSet: new Set(),
+              presentChecks: 0,
+              absentChecks: 0,
+              posPts: 0,
+              negPts: 0,
+            });
+          }
+          return subjectAcc.get(key);
+        };
+
+        const getOrCreateClassAcc = (cKey, cName) => {
+          if (!classAcc.has(cKey)) {
+            classAcc.set(cKey, {
+              classKey: cKey,
+              className: cName || cKey,
+              rawIds: new Set(classMetaMap.get(cKey)?.rawIds || []),
+              studentsSet: new Set(),
+              sessionsSet: new Set(),
+              presentChecks: 0,
+              absentChecks: 0,
+              posPts: 0,
+              negPts: 0,
+            });
+          }
+          return classAcc.get(cKey);
+        };
+
+        const getOrCreateStudentAcc = (sKey, info) => {
+          if (!studentAcc.has(sKey)) {
+            studentAcc.set(sKey, {
+              studentKey: sKey,
+              num: info.num || 0,
+              name: info.name,
+              dob: info.dob || '',
+              classKey: info.classKey,
+              className: info.className,
+              presentChecks: 0,
+              absentChecks: 0,
+              posPts: 0,
+              negPts: 0,
+              subjectMap: new Map(),
+              absenceDates: [],
+              notes: [],
+            });
+          }
+          return studentAcc.get(sKey);
+        };
+
+        const getStudentSubjAcc = (stRecord, subjName) => {
+          const key = subjName || 'Matière';
+          if (!stRecord.subjectMap.has(key)) {
+            stRecord.subjectMap.set(key, {
+              subject: key,
+              presentChecks: 0,
+              absentChecks: 0,
+              posPts: 0,
+              negPts: 0,
+            });
+          }
+          return stRecord.subjectMap.get(key);
+        };
+
+        let totalPresentChecks = 0;
+        let totalAbsentChecks = 0;
+        let totalPosPts = 0;
+        let totalNegPts = 0;
+        const globalSessionSet = new Set();
+
+        scopedDatasets.forEach((ds, dsIdx) => {
+          const state = ds.state || {};
+          const subjLabel = this.clean(ds.teachingSubject) || effectiveSubject || 'Matière';
+          const teacherLabel = this.clean(ds.teacherName || ds.email || ds.uid || `Prof ${dsIdx + 1}`);
+          const classes = Array.isArray(state.classes) ? state.classes : [];
+          const students = Array.isArray(state.students) ? state.students : [];
+          const attMapAll = state.attendance || {};
+          const notes = Array.isArray(state.notes) ? state.notes : [];
+
+          const studentsById = new Map();
+          const studentsByClassId = new Map();
+          const classKeyById = new Map();
+          const classNameById = new Map();
+
+          classes.forEach((cls) => {
+            if (!cls || !cls.id) return;
+            const cKey = this.canonicalClassKey(cls);
+            classKeyById.set(cls.id, cKey);
+            classNameById.set(cls.id, this.clean(cls.name) || cls.id);
+            studentsByClassId.set(cls.id, []);
+          });
+
+          students.forEach((st) => {
+            if (!st || !st.id) return;
+            const cKey = classKeyById.get(st.class_id) || this.norm(st.class_id);
+            const cName = classNameById.get(st.class_id) || this.clean(st.class_id);
+            const sKey = this.canonicalStudentKey(st);
+            const enriched = {
+              raw: st,
+              sKey,
+              cKey,
+              cName,
+              num: st.num || 0,
+              name: this.clean(st.name),
+              dob: this.clean(st.dob),
+            };
+            studentsById.set(st.id, enriched);
+            if (!studentsByClassId.has(st.class_id)) studentsByClassId.set(st.class_id, []);
+            studentsByClassId.get(st.class_id).push(enriched);
+
+            // Seed student in accumulators if class matches filter
+            const passClassFilter = activeClassKey === 'all' || cKey === activeClassKey;
+            const passStudentFilter = scope !== 'student' || !activeStudentKey || sKey === activeStudentKey;
+            if (passClassFilter && passStudentFilter) {
+              getOrCreateClassAcc(cKey, cName).studentsSet.add(sKey);
+              getOrCreateStudentAcc(sKey, enriched);
+            }
+          });
+
+          const subjEntry = getOrCreateSubjectAcc(subjLabel);
+          subjEntry.teachersSet.add(teacherLabel);
+
+          // Iterate each class in this teacher's database
+          classes.forEach((cls) => {
+            if (!cls || !cls.id) return;
+            const cKey = classKeyById.get(cls.id);
+            const cName = classNameById.get(cls.id);
+            if (scope === 'class' && activeClassKey !== 'all' && cKey !== activeClassKey) return;
+            if ((scope === 'subject' || scope === 'school') && activeClassKey !== 'all' && cKey !== activeClassKey) return;
+
+            const clsStudents = studentsByClassId.get(cls.id) || [];
+            const rawIds = clsStudents.map((e) => e.raw.id);
+            const sessionDates = this.getSessionDatesForClass(state, cls.id, rawIds, range);
+
+            sessionDates.forEach((dt) => {
+              const dayAtt = attMapAll[dt] || {};
+              const sessionUid = `${ds.uid || dsIdx}|${cls.id}|${dt}`;
+              const bucket = buckets.find((b) => dt >= b.start && dt <= b.end);
+
+              let classCheckedInSession = false;
+              clsStudents.forEach((entry) => {
+                if (scope === 'student' && activeStudentKey && entry.sKey !== activeStudentKey) return;
+                if (scope !== 'student' && activeClassKey !== 'all' && entry.cKey !== activeClassKey) return;
+
+                classCheckedInSession = true;
+                const status = dayAtt[entry.raw.id] === 'absent' ? 'absent' : 'present';
+                const stRecord = getOrCreateStudentAcc(entry.sKey, entry);
+                const stSubj = getStudentSubjAcc(stRecord, subjLabel);
+                const cEntry = getOrCreateClassAcc(cKey, cName);
+
+                if (status === 'present') {
+                  totalPresentChecks++;
+                  subjEntry.presentChecks++;
+                  cEntry.presentChecks++;
+                  stRecord.presentChecks++;
+                  stSubj.presentChecks++;
+                  if (bucket) bucket.presentChecks++;
+                } else {
+                  totalAbsentChecks++;
+                  subjEntry.absentChecks++;
+                  cEntry.absentChecks++;
+                  stRecord.absentChecks++;
+                  stSubj.absentChecks++;
+                  stRecord.absenceDates.push({ date: dt, subject: subjLabel, teacher: teacherLabel });
+                  if (bucket) bucket.absentChecks++;
+                }
+              });
+
+              if (classCheckedInSession) {
+                globalSessionSet.add(sessionUid);
+                subjEntry.sessionsSet.add(sessionUid);
+                getOrCreateClassAcc(cKey, cName).sessionsSet.add(sessionUid);
+                if (bucket) bucket._sessionSet.add(sessionUid);
+              }
+            });
+          });
+
+          // Notes / merits within range
+          notes.forEach((n) => {
+            if (!n || !this.isDateInRange(n.date, range)) return;
+            const entry = studentsById.get(n.student_id);
+            if (!entry) return;
+            if (activeClassKey !== 'all' && entry.cKey !== activeClassKey) return;
+            if (scope === 'student' && activeStudentKey && entry.sKey !== activeStudentKey) return;
+
+            const pts = Number(n.points) || 1;
+            const isPos = n.type === 'positive';
+            const cEntry = getOrCreateClassAcc(entry.cKey, entry.cName);
+            const stRecord = getOrCreateStudentAcc(entry.sKey, entry);
+            const stSubj = getStudentSubjAcc(stRecord, subjLabel);
+            const bucket = buckets.find((b) => n.date >= b.start && n.date <= b.end);
+
+            if (isPos) {
+              totalPosPts += pts;
+              subjEntry.posPts += pts;
+              cEntry.posPts += pts;
+              stRecord.posPts += pts;
+              stSubj.posPts += pts;
+              if (bucket) bucket.posPts += pts;
+            } else {
+              totalNegPts += pts;
+              subjEntry.negPts += pts;
+              cEntry.negPts += pts;
+              stRecord.negPts += pts;
+              stSubj.negPts += pts;
+              if (bucket) bucket.negPts += pts;
+            }
+            stRecord.notes.push({
+              date: n.date,
+              type: n.type,
+              points: pts,
+              tag: this.clean(n.tag),
+              comment: this.clean(n.comment),
+              subject: subjLabel,
+              teacher: teacherLabel,
+            });
+          });
+        });
+
+        const totalChecks = totalPresentChecks + totalAbsentChecks;
+        const presenceRate = totalChecks > 0 ? Math.round((totalPresentChecks / totalChecks) * 100) : 100;
+
+        const series = buckets.map((b) => {
+          const bChecks = b.presentChecks + b.absentChecks;
+          const bSessions = b._sessionSet.size;
+          return {
+            key: b.key,
+            label: b.label,
+            start: b.start,
+            end: b.end,
+            sessions: bSessions,
+            presentChecks: b.presentChecks,
+            absentChecks: b.absentChecks,
+            presenceRate: bChecks > 0 ? Math.round((b.presentChecks / bChecks) * 100) : null,
+            posPts: b.posPts,
+            negPts: b.negPts,
+            netMerit: b.posPts - b.negPts,
+            hasData: bChecks > 0 || b.posPts > 0 || b.negPts > 0,
+          };
+        });
+
+        const subjectBreakdown = Array.from(subjectAcc.values()).map((s) => {
+          const checks = s.presentChecks + s.absentChecks;
+          const pr = checks > 0 ? Math.round((s.presentChecks / checks) * 100) : 100;
+          return {
+            subject: s.subject,
+            teachersCount: s.teachersSet.size,
+            teacherNames: Array.from(s.teachersSet),
+            sessions: s.sessionsSet.size,
+            presentChecks: s.presentChecks,
+            absentChecks: s.absentChecks,
+            presenceRate: pr,
+            absenceRate: checks > 0 ? 100 - pr : 0,
+            posPts: s.posPts,
+            negPts: s.negPts,
+            netMerit: s.posPts - s.negPts,
+          };
+        }).sort((a, b) => a.presenceRate - b.presenceRate || b.absentChecks - a.absentChecks);
+
+        const classBreakdown = Array.from(classAcc.values()).map((c) => {
+          const checks = c.presentChecks + c.absentChecks;
+          const pr = checks > 0 ? Math.round((c.presentChecks / checks) * 100) : 100;
+          return {
+            classKey: c.classKey,
+            className: c.className,
+            rawIds: Array.from(c.rawIds),
+            studentsCount: c.studentsSet.size,
+            sessions: c.sessionsSet.size,
+            presentChecks: c.presentChecks,
+            absentChecks: c.absentChecks,
+            presenceRate: pr,
+            absenceRate: checks > 0 ? 100 - pr : 0,
+            posPts: c.posPts,
+            negPts: c.negPts,
+            netMerit: c.posPts - c.negPts,
+          };
+        }).sort((a, b) => a.presenceRate - b.presenceRate || b.absentChecks - a.absentChecks);
+
+        const studentBreakdown = Array.from(studentAcc.values()).map((st) => {
+          const checks = st.presentChecks + st.absentChecks;
+          const pr = checks > 0 ? Math.round((st.presentChecks / checks) * 100) : 100;
+          const subjectStats = Array.from(st.subjectMap.values()).map((ss) => {
+            const sc = ss.presentChecks + ss.absentChecks;
+            const spr = sc > 0 ? Math.round((ss.presentChecks / sc) * 100) : 100;
+            return {
+              subject: ss.subject,
+              presentChecks: ss.presentChecks,
+              absentChecks: ss.absentChecks,
+              presenceRate: spr,
+              posPts: ss.posPts,
+              negPts: ss.negPts,
+              netMerit: ss.posPts - ss.negPts,
+            };
+          }).sort((a, b) => a.presenceRate - b.presenceRate || (a.netMerit - b.netMerit));
+
+          const weakest = subjectStats.find((ss) => ss.absentChecks > 0 || ss.netMerit < 0) || subjectStats[0] || null;
+
+          return {
+            studentKey: st.studentKey,
+            num: st.num,
+            name: st.name,
+            dob: st.dob,
+            classKey: st.classKey,
+            className: st.className,
+            presentChecks: st.presentChecks,
+            absentChecks: st.absentChecks,
+            presenceRate: pr,
+            absenceRate: checks > 0 ? 100 - pr : 0,
+            posPts: st.posPts,
+            negPts: st.negPts,
+            netMerit: st.posPts - st.negPts,
+            subjectsCount: subjectStats.length,
+            subjectStats,
+            weakestSubject: weakest ? weakest.subject : '',
+            absenceDates: st.absenceDates.sort((a, b) => a.date.localeCompare(b.date)),
+            notes: st.notes.sort((a, b) => b.date.localeCompare(a.date)),
+          };
+        }).sort((a, b) => a.num - b.num || a.name.localeCompare(b.name, 'ar'));
+
+        const helpAlerts = [...studentBreakdown]
+          .filter((s) => s.absentChecks > 0 || s.netMerit < 0)
+          .sort((a, b) => b.absentChecks - a.absentChecks || a.netMerit - b.netMerit)
+          .slice(0, 12);
+
+        const studentDetail = scope === 'student' && activeStudentKey
+          ? (studentBreakdown.find((s) => s.studentKey === activeStudentKey) || null)
+          : null;
+
+        return {
+          scope,
+          period,
+          range,
+          isAdmin,
+          effectiveSubject,
+          activeClassKey,
+          activeStudentKey,
+          availableSubjects,
+          availableClasses,
+          availableStudents,
+          kpis: {
+            totalStudents: studentBreakdown.length,
+            totalClasses: classBreakdown.length,
+            totalSessions: globalSessionSet.size,
+            presentChecks: totalPresentChecks,
+            absentChecks: totalAbsentChecks,
+            presenceRate,
+            absenceRate: totalChecks > 0 ? 100 - presenceRate : 0,
+            posPts: totalPosPts,
+            negPts: totalNegPts,
+            netMerit: totalPosPts - totalNegPts,
+          },
+          series,
+          subjectBreakdown,
+          classBreakdown,
+          studentBreakdown,
+          helpAlerts,
+          studentDetail,
+        };
+      },
+
+      buildSvgLineChartGeometry(series, width = 560, height = 190) {
+        const list = Array.isArray(series) ? series : [];
+        if (list.length === 0) {
+          return {
+            width,
+            height,
+            padL: 36,
+            padR: 36,
+            padT: 18,
+            padB: 28,
+            yMinMerit: -5,
+            yMaxMerit: 5,
+            attendancePath: '',
+            meritPath: '',
+            points: [],
+          };
+        }
+
+        const padL = 36;
+        const padR = 36;
+        const padT = 18;
+        const padB = 28;
+        const innerW = Math.max(40, width - padL - padR);
+        const innerH = Math.max(40, height - padT - padB);
+
+        const merits = list.map((b) => Number(b.netMerit) || 0);
+        const rawMin = Math.min(0, ...merits);
+        const rawMax = Math.max(2, ...merits);
+        const yMinMerit = rawMin < 0 ? rawMin - 1 : 0;
+        const yMaxMerit = rawMax === yMinMerit ? yMinMerit + 2 : rawMax + 1;
+        const meritSpan = yMaxMerit - yMinMerit;
+
+        const points = list.map((b, idx) => {
+          const x = list.length === 1
+            ? padL + innerW / 2
+            : padL + (idx * innerW) / (list.length - 1);
+          const attRate = b.presenceRate == null ? null : Math.max(0, Math.min(100, b.presenceRate));
+          const attY = attRate == null ? null : padT + ((100 - attRate) / 100) * innerH;
+          const meritVal = Number(b.netMerit) || 0;
+          const meritY = padT + ((yMaxMerit - meritVal) / meritSpan) * innerH;
+          return {
+            index: idx,
+            key: b.key,
+            label: b.label,
+            start: b.start,
+            end: b.end,
+            x: Math.round(x * 10) / 10,
+            attY: attY == null ? null : Math.round(attY * 10) / 10,
+            meritY: Math.round(meritY * 10) / 10,
+            presenceRate: attRate,
+            netMerit: meritVal,
+            posPts: b.posPts || 0,
+            negPts: b.negPts || 0,
+            sessions: b.sessions || 0,
+            hasData: Boolean(b.hasData),
+          };
+        });
+
+        const attPts = points.filter((p) => p.attY != null);
+        const attendancePath = attPts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.attY}`).join(' ');
+        const meritPath = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.meritY}`).join(' ');
+
+        return {
+          width,
+          height,
+          padL,
+          padR,
+          padT,
+          padB,
+          yMinMerit,
+          yMaxMerit,
+          attendancePath,
+          meritPath,
+          points,
+        };
+      },
+
+      buildReportSheets(analyticsResult, reportScope, opts = {}) {
+        const res = analyticsResult || {};
+        const schoolName = this.clean(opts.schoolName) || 'Établissement Scolaire';
+        const periodStr = res.range ? `${res.range.start} → ${res.range.end}` : '';
+        const labels = opts.labels || {};
+        const L = (k, fallback) => labels[k] || fallback;
+
+        if (reportScope === 'student') {
+          const targetKey = this.clean(opts.studentKey || res.activeStudentKey);
+          const st = (res.studentBreakdown || []).find((s) => s.studentKey === targetKey)
+            || res.studentDetail
+            || (res.studentBreakdown || [])[0];
+          const studentLabel = st ? st.name : L('student', 'Élève');
+
+          const summaryRows = st ? [{
+            [L('school', 'Établissement')]: schoolName,
+            [L('student', 'Élève')]: st.name,
+            [L('classCol', 'Classe')]: st.className,
+            [L('period', 'Période')]: periodStr,
+            [L('presenceCount', 'Présences')]: st.presentChecks,
+            [L('absenceCount', 'Absences')]: st.absentChecks,
+            [L('presenceRate', 'Taux Présence (%)')]: `${st.presenceRate}%`,
+            [L('bonus', 'Bonus (+)')]: st.posPts,
+            [L('malus', 'Malus (-)')]: st.negPts,
+            [L('netScore', 'Score Net')]: st.netMerit,
+            [L('weakestSubject', 'Matière Prioritaire')]: st.weakestSubject || '-',
+          }] : [];
+
+          const subjectRows = (st?.subjectStats || []).map((ss) => ({
+            [L('subject', 'Matière')]: ss.subject,
+            [L('presenceCount', 'Présences')]: ss.presentChecks,
+            [L('absenceCount', 'Absences')]: ss.absentChecks,
+            [L('presenceRate', 'Taux Présence (%)')]: `${ss.presenceRate}%`,
+            [L('bonus', 'Bonus (+)')]: ss.posPts,
+            [L('malus', 'Malus (-)')]: ss.negPts,
+            [L('netScore', 'Score Net')]: ss.netMerit,
+          }));
+
+          const detailRows = [
+            ...(st?.absenceDates || []).map((a) => ({
+              [L('date', 'Date')]: a.date,
+              [L('type', 'Type')]: L('absence', 'Absence'),
+              [L('subject', 'Matière')]: a.subject,
+              [L('teacher', 'Enseignant')]: a.teacher,
+              [L('detail', 'Détail')]: L('absent', 'Absent'),
+            })),
+            ...(st?.notes || []).map((n) => ({
+              [L('date', 'Date')]: n.date,
+              [L('type', 'Type')]: n.type === 'positive' ? `+${n.points}` : `-${n.points}`,
+              [L('subject', 'Matière')]: n.subject,
+              [L('teacher', 'Enseignant')]: n.teacher,
+              [L('detail', 'Détail')]: [n.tag, n.comment].filter(Boolean).join(' — '),
+            })),
+          ];
+
+          return {
+            title: `${L('studentReport', 'Rapport Élève')} — ${studentLabel}`,
+            subtitle: `${schoolName} · ${periodStr}`,
+            filePrefix: `Rapport_Eleve_${studentLabel.replace(/\s+/g, '_')}`,
+            sheets: [
+              { name: 'Synthese_Eleve', rows: summaryRows },
+              { name: 'Par_Matiere', rows: subjectRows },
+              { name: 'Historique_Detaille', rows: detailRows },
+            ],
+          };
+        }
+
+        if (reportScope === 'class') {
+          const reqC = this.clean(opts.classKey || res.activeClassKey);
+          const clsInfo = (res.classBreakdown || []).find((c) =>
+            c.classKey === reqC || (c.rawIds || []).includes(reqC) || c.className === reqC
+          ) || (res.classBreakdown || [])[0];
+          const cKey = clsInfo ? clsInfo.classKey : reqC;
+          const classLabel = clsInfo ? clsInfo.className : (reqC || 'Classe');
+
+          const studentsRows = (res.studentBreakdown || [])
+            .filter((s) => !cKey || s.classKey === cKey)
+            .map((s) => ({
+              'N°': s.num,
+              [L('student', 'Nom & Prénom')]: s.name,
+              [L('presenceCount', 'Présences')]: s.presentChecks,
+              [L('absenceCount', 'Absences')]: s.absentChecks,
+              [L('presenceRate', 'Taux Présence (%)')]: `${s.presenceRate}%`,
+              [L('bonus', 'Bonus (+)')]: s.posPts,
+              [L('malus', 'Malus (-)')]: s.negPts,
+              [L('netScore', 'Score Net')]: s.netMerit,
+              [L('weakestSubject', 'Matière Prioritaire')]: s.weakestSubject || '-',
+            }));
+
+          const timelineRows = (res.series || []).map((b) => ({
+            [L('period', 'Période')]: `${b.label} (${b.start} → ${b.end})`,
+            [L('sessions', 'Séances')]: b.sessions,
+            [L('presenceCount', 'Présences')]: b.presentChecks,
+            [L('absenceCount', 'Absences')]: b.absentChecks,
+            [L('presenceRate', 'Taux Présence (%)')]: b.presenceRate == null ? '-' : `${b.presenceRate}%`,
+            [L('bonus', 'Bonus (+)')]: b.posPts,
+            [L('malus', 'Malus (-)')]: b.negPts,
+            [L('netScore', 'Score Net')]: b.netMerit,
+          }));
+
+          return {
+            title: `${L('classReport', 'Rapport Classe')} — ${classLabel}`,
+            subtitle: `${schoolName} · ${periodStr}`,
+            filePrefix: `Rapport_Classe_${classLabel.replace(/\s+/g, '_')}`,
+            sheets: [
+              { name: 'Eleves_Classe', rows: studentsRows },
+              { name: 'Evolution_Periode', rows: timelineRows },
+            ],
+          };
+        }
+
+        if (reportScope === 'subject') {
+          const subjLabel = this.clean(opts.selectedSubject || res.effectiveSubject || (res.subjectBreakdown || [])[0]?.subject || 'Cellule');
+          const subjRows = (res.subjectBreakdown || []).map((sb) => ({
+            [L('subject', 'Matière / Cellule')]: sb.subject,
+            [L('teachers', 'Enseignants')]: `${sb.teachersCount} (${sb.teacherNames.join(', ')})`,
+            [L('sessions', 'Séances')]: sb.sessions,
+            [L('presenceCount', 'Présences')]: sb.presentChecks,
+            [L('absenceCount', 'Absences')]: sb.absentChecks,
+            [L('presenceRate', 'Taux Présence (%)')]: `${sb.presenceRate}%`,
+            [L('bonus', 'Bonus (+)')]: sb.posPts,
+            [L('malus', 'Malus (-)')]: sb.negPts,
+            [L('netScore', 'Score Net')]: sb.netMerit,
+          }));
+
+          const classRows = (res.classBreakdown || []).map((cb) => ({
+            [L('classCol', 'Classe')]: cb.className,
+            [L('students', 'Élèves')]: cb.studentsCount,
+            [L('sessions', 'Séances')]: cb.sessions,
+            [L('presenceCount', 'Présences')]: cb.presentChecks,
+            [L('absenceCount', 'Absences')]: cb.absentChecks,
+            [L('presenceRate', 'Taux Présence (%)')]: `${cb.presenceRate}%`,
+            [L('bonus', 'Bonus (+)')]: cb.posPts,
+            [L('malus', 'Malus (-)')]: cb.negPts,
+            [L('netScore', 'Score Net')]: cb.netMerit,
+          }));
+
+          const studentRows = (res.studentBreakdown || []).map((s) => ({
+            [L('classCol', 'Classe')]: s.className,
+            'N°': s.num,
+            [L('student', 'Nom & Prénom')]: s.name,
+            [L('presenceRate', 'Taux Présence (%)')]: `${s.presenceRate}%`,
+            [L('absenceCount', 'Absences')]: s.absentChecks,
+            [L('bonus', 'Bonus (+)')]: s.posPts,
+            [L('malus', 'Malus (-)')]: s.negPts,
+            [L('netScore', 'Score Net')]: s.netMerit,
+          }));
+
+          return {
+            title: `${L('celluleReport', 'Rapport Cellule / Matière')} — ${subjLabel}`,
+            subtitle: `${schoolName} · ${periodStr}`,
+            filePrefix: `Rapport_Cellule_${subjLabel.replace(/\s+/g, '_')}`,
+            sheets: [
+              { name: 'Synthese_Cellule', rows: subjRows },
+              { name: 'Classes_Cellule', rows: classRows },
+              { name: 'Eleves_Cellule', rows: studentRows },
+            ],
+          };
+        }
+
+        // 'school' — entire High School report
+        const execRows = [{
+          [L('school', 'Établissement')]: schoolName,
+          [L('period', 'Période')]: periodStr,
+          [L('subjects', 'Matières / Cellules')]: (res.subjectBreakdown || []).length,
+          [L('classes', 'Classes')]: res.kpis?.totalClasses || 0,
+          [L('students', 'Élèves suivis')]: res.kpis?.totalStudents || 0,
+          [L('sessions', 'Séances totales')]: res.kpis?.totalSessions || 0,
+          [L('presenceRate', 'Taux Présence Global')]: `${res.kpis?.presenceRate ?? 100}%`,
+          [L('absenceCount', 'Absences Totales')]: res.kpis?.absentChecks || 0,
+          [L('bonus', 'Bonus (+)')]: res.kpis?.posPts || 0,
+          [L('malus', 'Malus (-)')]: res.kpis?.negPts || 0,
+          [L('netScore', 'Score Net Global')]: res.kpis?.netMerit || 0,
+        }];
+
+        const allSubjRows = (res.subjectBreakdown || []).map((sb) => ({
+          [L('subject', 'Cellule / Matière')]: sb.subject,
+          [L('teachers', 'Nb Enseignants')]: sb.teachersCount,
+          [L('sessions', 'Séances')]: sb.sessions,
+          [L('presenceRate', 'Taux Présence (%)')]: `${sb.presenceRate}%`,
+          [L('absenceCount', 'Absences')]: sb.absentChecks,
+          [L('bonus', 'Bonus (+)')]: sb.posPts,
+          [L('malus', 'Malus (-)')]: sb.negPts,
+          [L('netScore', 'Score Net')]: sb.netMerit,
+        }));
+
+        const allClassRows = (res.classBreakdown || []).map((cb) => ({
+          [L('classCol', 'Classe')]: cb.className,
+          [L('students', 'Élèves')]: cb.studentsCount,
+          [L('sessions', 'Séances')]: cb.sessions,
+          [L('presenceRate', 'Taux Présence (%)')]: `${cb.presenceRate}%`,
+          [L('absenceCount', 'Absences')]: cb.absentChecks,
+          [L('bonus', 'Bonus (+)')]: cb.posPts,
+          [L('malus', 'Malus (-)')]: cb.negPts,
+          [L('netScore', 'Score Net')]: cb.netMerit,
+        }));
+
+        const alertsRows = (res.helpAlerts || []).map((s) => ({
+          [L('classCol', 'Classe')]: s.className,
+          'N°': s.num,
+          [L('student', 'Nom & Prénom')]: s.name,
+          [L('presenceRate', 'Taux Présence (%)')]: `${s.presenceRate}%`,
+          [L('absenceCount', 'Absences')]: s.absentChecks,
+          [L('netScore', 'Score Net')]: s.netMerit,
+          [L('weakestSubject', 'Matière Prioritaire')]: s.weakestSubject || '-',
+        }));
+
+        return {
+          title: `${L('schoolReport', 'Rapport Général Établissement')} — ${schoolName}`,
+          subtitle: `${periodStr}`,
+          filePrefix: `Rapport_Lycee_${schoolName.replace(/\s+/g, '_')}`,
+          sheets: [
+            { name: 'Synthese_Lycee', rows: execRows },
+            { name: 'Par_Cellule', rows: allSubjRows },
+            { name: 'Par_Classe', rows: allClassRows },
+            { name: 'Suivi_Prioritaire', rows: alertsRows },
+          ],
+        };
+      },
+    };
+    // === ANALYTICS_ENGINE_END ===
 
     // === MASTER_ROSTER_ENGINE_START ===
     const MasterRosterEngine = {
