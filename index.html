@@ -359,7 +359,7 @@
           <p id="subjectAccountEmail" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate"></p>
         </div>
 
-        <div id="subjectSelectionGrid" dir="rtl" class="grid grid-cols-2 gap-1.5 max-h-[260px] overflow-y-auto pr-1 py-0.5 font-ar"></div>
+        <div id="subjectSelectionGrid" dir="rtl" class="grid grid-cols-2 gap-1.5 max-h-[380px] overflow-y-auto pr-1 py-0.5 font-ar"></div>
 
         <div class="grid grid-cols-3 gap-2 pt-1">
           <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn !h-10 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
@@ -6327,7 +6327,8 @@
         'اللغة الألمانية',
         'اللغة الإسبانية',
         'الفلسفة',
-        'اللغة الإيطالية'
+        'اللغة الإيطالية',
+        'الإعلام الآلي'
       ],
       userUnsub: null,
       banUnsub: null,
@@ -12685,6 +12686,41 @@
         return res;
       },
 
+      removeClassesData(state, removeIdsSet) {
+        if (!state || !removeIdsSet || removeIdsSet.size === 0) return 0;
+        const beforeLen = Array.isArray(state.classes) ? state.classes.length : 0;
+        if (Array.isArray(state.classes)) {
+          state.classes = state.classes.filter((cls) => !cls || !removeIdsSet.has(cls.id));
+        }
+        const removedClasses = beforeLen - (Array.isArray(state.classes) ? state.classes.length : 0);
+        const removedStudentIds = new Set(
+          (Array.isArray(state.students) ? state.students : [])
+            .filter((s) => s && removeIdsSet.has(s.class_id))
+            .map((s) => s.id)
+        );
+        if (Array.isArray(state.students)) {
+          state.students = state.students.filter((s) => !s || !removeIdsSet.has(s.class_id));
+        }
+        if (state.attendance && typeof state.attendance === 'object') {
+          Object.keys(state.attendance).forEach((dt) => {
+            if (state.attendance[dt]) {
+              removedStudentIds.forEach((sid) => { delete state.attendance[dt][sid]; });
+            }
+          });
+        }
+        if (state.attendanceMeta && typeof state.attendanceMeta === 'object') {
+          Object.keys(state.attendanceMeta).forEach((dt) => {
+            if (state.attendanceMeta[dt]) {
+              removeIdsSet.forEach((cid) => { delete state.attendanceMeta[dt][cid]; });
+            }
+          });
+        }
+        if (Array.isArray(state.notes)) {
+          state.notes = state.notes.filter((n) => !n || !removedStudentIds.has(n.student_id));
+        }
+        return removedClasses;
+      },
+
       assignSelectedClasses(state, roster, selectedKeys, nowMs = Date.now(), options = {}) {
         const keys = Array.from(new Set((selectedKeys || []).map((k) => String(k || '').trim()).filter(Boolean)));
         const masterByKey = new Map();
@@ -12710,30 +12746,14 @@
         if (options.pruneUnselectedMaster) {
           const selectedSet = new Set(keys);
           const toRemoveIds = new Set();
-          state.classes = state.classes.filter((cls) => {
-            if (!cls?.masterKey) return true;
+          state.classes.forEach((cls) => {
+            if (!cls?.masterKey) return;
             const k = this.makeClassKey(cls.masterKey.level, cls.masterKey.field, cls.masterKey.section);
             if (!selectedSet.has(k)) {
               toRemoveIds.add(cls.id);
-              removedClasses++;
-              return false;
             }
-            return true;
           });
-          if (toRemoveIds.size > 0) {
-            const removedStudentIds = new Set(state.students.filter((s) => toRemoveIds.has(s.class_id)).map((s) => s.id));
-            state.students = state.students.filter((s) => !toRemoveIds.has(s.class_id));
-            if (state.attendance && typeof state.attendance === 'object') {
-              Object.keys(state.attendance).forEach((dt) => {
-                if (state.attendance[dt]) {
-                  removedStudentIds.forEach((sid) => { delete state.attendance[dt][sid]; });
-                }
-              });
-            }
-            if (Array.isArray(state.notes)) {
-              state.notes = state.notes.filter((n) => !removedStudentIds.has(n.student_id));
-            }
-          }
+          removedClasses += this.removeClassesData(state, toRemoveIds);
         }
 
         keys.forEach((key) => {
@@ -12780,7 +12800,7 @@
 
       reconcileRosterUpdate(state, roster, nowMs = Date.now()) {
         if (!state || !Array.isArray(state.classes)) {
-          return { updatedClasses: 0, addedStudents: 0, flaggedRemoved: 0, restoredStudents: 0, purgedStudents: 0 };
+          return { updatedClasses: 0, removedClasses: 0, addedStudents: 0, flaggedRemoved: 0, restoredStudents: 0, purgedStudents: 0 };
         }
         const masterByKey = new Map();
         (roster?.classes || []).forEach((c) => {
@@ -12788,20 +12808,30 @@
         });
 
         let updatedClasses = 0;
+        let removedClasses = 0;
         let addedStudents = 0;
         let flaggedRemoved = 0;
         let restoredStudents = 0;
 
+        const removedClassIds = new Set();
         state.classes.forEach((cls) => {
           if (!cls?.masterKey) return;
           const key = this.makeClassKey(cls.masterKey.level, cls.masterKey.field, cls.masterKey.section);
-          const masterCls = masterByKey.get(key) || { level: cls.masterKey.level, field: cls.masterKey.field, section: cls.masterKey.section, students: [] };
+          const masterCls = masterByKey.get(key);
+          if (!masterCls) {
+            removedClassIds.add(cls.id);
+            return;
+          }
           const r = this.reconcileSingleClass(state, cls, masterCls, nowMs);
           updatedClasses++;
           addedStudents += r.added;
           flaggedRemoved += r.flagged;
           restoredStudents += r.restored;
         });
+
+        if (removedClassIds.size > 0) {
+          removedClasses = this.removeClassesData(state, removedClassIds);
+        }
 
         if (!state.meta || typeof state.meta !== 'object') state.meta = {};
         if (roster?.schoolName && (!state.schoolName || state.classes.some((c) => c.masterKey))) {
@@ -12813,7 +12843,7 @@
         state.meta.lastRosterSyncAt = new Date(nowMs).toISOString();
 
         const purgedStudents = this.purgeExpiredRemovedStudents(state, nowMs);
-        return { updatedClasses, addedStudents, flaggedRemoved, restoredStudents, purgedStudents };
+        return { updatedClasses, removedClasses, addedStudents, flaggedRemoved, restoredStudents, purgedStudents };
       },
 
       purgeExpiredRemovedStudents(state, nowMs = Date.now()) {
