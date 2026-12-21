@@ -751,7 +751,7 @@
     </div>
   </aside>
 
-  <!-- Desktop Bottom Action Bar -->
+      <!-- Desktop Bottom Action Bar -->
   <aside id="desktopBottomBar" class="hidden sm:block max-w-3xl w-full mx-auto px-3 sm:px-5 pb-6">
     <div class="bg-white dark:bg-[#0f172a] rounded-xl p-2.5 border border-slate-200 dark:border-slate-800 shadow-xs grid grid-cols-4 gap-2">
       <button onclick="scrollToClassesSection()" class="btn btn-sm w-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300">
@@ -2260,18 +2260,6 @@
         </div>
       </div>
 
-      <!-- Official Name Picker (for existing teachers & admins) -->
-      <div id="profileOfficialNameWrap" class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700 space-y-1.5">
-        <label for="profileOfficialNameSelect" class="block text-[10px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="officialNameSectionLabel">Nom officiel</label>
-        <div class="flex items-center gap-1.5">
-          <select id="profileOfficialNameSelect" onchange="TeacherDirectoryManager.handleProfileSelectChange(this.value)" class="input-field !h-8 flex-1 text-[11px] font-ar font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></select>
-          <button type="button" onclick="TeacherDirectoryManager.saveProfileOfficialName()" class="btn btn-sm !h-8 px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white shrink-0">
-            <i class="fa-solid fa-check text-[10px]"></i>
-          </button>
-        </div>
-        <input type="text" id="profileOfficialNameCustom" placeholder="اكتب اللقب والاسم الكامل..." data-i18n-placeholder="enterOfficialNamePlaceholder" class="hidden input-field !h-8 w-full text-[11px] font-ar font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
-      </div>
-
       <div class="space-y-2">
         <button type="button" id="profileAnalyticsBtn" onclick="closeAccountProfileModal(); openClassStatsModal();" class="hidden w-full py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-chart-line"></i>
@@ -2295,6 +2283,27 @@
           <span data-i18n="signOutBtn">Se déconnecter</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- OFFICIAL NAME SELECTION POPUP (FOR REGISTERED TEACHERS NOT YET MATCHED) -->
+  <div id="officialNamePromptModal" class="fixed inset-0 z-[65] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 hidden">
+    <div class="w-full max-w-sm bg-white dark:bg-[#0f172a] rounded-2xl p-5 shadow-2xl border border-slate-200/80 dark:border-slate-800 space-y-4 animate-pop">
+      <div class="text-center space-y-1.5">
+        <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-lg">
+          <i class="fa-solid fa-id-badge"></i>
+        </div>
+        <h2 class="text-base font-black text-slate-900 dark:text-white" data-i18n="selectOfficialNameLabel">Choisissez votre nom complet</h2>
+        <p id="officialNamePromptSub" class="text-[11px] text-slate-500 dark:text-slate-400 font-ar"></p>
+      </div>
+      <div class="space-y-2" dir="rtl">
+        <select id="officialNamePromptSelect" onchange="TeacherDirectoryManager.handlePromptSelectChange(this.value)" class="input-field !h-10 w-full text-xs font-ar font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"></select>
+        <input type="text" id="officialNamePromptCustom" placeholder="اكتب اللقب والاسم الكامل..." data-i18n-placeholder="enterOfficialNamePlaceholder" class="hidden input-field !h-10 w-full text-xs font-ar font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+      </div>
+      <button type="button" id="officialNamePromptSaveBtn" onclick="TeacherDirectoryManager.savePromptOfficialName()" class="btn !h-10 w-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
+        <i class="fa-solid fa-check"></i>
+        <span data-i18n="confirmContinueBtn">Confirmer et continuer</span>
+      </button>
     </div>
   </div>
 
@@ -5652,6 +5661,77 @@
 
     const TeacherDirectoryManager = {
       CACHE_KEY: 'att_teacher_directory_v1',
+      SEED_TEACHERS: [
+        { name: 'بناني مولود', subject: 'الرياضيات' },
+        { name: 'بوخاري عبد الرحمان', subject: 'الرياضيات' },
+        { name: 'مجامعية جازية', subject: 'الرياضيات' },
+        { name: 'حدوش نصيرة', subject: 'الرياضيات' },
+        { name: 'شعشو سماح', subject: 'الرياضيات' },
+        { name: 'حجلاوي بدر الدين', subject: 'الرياضيات' },
+        { name: 'بلقاسمي لخضر', subject: 'الرياضيات' },
+        { name: 'حمادو نسيمة', subject: 'الرياضيات' },
+        { name: 'إزيان مراد', subject: 'العلوم الفيزيائية' },
+        { name: 'ابراهيمي فلة', subject: 'العلوم الفيزيائية' },
+        { name: 'حايل عبد الله', subject: 'العلوم الفيزيائية' },
+        { name: 'ثابت كرمي نصيرة', subject: 'العلوم الفيزيائية' },
+        { name: 'سحنون سميرة', subject: 'العلوم الفيزيائية' },
+        { name: 'دوبة محمد', subject: 'العلوم الفيزيائية' },
+        { name: 'عتابي شريف', subject: 'العلوم الفيزيائية' },
+        { name: 'مرزوقي حنان', subject: 'علوم الطبيعة والحياة' },
+        { name: 'دين هاجر', subject: 'علوم الطبيعة والحياة' },
+        { name: 'بوزيان رحماني كريمة', subject: 'علوم الطبيعة والحياة' },
+        { name: 'عكرمي سومية', subject: 'علوم الطبيعة والحياة' },
+        { name: 'بن محمد محي الدين نجية', subject: 'علوم الطبيعة والحياة' },
+        { name: 'قلواز مريم', subject: 'علوم الطبيعة والحياة' },
+        { name: 'ملياني رحاب', subject: 'علوم الطبيعة والحياة' },
+        { name: 'شامي عائشة', subject: 'اللغة العربية' },
+        { name: 'محادني نعيمة', subject: 'اللغة العربية' },
+        { name: 'روابة فاتحة', subject: 'اللغة العربية' },
+        { name: 'خلفية خديجة', subject: 'اللغة العربية' },
+        { name: 'بوجمعة عوالي', subject: 'اللغة العربية' },
+        { name: 'محيجيبة حنان', subject: 'اللغة العربية' },
+        { name: 'بحوط إبتسام', subject: 'اللغة العربية' },
+        { name: 'فاضل شروق', subject: 'اللغة العربية' },
+        { name: 'أوفة يونس', subject: 'اللغة الفرنسية' },
+        { name: 'بن عثمان عزيزة', subject: 'اللغة الفرنسية' },
+        { name: 'منصوري مصطفى', subject: 'اللغة الفرنسية' },
+        { name: 'بطاهر نبيلة', subject: 'اللغة الفرنسية' },
+        { name: 'أوفة خلود', subject: 'اللغة الفرنسية' },
+        { name: 'عثماني شيماء', subject: 'اللغة الفرنسية' },
+        { name: 'تيفور أشواق', subject: 'اللغة الفرنسية' },
+        { name: 'انساعد سعاد', subject: 'اللغة الإنجليزية' },
+        { name: 'طرفي نزهة', subject: 'اللغة الإنجليزية' },
+        { name: 'سلمان أمينة', subject: 'اللغة الإنجليزية' },
+        { name: 'بن سحنون سعاد', subject: 'اللغة الإنجليزية' },
+        { name: 'بودومي صفية', subject: 'اللغة الإنجليزية' },
+        { name: 'عتبة آمنة', subject: 'اللغة الإنجليزية' },
+        { name: 'معيوف يحي', subject: 'الفلسفة' },
+        { name: 'جلولي فتيحة', subject: 'الفلسفة' },
+        { name: 'شطاح ياسمينة', subject: 'الفلسفة' },
+        { name: 'خثير فتحية', subject: 'التاريخ والجغرافيا' },
+        { name: 'الزدامي أحمد', subject: 'التاريخ والجغرافيا' },
+        { name: 'حمداوي سمير', subject: 'التاريخ والجغرافيا' },
+        { name: 'معلم سميرة', subject: 'التاريخ والجغرافيا' },
+        { name: 'بن يوسف رقية', subject: 'التاريخ والجغرافيا' },
+        { name: 'عوامر منال', subject: 'التاريخ والجغرافيا' },
+        { name: 'الكتروسي ميلود', subject: 'التكنولوجيا' },
+        { name: 'العزيزي قدور', subject: 'التكنولوجيا' },
+        { name: 'دباب خديجة', subject: 'التكنولوجيا' },
+        { name: 'سليماني نزيهة', subject: 'التكنولوجيا' },
+        { name: 'طرفي جميلة', subject: 'التكنولوجيا' },
+        { name: 'إزيان نصيرة', subject: 'التسيير المحاسبي والمالي' },
+        { name: 'أحمد بن يحي إيمان', subject: 'التسيير المحاسبي والمالي' },
+        { name: 'بلمسكين غنية', subject: 'اللغة الإسبانية' },
+        { name: 'حساني فاطمة', subject: 'التربية الفنية' },
+        { name: 'بركاني عبد الرزاق', subject: 'التربية الإسلامية' },
+        { name: 'بن عزة مريم', subject: 'التربية الإسلامية' },
+        { name: 'مزيان حبيبة', subject: 'التربية الإسلامية' },
+        { name: 'مخطاري عبد الرزاق', subject: 'الإعلام الآلي' },
+        { name: 'عومر فاطمة الزهراء', subject: 'الإعلام الآلي' },
+        { name: 'سلاوي ميلود', subject: 'التربية البدنية' },
+        { name: 'صغير زين الدين', subject: 'التربية البدنية' },
+        { name: 'خويدمي أحمد', subject: 'التربية البدنية' }
+      ],
       teachers: [],
       loaded: false,
       draft: null,
@@ -5659,8 +5739,11 @@
       loadLocalCache() {
         try {
           const parsed = JSON.parse(localStorage.getItem(this.CACHE_KEY) || 'null');
-          if (Array.isArray(parsed)) this.teachers = parsed;
-        } catch {}
+          if (Array.isArray(parsed) && parsed.length > 0) this.teachers = parsed;
+          else this.teachers = this.SEED_TEACHERS.slice();
+        } catch {
+          this.teachers = this.SEED_TEACHERS.slice();
+        }
         this.updateAdminBadge();
       },
 
@@ -5770,31 +5853,89 @@
       },
 
       populateProfilePicker() {
-        const select = document.getElementById('profileOfficialNameSelect');
-        const customInput = document.getElementById('profileOfficialNameCustom');
-        const user = FirebaseSyncManager.user;
-        if (!select || !user) return;
+        // Profile inline picker removed; selection happens via popup or onboarding step
+      },
+
+      maybePromptRegisteredUser(user) {
+        if (!user || !FirebaseSyncManager.isSessionActive) return;
+        const modal = document.getElementById('officialNamePromptModal');
+        const select = document.getElementById('officialNamePromptSelect');
+        const customInput = document.getElementById('officialNamePromptCustom');
+        const subEl = document.getElementById('officialNamePromptSub');
+        if (!modal || !select) return;
+
         const cached = AccessApprovalManager.readCache(user.uid) || {};
+        const currentOfficial = String(cached.displayName || '').trim();
         const isAdm = FirebaseSyncManager.isAdmin;
         const subj = String(cached.teachingSubject || '').trim();
-        const options = isAdm ? this.teachers : TeacherDirectoryEngine.filterBySubject(this.teachers, subj);
-        const currentName = this.getEffectiveDisplayName(user);
-        const html = [
+        const list = this.teachers.length > 0 ? this.teachers : this.SEED_TEACHERS;
+        const isMatchedInDirectory = list.some((t) => TeacherDirectoryEngine.normalizeArabic(t.name) === TeacherDirectoryEngine.normalizeArabic(currentOfficial));
+        const flagKey = `att_official_name_confirmed_${user.uid}`;
+        const alreadyConfirmed = localStorage.getItem(flagKey) === '1';
+
+        if (isMatchedInDirectory || alreadyConfirmed) {
+          modal.classList.add('hidden');
+          return;
+        }
+
+        const options = isAdm ? list : TeacherDirectoryEngine.filterBySubject(list, subj);
+        if (subEl) {
+          subEl.textContent = subj || (isAdm ? AttI18n.t('roleAdmin') : '');
+        }
+        select.innerHTML = [
           `<option value="">— ${escapeHtml(AttI18n.t('selectOfficialNameLabel'))} —</option>`,
-          ...options.map((t) => `<option value="${escapeHtml(t.name)}" ${t.name === currentName ? 'selected' : ''}>${escapeHtml(t.name)}${isAdm && t.subject ? ' · ' + escapeHtml(t.subject) : ''}</option>`),
+          ...options.map((t) => `<option value="${escapeHtml(t.name)}">${escapeHtml(t.name)}${isAdm && t.subject ? ' · ' + escapeHtml(t.subject) : ''}</option>`),
           `<option value="__custom__">✎ ${escapeHtml(AttI18n.t('customNameOptionLabel'))}</option>`,
         ].join('');
-        select.innerHTML = html;
         if (customInput) {
-          const matched = options.some((t) => t.name === currentName);
-          if (!matched && cached.displayName) {
+          if (options.length === 0) {
             select.value = '__custom__';
-            customInput.value = cached.displayName;
             customInput.classList.remove('hidden');
           } else {
             customInput.classList.add('hidden');
             customInput.value = '';
           }
+        }
+        modal.classList.remove('hidden');
+      },
+
+      handlePromptSelectChange(val) {
+        const customInput = document.getElementById('officialNamePromptCustom');
+        if (!customInput) return;
+        if (val === '__custom__') customInput.classList.remove('hidden');
+        else customInput.classList.add('hidden');
+      },
+
+      async savePromptOfficialName() {
+        const select = document.getElementById('officialNamePromptSelect');
+        const customInput = document.getElementById('officialNamePromptCustom');
+        const btn = document.getElementById('officialNamePromptSaveBtn');
+        const user = FirebaseSyncManager.user;
+        const fs = FirebaseSyncManager.firestore;
+        if (!select || !user || !fs) return;
+        const rawName = select.value === '__custom__' ? (customInput?.value || '') : select.value;
+        const nextName = TeacherDirectoryEngine.clean(rawName).slice(0, 120);
+        if (!nextName) {
+          showToast(AttI18n.t('selectOfficialNameLabel'), 'error');
+          return;
+        }
+        if (btn) btn.disabled = true;
+        try {
+          await fs.collection('access_requests').doc(user.uid).update({
+            displayName: nextName,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          });
+          const cached = AccessApprovalManager.readCache(user.uid) || {};
+          AccessApprovalManager.writeCache(user.uid, cached.status || 'approved', cached.role || 'user', cached.teachingSubject || '', cached.banReason || '', cached.assignedClasses, nextName);
+          try { localStorage.setItem(`att_official_name_confirmed_${user.uid}`, '1'); } catch {}
+          document.getElementById('officialNamePromptModal')?.classList.add('hidden');
+          syncAccountProfileUI();
+          showToast(AttI18n.t('toastSaved'));
+        } catch (err) {
+          console.error('savePromptOfficialName error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        } finally {
+          if (btn) btn.disabled = false;
         }
       },
 
@@ -6943,7 +7084,7 @@
       if (classes.length === 0 || !currentClass) {
         workspaceEl.classList.add('hidden');
         if (mobileBar) mobileBar.classList.add('hidden');
-        if (desktopBar) desktopBar.classList.add('hidden');
+        if (desktopBar) desktopBar.classList.remove('sm:block');
         document.getElementById('floatingSpeedCallWrap')?.classList.add('hidden');
         const badge = document.getElementById('sessionRecordedBadge');
         if (badge) badge.classList.add('hidden');
@@ -6967,7 +7108,7 @@
       onboardingEl.classList.add('hidden');
       workspaceEl.classList.remove('hidden');
       if (mobileBar) mobileBar.classList.remove('hidden');
-      if (desktopBar) desktopBar.classList.remove('hidden');
+      if (desktopBar) desktopBar.classList.add('sm:block');
       document.getElementById('floatingSpeedCallWrap')?.classList.toggle('hidden', selectedStudentIds.size > 0);
 
       const sessionBadge = document.getElementById('sessionRecordedBadge');
@@ -7095,7 +7236,7 @@
           ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[9px] font-extrabold shrink-0 num-tabular" title="${escapeHtml(crossAlertTitle)}"><i class="fa-solid fa-user-clock"></i>${crossAlertTime ? ' ' + escapeHtml(crossAlertTime) : ''}</span>`
           : '';
         const crossBadgeFullHtml = crossAlert
-          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold shrink-0 num-tabular" title="${escapeHtml(crossAlertTitle)}"><i class="fa-solid fa-user-clock text-[9px]"></i>${escapeHtml(AttI18n.t('crossAbsCardFlag'))}${crossAlertWho ? ' · ' + escapeHtml(crossAlertWho) : ''}${crossAlertTime ? ' · ' + escapeHtml(crossAlertTime) : ''}</span>`
+          ? `<div class="max-w-full flex items-center gap-1.5 px-2 py-1 rounded-lg bg-rose-100/90 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold num-tabular border border-rose-200/70 dark:border-rose-900/60" title="${escapeHtml(crossAlertTitle)}"><i class="fa-solid fa-user-clock text-[9px] shrink-0"></i><span class="truncate">${escapeHtml(AttI18n.t('crossAbsCardFlag'))}${crossAlertWho ? ' · ' + escapeHtml(crossAlertWho) : ''}${crossAlertTime ? ' · ' + escapeHtml(crossAlertTime) : ''}</span></div>`
           : '';
 
         if (isCompact) {
@@ -7148,7 +7289,6 @@
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <h3 class="font-extrabold text-sm text-slate-900 dark:text-white font-ar leading-tight truncate" dir="rtl">${escapeHtml(s.name)}</h3>
                       ${removedBadgeHtml}
-                      ${crossBadgeFullHtml}
                     </div>
                     <div class="flex items-center flex-wrap gap-1.5 text-[10px] text-slate-400 mt-0.5">
                       ${metaText ? `<span>${escapeHtml(metaText)}</span>` : ''}
@@ -7166,6 +7306,8 @@
                 </button>
               </div>
             </div>
+
+            ${crossBadgeFullHtml}
 
             <div class="grid grid-cols-2 gap-2">
               <button onclick="toggleAttendance('${s.id}', 'present')" class="btn btn-sm ${
@@ -7746,6 +7888,9 @@
           if (this.user?.uid === user.uid && this.isSessionActive) {
             renderApp();
             updateCloudStatusUI();
+            if (typeof TeacherDirectoryManager !== 'undefined') {
+              TeacherDirectoryManager.maybePromptRegisteredUser(user);
+            }
           }
         });
       },
