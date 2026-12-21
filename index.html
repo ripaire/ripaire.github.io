@@ -4500,7 +4500,7 @@
           }
 
           const classList = [...classesMap.values()]
-            .filter((c) => c.sessionsCount > 0)
+            .filter((c) => c.sessionsCount > 0 && c.absentMarks > 0)
             .map((c) => ({
               ...c,
               presenceRate: c.totalMarks > 0 ? Math.round((c.presentMarks / c.totalMarks) * 1000) / 10 : 0,
@@ -4614,6 +4614,7 @@
             const matching = (c.sessions || []).filter((s) => s.date === dStr);
             if (matching.length === 0) continue;
             const cAbs = matching.reduce((sum, s) => sum + (s.absentCount || 0), 0);
+            if (cAbs === 0) continue;
             const cPres = matching.reduce((sum, s) => sum + (s.presentCount || 0), 0);
             const cTot = matching.reduce((sum, s) => sum + (s.totalCount || 0), 0);
             const cLast = matching.reduce((best, s) => ((s.takenAt || '') > best ? (s.takenAt || '') : best), '');
@@ -5159,7 +5160,7 @@
             return;
           }
           if (titleEl) titleEl.innerText = teacher.teacherName;
-          const takenClasses = teacher.classes.filter((c) => c.sessionsCount > 0);
+          const takenClasses = teacher.classes.filter((c) => c.sessionsCount > 0 && c.absentMarks > 0);
           const dateSuffix = this.selectedModalDate ? ` · ${this.formatDateShort(this.selectedModalDate)}` : '';
           if (subEl) subEl.innerText = `${teacher.teachingSubject || ''}${dateSuffix} · ${takenClasses.length} ${AttI18n.t('classesBtnLabel')}`.replace(/^ · /, '');
           body.innerHTML = `
