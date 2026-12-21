@@ -503,11 +503,6 @@
 
         <!-- Primary Quick Actions Only -->
         <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="openAdminAttendanceModal()" id="headerAdminAttendanceBtn" class="hidden btn btn-sm bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 px-2.5" data-i18n-title="adminAttBtnTitle" title="Présences enseignants">
-            <i class="fa-solid fa-clipboard-user text-xs"></i>
-            <span class="hidden sm:inline" data-i18n="adminAttNavBtn">Présences</span>
-          </button>
-
           <button onclick="openAccessApprovalsModal()" id="headerAdminApprovalsBtn" class="hidden relative btn btn-sm bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-950/80 text-violet-700 dark:text-violet-300 px-2.5" data-i18n-title="adminAccessBtn" title="Gestion des accès">
             <i class="fa-solid fa-user-shield text-xs"></i>
             <span class="hidden sm:inline" data-i18n="accessNavBtn">Accès</span>
@@ -4666,6 +4661,7 @@
       pendingUploadRecord: null,
       savingDocIds: new Set(),
       selectedInlineDate: '',
+      selectedModalDate: '',
       inlineLoading: false,
       inlineInitialized: false,
 
@@ -4721,6 +4717,7 @@
         this.view = 'teacherClasses';
         this.historyStack = [{ view: 'teachers', selectedTeacherUid: '', selectedClassName: '', selectedStudent: null }];
         this.selectedTeacherUid = teacherUid;
+        this.selectedModalDate = this.selectedInlineDate || this.getTodayDateStr();
         this.selectedClassName = '';
         this.selectedStatus = 'all';
         document.getElementById('adminAttendanceModal')?.classList.remove('hidden');
@@ -4778,6 +4775,7 @@
         this.view = initialView;
         this.historyStack = [];
         this.selectedTeacherUid = '';
+        this.selectedModalDate = '';
         this.selectedClassName = '';
         this.selectedStatus = 'all';
         this.studentSearch = '';
@@ -5151,7 +5149,10 @@
         }
 
         if (this.view === 'teacherClasses') {
-          const teacher = this.teacherSummaries.find((t) => t.uid === this.selectedTeacherUid);
+          const baseTeacher = this.teacherSummaries.find((t) => t.uid === this.selectedTeacherUid);
+          const teacher = (baseTeacher && this.selectedModalDate)
+            ? (AdminAttendanceEngine.filterTeachersByDate([baseTeacher], this.selectedModalDate)[0] || null)
+            : baseTeacher;
           if (!teacher) {
             this.view = 'teachers';
             this.render();
@@ -5159,7 +5160,8 @@
           }
           if (titleEl) titleEl.innerText = teacher.teacherName;
           const takenClasses = teacher.classes.filter((c) => c.sessionsCount > 0);
-          if (subEl) subEl.innerText = `${teacher.teachingSubject || ''} · ${takenClasses.length} ${AttI18n.t('classesBtnLabel')}`.replace(/^ · /, '');
+          const dateSuffix = this.selectedModalDate ? ` · ${this.formatDateShort(this.selectedModalDate)}` : '';
+          if (subEl) subEl.innerText = `${teacher.teachingSubject || ''}${dateSuffix} · ${takenClasses.length} ${AttI18n.t('classesBtnLabel')}`.replace(/^ · /, '');
           body.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
               <div class="text-[11px] text-slate-500 dark:text-slate-400 num-tabular">
@@ -7392,7 +7394,6 @@
         this.requests = [];
         this.bannedEmails = [];
         document.getElementById('headerAdminApprovalsBtn')?.classList.add('hidden');
-        document.getElementById('headerAdminAttendanceBtn')?.classList.add('hidden');
       },
 
       renderSubjectGrid() {
@@ -7830,7 +7831,6 @@
 
       startAdminWatcher() {
         document.getElementById('headerAdminApprovalsBtn')?.classList.remove('hidden');
-        document.getElementById('headerAdminAttendanceBtn')?.classList.remove('hidden');
         document.getElementById('accessTabBtn_banned')?.classList.toggle('hidden', !FirebaseSyncManager.isSuperAdmin);
         if (!FirebaseSyncManager.firestore) return;
         if (!this.adminUnsub) {
@@ -7934,7 +7934,7 @@
                     : (subj
                       ? `<span class="font-ar px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-50 text-indigo-700 dark:bg-indigo-950/60 dark:text-indigo-300">${escapeHtml(subj)}</span>`
                       : (!isSelfSuperAdmin ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400">${escapeHtml(AttI18n.t('subjectNotChosenBadge'))}</span>` : ''))}
-                  ${!isSelfSuperAdmin && !isDelegatedAdmin && assignedList.length > 0
+                  ${canSuperManage && !isSelfSuperAdmin && !isDelegatedAdmin && assignedList.length > 0
                     ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 num-tabular"><i class="fa-solid fa-table-list text-[9px] mr-0.5"></i> ${escapeHtml(AttI18n.t('shortClassesCount', { count: assignedList.length }))}</span>`
                     : ''}
                 </div>
