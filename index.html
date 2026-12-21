@@ -2742,12 +2742,6 @@
 
       ensureClassSessionInitialized(classId, date) {
         if (!this.cache.attendance[date]) this.cache.attendance[date] = {};
-        const classStudents = this.getStudents(classId);
-        classStudents.forEach(s => {
-          if (!this.cache.attendance[date][s.id]) {
-            this.cache.attendance[date][s.id] = 'present';
-          }
-        });
         this.stampClassAttendanceMeta(classId, date);
       }
 
@@ -4468,6 +4462,7 @@
             if (!dayMap || typeof dayMap !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
             const perClass = new Map();
             for (const [sid, rawVal] of Object.entries(dayMap)) {
+              if (rawVal !== 'present' && rawVal !== 'absent') continue;
               const stu = studentById.get(String(sid));
               if (!stu) continue;
               const cid = String(stu.class_id);
@@ -4509,17 +4504,20 @@
             }
           }
 
-          const classList = [...classesMap.values()].map((c) => ({
-            ...c,
-            presenceRate: c.totalMarks > 0 ? Math.round((c.presentMarks / c.totalMarks) * 1000) / 10 : 0,
-            sessions: c.sessions.sort((a, b) => (b.date.localeCompare(a.date)) || (b.takenAt.localeCompare(a.takenAt))),
-          })).sort((a, b) => (b.lastTakenAt || '').localeCompare(a.lastTakenAt || '') || a.name.localeCompare(b.name));
+          const classList = [...classesMap.values()]
+            .filter((c) => c.sessionsCount > 0)
+            .map((c) => ({
+              ...c,
+              presenceRate: c.totalMarks > 0 ? Math.round((c.presentMarks / c.totalMarks) * 1000) / 10 : 0,
+              sessions: c.sessions.sort((a, b) => (b.date.localeCompare(a.date)) || (b.takenAt.localeCompare(a.takenAt))),
+            }))
+            .sort((a, b) => (b.lastTakenAt || '').localeCompare(a.lastTakenAt || '') || a.name.localeCompare(b.name));
 
           const totalSessions = classList.reduce((sum, c) => sum + c.sessionsCount, 0);
           const totalAbsences = classList.reduce((sum, c) => sum + c.absentMarks, 0);
           const lastTakenAt = classList.reduce((best, c) => (c.lastTakenAt > best ? c.lastTakenAt : best), '');
 
-          if (classList.length === 0 && totalSessions === 0) continue;
+          if (classList.length === 0) continue;
           teachers.push({
             uid: String(ds.uid),
             teacherName: String(ds.teacherName || ds.email || ds.uid),
@@ -4785,7 +4783,7 @@
         this.studentSearch = '';
         this.teacherSearch = '';
         this.selectedStudent = null;
-        await this.refresh(false);
+        await this.refresh(true);
       },
 
       close() {
@@ -5160,12 +5158,12 @@
             return;
           }
           if (titleEl) titleEl.innerText = teacher.teacherName;
-          if (subEl) subEl.innerText = `${teacher.teachingSubject || ''} · ${teacher.classes.length} ${AttI18n.t('classesBtnLabel')}`.replace(/^ · /, '');
           const takenClasses = teacher.classes.filter((c) => c.sessionsCount > 0);
+          if (subEl) subEl.innerText = `${teacher.teachingSubject || ''} · ${takenClasses.length} ${AttI18n.t('classesBtnLabel')}`.replace(/^ · /, '');
           body.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
               <div class="text-[11px] text-slate-500 dark:text-slate-400 num-tabular">
-                ${takenClasses.length} / ${teacher.classes.length} ${escapeHtml(AttI18n.t('classesBtnLabel'))} · ${teacher.totalSessions} ${escapeHtml(AttI18n.t('sessionsCountShort'))}
+                ${takenClasses.length} ${escapeHtml(AttI18n.t('classesBtnLabel'))} · ${teacher.totalSessions} ${escapeHtml(AttI18n.t('sessionsCountShort'))}
               </div>
               <button type="button" onclick="AdminAttendanceManager.navigate('absences', { teacherUid: '${escapeHtml(teacher.uid)}', className: '' })" class="btn btn-sm !h-8 px-3 bg-rose-600 hover:bg-rose-700 text-white">
                 <i class="fa-solid fa-user-xmark text-[11px]"></i>
@@ -6191,9 +6189,9 @@
       let absentCount = 0;
 
       students.forEach(s => {
-        const st = attendanceMap[s.id] || 'present';
+        const st = attendanceMap[s.id];
         if (st === 'present') presentCount++;
-        else absentCount++;
+        else if (st === 'absent') absentCount++;
       });
 
       const total = students.length;
@@ -6207,7 +6205,7 @@
       document.getElementById('statAbsentRate').innerText = absentPct + '%';
 
       const ratioBar = document.getElementById('attendanceRatioBar');
-      if (ratioBar) ratioBar.style.width = `${total > 0 ? presentPct : 100}%`;
+      if (ratioBar) ratioBar.style.width = `${total > 0 ? presentPct : 0}%`;
 
       updateFilterKpiStyles();
 
@@ -6226,8 +6224,10 @@
       emptyState.classList.add('hidden');
 
       container.innerHTML = filtered.map(s => {
-        const status = attendanceMap[s.id] || 'present';
-        const isPresent = status === 'present';
+        const rawStatus = attendanceMap[s.id];
+        const isPresent = rawStatus === 'present';
+        const isAbsent = rawStatus === 'absent';
+        const isUnset = !isPresent && !isAbsent;
         const isSelected = selectedStudentIds.has(s.id);
 
         const studentNotes = allNotes.filter(n => n.student_id === s.id);
@@ -6249,7 +6249,7 @@
         if (isCompact) {
           return `
             <div class="bg-white dark:bg-[#0f172a] rounded-xl px-2.5 py-2 border transition-all ${
-              isRemovedFlag ? 'opacity-80 border-dashed border-amber-400 dark:border-amber-700' : isSelected ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20' : isPresent ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-rose-200 dark:border-rose-900/60'
+              isRemovedFlag ? 'opacity-80 border-dashed border-amber-400 dark:border-amber-700' : isSelected ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20' : isPresent ? 'border-emerald-200 dark:border-emerald-900/60' : isAbsent ? 'border-rose-200 dark:border-rose-900/60' : 'border-slate-200 dark:border-slate-800'
             } flex items-center justify-between gap-2 shadow-xs">
               <div class="flex items-center gap-2 min-w-0">
                 <button type="button" onclick="toggleStudentSelection('${s.id}', event)" class="w-6 h-6 rounded-md ${
@@ -6258,7 +6258,7 @@
                   <i class="fa-solid fa-check"></i>
                 </button>
                 <div onclick="openStudentProfile('${s.id}')" class="flex items-center gap-2 min-w-0 cursor-pointer">
-                  <span class="w-6 h-6 rounded-md ${isPresent ? 'bg-emerald-600' : 'bg-rose-600'} text-white font-black text-[11px] flex items-center justify-center shrink-0 num-tabular">${s.num}</span>
+                  <span class="w-6 h-6 rounded-md ${isPresent ? 'bg-emerald-600 text-white' : isAbsent ? 'bg-rose-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'} font-black text-[11px] flex items-center justify-center shrink-0 num-tabular">${s.num}</span>
                   <span class="font-bold text-xs text-slate-900 dark:text-white font-ar truncate" dir="rtl">${escapeHtml(s.name)}</span>
                   ${removedBadgeHtml}
                 </div>
@@ -6266,8 +6266,8 @@
               <div class="flex items-center gap-1.5 shrink-0">
                 <button onclick="openNoteModal('${s.id}', 'positive')" class="btn btn-sm !h-7 !px-2 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-400 border-0 num-tabular">+${posPoints}</button>
                 <button onclick="openNoteModal('${s.id}', 'negative')" class="btn btn-sm !h-7 !px-2 bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-400 border-0 num-tabular">-${negPoints}</button>
-                <button onclick="toggleAttendance('${s.id}', '${isPresent ? 'absent' : 'present'}')" class="btn btn-sm !h-7 text-white ${isPresent ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-rose-600 hover:bg-rose-700'}">
-                  ${escapeHtml(isPresent ? AttI18n.t('cardPresentBtn') : AttI18n.t('cardAbsentBtn'))}
+                <button onclick="toggleAttendance('${s.id}', '${isPresent ? 'absent' : 'present'}')" class="btn btn-sm !h-7 ${isPresent ? 'text-white bg-emerald-600 hover:bg-emerald-700' : isAbsent ? 'text-white bg-rose-600 hover:bg-rose-700' : 'text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-emerald-600 hover:text-white dark:bg-slate-800'}">
+                  ${escapeHtml(isPresent ? AttI18n.t('cardPresentBtn') : isAbsent ? AttI18n.t('cardAbsentBtn') : '—')}
                 </button>
               </div>
             </div>
@@ -6278,7 +6278,7 @@
 
         return `
           <div class="bg-white dark:bg-[#0f172a] rounded-xl p-3 border transition-all ${
-            isRemovedFlag ? 'opacity-85 border-dashed border-amber-400 dark:border-amber-700' : isSelected ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20' : isPresent ? 'border-emerald-200 dark:border-emerald-900/60' : 'border-rose-200 dark:border-rose-900/60'
+            isRemovedFlag ? 'opacity-85 border-dashed border-amber-400 dark:border-amber-700' : isSelected ? 'border-indigo-500 ring-2 ring-indigo-500/20 bg-indigo-50/20 dark:bg-indigo-950/20' : isPresent ? 'border-emerald-200 dark:border-emerald-900/60' : isAbsent ? 'border-rose-200 dark:border-rose-900/60' : 'border-slate-200 dark:border-slate-800'
           } space-y-2.5 shadow-xs">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -6288,7 +6288,7 @@
                   <i class="fa-solid fa-check"></i>
                 </button>
                 <div class="flex items-center gap-2 min-w-0 cursor-pointer" onclick="openStudentProfile('${s.id}')">
-                  <div class="w-7 h-7 rounded-lg ${isPresent ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'} flex items-center justify-center font-black text-xs num-tabular shrink-0 shadow-xs">
+                  <div class="w-7 h-7 rounded-lg ${isPresent ? 'bg-emerald-600 text-white' : isAbsent ? 'bg-rose-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'} flex items-center justify-center font-black text-xs num-tabular shrink-0 shadow-xs">
                     ${s.num}
                   </div>
                   <div class="min-w-0">
@@ -6321,7 +6321,7 @@
                 <span>${escapeHtml(AttI18n.t('cardPresentBtn'))}</span>
               </button>
               <button onclick="toggleAttendance('${s.id}', 'absent')" class="btn btn-sm ${
-                !isPresent ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400'
+                isAbsent ? 'bg-rose-600 hover:bg-rose-700 text-white shadow-xs' : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-400'
               }">
                 <i class="fa-solid fa-xmark"></i>
                 <span>${escapeHtml(AttI18n.t('cardAbsentBtn'))}</span>
@@ -6369,7 +6369,7 @@
       `;
 
       document.getElementById('printTableBody').innerHTML = students.map(s => {
-        const st = att[s.id] || 'present';
+        const st = att[s.id] || '—';
         const sNotes = allNotes.filter(n => n.student_id === s.id);
         const pos = sNotes.filter(n => n.type === 'positive').reduce((a, c) => a + (c.points || 1), 0);
         const neg = sNotes.filter(n => n.type === 'negative').reduce((a, c) => a + (c.points || 1), 0);
@@ -6494,7 +6494,7 @@
       const className = cls ? cls.name : currentClass;
 
       const rows = students.map(s => {
-        const st = att[s.id] || 'present';
+        const st = att[s.id] || '—';
         const sNotes = allNotes.filter(n => n.student_id === s.id);
         const pos = sNotes.filter(n => n.type === 'positive').reduce((a, c) => a + (c.points || 1), 0);
         const neg = sNotes.filter(n => n.type === 'negative').reduce((a, c) => a + (c.points || 1), 0);
