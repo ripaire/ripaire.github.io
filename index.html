@@ -575,18 +575,42 @@
     <!-- ACTIVE WORKSPACE -->
     <div id="mainWorkspace" class="space-y-2.5 hidden">
 
-      <!-- 1. STREAMLINED CLASS & SESSION BAR -->
+      <!-- 0. CLASSES FOLDER VIEW (read-only assigned folders) -->
+      <section id="classesFolderView" class="space-y-2.5">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <i class="fa-solid fa-folder-tree text-indigo-600 dark:text-indigo-400 text-sm"></i>
+            <h2 class="text-sm font-black text-slate-900 dark:text-white" data-i18n="classesBtnLabel">Classes</h2>
+            <span id="classesFolderTotalBadge" class="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold num-tabular">0</span>
+          </div>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-[10px] font-bold">
+            <i class="fa-solid fa-lock text-[9px]"></i>
+            <span data-i18n="assignedReadOnlyBadge">Assignées</span>
+          </span>
+        </div>
+        <div id="classesFolderGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- ACTIVE CLASS STUDENTS VIEW -->
+      <div id="classStudentsView" class="space-y-2.5 hidden">
+
+      <!-- 1. COMPACT FOLDER BREADCRUMB & SESSION BAR -->
       <div class="bg-white dark:bg-[#0f172a] rounded-xl p-2.5 border border-slate-200 dark:border-slate-800 shadow-xs space-y-2">
 
-        <!-- Row 1: Full-width Class Tabs + Optional Manual Class -->
-        <div class="flex items-center gap-1.5">
-          <div id="classTabsContainer" class="flex-1 flex items-center gap-1 overflow-x-auto no-scrollbar p-1 bg-slate-100 dark:bg-slate-900 rounded-lg min-w-0">
-            <!-- Populated dynamically -->
+        <!-- Row 1: Back to folders + Active Folder Title (read-only) -->
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2 min-w-0 flex-1">
+            <button type="button" onclick="openClassesFolderView()" class="btn btn-sm !h-8 px-2.5 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 shrink-0">
+              <i class="fa-solid fa-arrow-left text-[11px]"></i>
+              <span data-i18n="classesBtnLabel">Classes</span>
+            </button>
+            <div class="flex items-center gap-1.5 min-w-0 flex-1">
+              <i class="fa-solid fa-folder-open text-amber-500 text-sm shrink-0"></i>
+              <span id="activeFolderClassName" class="font-ar font-extrabold text-sm text-slate-900 dark:text-white truncate" dir="rtl"></span>
+              <span id="activeFolderCountBadge" class="px-1.5 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold num-tabular shrink-0">0</span>
+            </div>
           </div>
-          <button onclick="openAddClassModal()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs shrink-0 px-2.5" data-i18n-title="addClassBtnTitle" title="Ajouter une nouvelle classe">
-            <i class="fa-solid fa-plus text-[11px]"></i>
-            <span class="hidden sm:inline font-ar" data-i18n="classShortBtn">Classe</span>
-          </button>
+          <i class="fa-solid fa-lock text-[11px] text-slate-400 shrink-0" title="Assignée"></i>
         </div>
 
         <!-- Row 2: Clean Date Navigation + Session Status Badge -->
@@ -711,6 +735,7 @@
           </div>
         </div>
       </div>
+      </div> <!-- End #classStudentsView -->
     </div>
 
   </main>
@@ -1263,6 +1288,10 @@
           </div>
           <h3 id="speedCallStudentName" class="text-xl font-black text-slate-900 dark:text-white font-ar" dir="rtl"></h3>
           <p id="speedCallStudentMeta" class="text-xs text-slate-500"></p>
+          <div id="speedCallCrossAbsFlag" class="hidden mx-auto max-w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 text-[11px] font-extrabold num-tabular">
+            <i class="fa-solid fa-user-clock text-[10px] shrink-0"></i>
+            <span id="speedCallCrossAbsText" class="truncate"></span>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 gap-3 pt-1">
@@ -2894,6 +2923,7 @@
 
     const db = new LocalDataEngine();
     let currentClass = null;
+    let classesViewMode = 'folders';
     let currentDate = '';
     let currentFilter = 'all';
     let searchQuery = '';
@@ -3029,30 +3059,69 @@
     }
 
     function renderClassTabs() {
-      const container = document.getElementById('classTabsContainer');
-      if (!container) return;
+      const folderGrid = document.getElementById('classesFolderGrid');
+      const totalBadge = document.getElementById('classesFolderTotalBadge');
       const classes = db.getClasses();
+      const attMap = db.getAttendance(currentDate);
 
-      container.innerHTML = classes.map(c => {
-        const count = db.getStudents(c.id).length;
-        const isActive = c.id === currentClass;
+      if (totalBadge) totalBadge.innerText = String(classes.length);
+
+      const activeClass = classes.find(c => c.id === currentClass) || null;
+      const nameEl = document.getElementById('activeFolderClassName');
+      const countEl = document.getElementById('activeFolderCountBadge');
+      if (nameEl) nameEl.innerText = activeClass ? activeClass.name : '';
+      if (countEl) countEl.innerText = activeClass ? String(db.getStudents(activeClass.id).length) : '0';
+
+      if (!folderGrid) return;
+      folderGrid.innerHTML = classes.map(c => {
+        const students = db.getStudents(c.id);
+        const count = students.length;
+        let present = 0;
+        let absent = 0;
+        students.forEach(s => {
+          const st = attMap[s.id];
+          if (st === 'present') present++;
+          else if (st === 'absent') absent++;
+        });
+        const isDone = (present + absent) > 0;
         return `
-          <button onclick="switchClass('${c.id}')" class="h-7 px-3 rounded-md text-xs font-bold transition tap-bounce flex items-center gap-1.5 font-ar shrink-0 whitespace-nowrap ${
-            isActive
-              ? 'bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-xs border border-slate-200 dark:border-slate-700'
-              : 'text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-          }">
-            <span>${escapeHtml(c.name)}</span>
-            <span class="text-[10px] opacity-75 font-sans">(${count})</span>
+          <button type="button" onclick="switchClass('${c.id}')" class="w-full text-start p-3.5 rounded-xl bg-white dark:bg-[#0f172a] border border-slate-200 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-600 shadow-xs hover:shadow-sm transition tap-bounce flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-500 flex items-center justify-center text-lg shrink-0 border border-amber-200/70 dark:border-amber-900/50">
+                <i class="fa-solid fa-folder"></i>
+              </div>
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <span class="font-ar font-extrabold text-sm text-slate-900 dark:text-white truncate" dir="rtl">${escapeHtml(c.name)}</span>
+                  <i class="fa-solid fa-lock text-[9px] text-slate-400 shrink-0"></i>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap text-[10px] font-bold num-tabular">
+                  <span class="text-slate-500 dark:text-slate-400">${count} ${escapeHtml(AttI18n.t('studentsUnitLabel'))}</span>
+                  ${isDone
+                    ? `<span class="text-emerald-600 dark:text-emerald-400">✓ ${present}</span><span class="text-rose-600 dark:text-rose-400">✕ ${absent}</span>`
+                    : `<span class="text-slate-400">${escapeHtml(AttI18n.t('notTakenShortLabel'))}</span>`}
+                </div>
+              </div>
+            </div>
+            <i class="fa-solid fa-chevron-right text-xs text-slate-300 dark:text-slate-600 shrink-0"></i>
           </button>
         `;
       }).join('');
     }
 
-    function switchClass(classId) {
-      currentClass = classId;
+    function openClassesFolderView() {
+      classesViewMode = 'folders';
       selectedStudentIds.clear();
       renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function switchClass(classId) {
+      currentClass = classId;
+      classesViewMode = 'students';
+      selectedStudentIds.clear();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       const cls = db.getClasses().find(c => c.id === classId);
       if (cls) showToast(`Classe : ${cls.name}`);
     }
@@ -3235,6 +3304,25 @@
       document.getElementById('speedCallStudentName').innerText = s.name;
       const metaParts = [s.gender, s.dob ? AttI18n.t('bornOnPrefix', { dob: s.dob }) : ''].filter(Boolean);
       document.getElementById('speedCallStudentMeta').innerText = metaParts.join(' • ') || AttI18n.t('studentSingularLabel');
+
+      const flagEl = document.getElementById('speedCallCrossAbsFlag');
+      const flagTextEl = document.getElementById('speedCallCrossAbsText');
+      if (flagEl && flagTextEl) {
+        const clsObj = db.getClasses().find(c => c.id === currentClass) || null;
+        const crossAlert = (typeof CrossSubjectAbsenceManager !== 'undefined')
+          ? CrossSubjectAbsenceManager.getStudentFlag(clsObj, s)
+          : null;
+        if (crossAlert) {
+          const time = CrossSubjectAbsenceEngine.formatTime(crossAlert.takenAt);
+          const who = crossAlert.teachingSubject || crossAlert.teacherName || '';
+          const parts = [AttI18n.t('crossAbsCardFlag'), who, [crossAlert.date, time].filter(Boolean).join(' ')].filter(Boolean);
+          flagTextEl.innerText = parts.join(' · ');
+          flagEl.classList.remove('hidden');
+        } else {
+          flagTextEl.innerText = '';
+          flagEl.classList.add('hidden');
+        }
+      }
     }
 
     function markSpeedCallStudent(status) {
@@ -6229,11 +6317,8 @@
     };
 
     function scrollToClassesSection() {
-      const el = document.getElementById('classTabsContainer');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el.classList.add('ring-2', 'ring-indigo-400');
-        setTimeout(() => el.classList.remove('ring-2', 'ring-indigo-400'), 900);
+      if (typeof openClassesFolderView === 'function') {
+        openClassesFolderView();
       } else {
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -7139,6 +7224,18 @@
       workspaceEl.classList.remove('hidden');
       if (mobileBar) mobileBar.classList.remove('hidden');
       if (desktopBar) desktopBar.classList.add('sm:block');
+
+      const foldersView = document.getElementById('classesFolderView');
+      const studentsView = document.getElementById('classStudentsView');
+      renderClassTabs();
+      if (classesViewMode === 'folders') {
+        foldersView?.classList.remove('hidden');
+        studentsView?.classList.add('hidden');
+        document.getElementById('floatingSpeedCallWrap')?.classList.add('hidden');
+        return;
+      }
+      foldersView?.classList.add('hidden');
+      studentsView?.classList.remove('hidden');
       document.getElementById('floatingSpeedCallWrap')?.classList.toggle('hidden', selectedStudentIds.size > 0);
 
       const sessionBadge = document.getElementById('sessionRecordedBadge');
@@ -11503,6 +11600,8 @@
           teacherListPublishedToast: '{count} enseignants publiés avec succès',
           personalNamePlaceholder: 'Nom affiché (personnel)...',
           superAdminOnlyError: 'Action réservée au SuperAdmin',
+          assignedReadOnlyBadge: 'Assignées',
+          notTakenShortLabel: 'Non fait',
           cardPresentBtn: 'Présent',
           cardAbsentBtn: 'Absent',
           cardBonusBtn: '+ Bonus',
@@ -11964,6 +12063,8 @@
           teacherListPublishedToast: '{count} teachers published successfully',
           personalNamePlaceholder: 'Display name (personal only)...',
           superAdminOnlyError: 'SuperAdmin access required',
+          assignedReadOnlyBadge: 'Assigned',
+          notTakenShortLabel: 'Not taken',
           cardPresentBtn: 'Present',
           cardAbsentBtn: 'Absent',
           cardBonusBtn: '+ Bonus',
@@ -12425,6 +12526,8 @@
           teacherListPublishedToast: 'تم نشر {count} أستاذاً بنجاح',
           personalNamePlaceholder: 'الاسم المعروض (شخصي فقط)...',
           superAdminOnlyError: 'هذا الإجراء متاح للمشرف العام فقط',
+          assignedReadOnlyBadge: 'مسندة',
+          notTakenShortLabel: 'لم يُسجل',
           cardPresentBtn: 'حاضر',
           cardAbsentBtn: 'غائب',
           cardBonusBtn: '+ مكافأة',
