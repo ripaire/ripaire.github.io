@@ -503,6 +503,11 @@
 
         <!-- Primary Quick Actions Only -->
         <div class="flex items-center gap-1.5 shrink-0">
+          <button onclick="openAdminAttendanceModal()" id="headerAdminAttendanceBtn" class="hidden btn btn-sm bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 px-2.5" data-i18n-title="adminAttBtnTitle" title="Présences enseignants">
+            <i class="fa-solid fa-clipboard-user text-xs"></i>
+            <span class="hidden sm:inline" data-i18n="adminAttNavBtn">Présences</span>
+          </button>
+
           <button onclick="openAccessApprovalsModal()" id="headerAdminApprovalsBtn" class="hidden relative btn btn-sm bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/60 dark:hover:bg-violet-950/80 text-violet-700 dark:text-violet-300 px-2.5" data-i18n-title="adminAccessBtn" title="Gestion des accès">
             <i class="fa-solid fa-user-shield text-xs"></i>
             <span class="hidden sm:inline" data-i18n="accessNavBtn">Accès</span>
@@ -534,6 +539,10 @@
       </div>
 
       <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2 pt-1">
+        <button onclick="openAdminAttendanceModal()" id="onboardingAdminAttendanceBtn" class="hidden btn w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs px-4">
+          <i class="fa-solid fa-clipboard-user"></i>
+          <span data-i18n="adminAttBtnTitle">Présences des enseignants</span>
+        </button>
         <button onclick="openClassStatsModal()" id="onboardingAdminStatsBtn" class="hidden btn w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs px-4">
           <i class="fa-solid fa-chart-line"></i>
           <span data-i18n="analyticsSchoolOpenBtn">Analytique &amp; Rapports</span>
@@ -1837,6 +1846,58 @@
           Annuler (Rester en local)
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- ADMIN TEACHER ATTENDANCE & ABSENCE JUSTIFICATIONS MODAL                   -->
+  <!-- ========================================================================= -->
+  <div id="adminAttendanceModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 hidden">
+    <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/70 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button type="button" id="adminAttBackBtn" onclick="AdminAttendanceManager.goBack()" class="hidden btn btn-sm btn-icon-sm !h-8 !w-8 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 shrink-0">
+            <i class="fa-solid fa-arrow-left text-xs"></i>
+          </button>
+          <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0">
+            <i class="fa-solid fa-clipboard-user"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 id="adminAttModalTitle" class="text-sm font-extrabold text-slate-900 dark:text-white truncate" data-i18n="adminAttBtnTitle">Présences des enseignants</h2>
+            <p id="adminAttModalSubtitle" class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-i18n="adminAttSubtitle">Suivi des appels, absences et justificatifs</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="AdminAttendanceManager.refresh(true)" class="btn btn-sm !h-8 px-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200" title="Actualiser">
+            <i id="adminAttRefreshIcon" class="fa-solid fa-rotate text-[11px]"></i>
+          </button>
+          <button type="button" onclick="closeAdminAttendanceModal()" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="adminAttBody" class="p-4 overflow-y-auto flex-1 space-y-3 text-xs"></div>
+      <input type="file" id="adminAttFileInput" accept="application/pdf,image/jpeg,image/png,image/webp,image/gif" class="hidden" onchange="AdminAttendanceManager.handleFileSelected(event)">
+    </div>
+  </div>
+
+  <!-- JUSTIFICATION FILE PREVIEW MODAL -->
+  <div id="justificationPreviewModal" class="fixed inset-0 z-[60] flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-3 hidden">
+    <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/70">
+        <span id="justifPreviewTitle" class="text-xs font-extrabold text-slate-900 dark:text-white truncate">Justificatif</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <a id="justifPreviewDownload" href="#" download="justificatif" class="btn btn-sm !h-8 px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-[11px]">
+            <i class="fa-solid fa-download"></i>
+            <span data-i18n="downloadLabel">Télécharger</span>
+          </a>
+          <button type="button" onclick="AdminAttendanceManager.closePreview()" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+      <div id="justifPreviewContent" class="p-3 overflow-auto flex-1 flex items-center justify-center bg-slate-100 dark:bg-slate-950 min-h-[300px]"></div>
     </div>
   </div>
 
@@ -4304,6 +4365,743 @@
       return dates.sort();
     }
 
+    // === ADMIN_ATTENDANCE_ENGINE_START ===
+    const AdminAttendanceEngine = {
+      ALLOWED_MIMES: [
+        'application/pdf',
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'image/gif',
+      ],
+
+      inferMime(mime, fileName) {
+        const m = String(mime || '').trim().toLowerCase();
+        if (m === 'image/jpg') return 'image/jpeg';
+        if (this.ALLOWED_MIMES.includes(m)) return m;
+        const ext = String(fileName || '').toLowerCase().split('.').pop();
+        if (ext === 'pdf') return 'application/pdf';
+        if (ext === 'jpg' || ext === 'jpeg') return 'image/jpeg';
+        if (ext === 'png') return 'image/png';
+        if (ext === 'webp') return 'image/webp';
+        if (ext === 'gif') return 'image/gif';
+        return '';
+      },
+
+      isAllowedJustificationMime(mime, fileName) {
+        return Boolean(this.inferMime(mime, fileName));
+      },
+
+      hashStr(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16).padStart(8, '0');
+      },
+
+      makeJustificationDocId(teacherUid, date, classId, studentId) {
+        const raw = `${teacherUid || ''}__${date || ''}__${classId || ''}__${studentId || ''}`;
+        const safe = raw.replace(/[^A-Za-z0-9_-]/g, '_');
+        if (safe.length <= 128) return safe;
+        return `${safe.slice(0, 118)}_${this.hashStr(raw)}`;
+      },
+
+      buildTeacherAttendanceSummary(datasets = []) {
+        const teachers = [];
+        for (const ds of Array.isArray(datasets) ? datasets : []) {
+          if (!ds || !ds.uid || !ds.state) continue;
+          const st = ds.state;
+          const activeClasses = (Array.isArray(st.classes) ? st.classes : [])
+            .filter((c) => c && c.id && !c.removedAt && !c.deleted);
+          const classById = new Map(activeClasses.map((c) => [String(c.id), c]));
+          const students = Array.isArray(st.students) ? st.students : [];
+          const studentById = new Map();
+          for (const stu of students) {
+            if (!stu || !stu.id || !stu.class_id || !classById.has(String(stu.class_id))) continue;
+            studentById.set(String(stu.id), stu);
+          }
+
+          const attendance = (st.attendance && typeof st.attendance === 'object') ? st.attendance : {};
+          const attendanceMeta = (st.attendanceMeta && typeof st.attendanceMeta === 'object') ? st.attendanceMeta : {};
+          const fallbackTs = String(st.meta?.updatedAt || ds.serverUpdatedAt || '');
+
+          const classesMap = new Map();
+          for (const cls of activeClasses) {
+            classesMap.set(String(cls.id), {
+              id: String(cls.id),
+              name: String(cls.name || cls.id),
+              sessionsCount: 0,
+              presentMarks: 0,
+              absentMarks: 0,
+              totalMarks: 0,
+              presenceRate: 0,
+              lastTakenAt: '',
+              sessions: [],
+            });
+          }
+
+          for (const [date, dayMap] of Object.entries(attendance)) {
+            if (!dayMap || typeof dayMap !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+            const perClass = new Map();
+            for (const [sid, rawVal] of Object.entries(dayMap)) {
+              const stu = studentById.get(String(sid));
+              if (!stu) continue;
+              const cid = String(stu.class_id);
+              if (!perClass.has(cid)) perClass.set(cid, []);
+              perClass.get(cid).push({
+                studentId: String(stu.id),
+                studentNum: Number(stu.num) || 0,
+                studentName: String(stu.name || stu.id),
+                status: rawVal === 'absent' ? 'absent' : 'present',
+              });
+            }
+            for (const [cid, marks] of perClass.entries()) {
+              const cEntry = classesMap.get(cid);
+              if (!cEntry || marks.length === 0) continue;
+              const absentMarks = marks.filter((m) => m.status === 'absent');
+              const presentCount = marks.length - absentMarks.length;
+              const absentCount = absentMarks.length;
+              const totalCount = marks.length;
+              const metaTs = attendanceMeta?.[date]?.[cid]?.takenAt || '';
+              const takenAt = String(metaTs || fallbackTs || '');
+              const timestampSource = metaTs ? 'teacher_meta' : 'sync';
+
+              cEntry.sessionsCount += 1;
+              cEntry.presentMarks += presentCount;
+              cEntry.absentMarks += absentCount;
+              cEntry.totalMarks += totalCount;
+              if (takenAt && (!cEntry.lastTakenAt || takenAt > cEntry.lastTakenAt)) {
+                cEntry.lastTakenAt = takenAt;
+              }
+              cEntry.sessions.push({
+                date,
+                takenAt,
+                timestampSource,
+                presentCount,
+                absentCount,
+                totalCount,
+                absences: absentMarks,
+              });
+            }
+          }
+
+          const classList = [...classesMap.values()].map((c) => ({
+            ...c,
+            presenceRate: c.totalMarks > 0 ? Math.round((c.presentMarks / c.totalMarks) * 1000) / 10 : 0,
+            sessions: c.sessions.sort((a, b) => (b.date.localeCompare(a.date)) || (b.takenAt.localeCompare(a.takenAt))),
+          })).sort((a, b) => (b.lastTakenAt || '').localeCompare(a.lastTakenAt || '') || a.name.localeCompare(b.name));
+
+          const totalSessions = classList.reduce((sum, c) => sum + c.sessionsCount, 0);
+          const totalAbsences = classList.reduce((sum, c) => sum + c.absentMarks, 0);
+          const lastTakenAt = classList.reduce((best, c) => (c.lastTakenAt > best ? c.lastTakenAt : best), '');
+
+          if (classList.length === 0 && totalSessions === 0) continue;
+          teachers.push({
+            uid: String(ds.uid),
+            teacherName: String(ds.teacherName || ds.email || ds.uid),
+            email: String(ds.email || ''),
+            teachingSubject: String(ds.teachingSubject || ''),
+            classesCount: classList.length,
+            classesWithAttendanceCount: classList.filter((c) => c.sessionsCount > 0).length,
+            totalSessions,
+            totalAbsences,
+            lastTakenAt,
+            classes: classList,
+          });
+        }
+        return teachers.sort((a, b) => (b.lastTakenAt || '').localeCompare(a.lastTakenAt || '') || a.teacherName.localeCompare(b.teacherName));
+      },
+
+      buildAbsencesList(teacherSummaries = [], justificationsMap = new Map(), filters = {}) {
+        const list = [];
+        const filterTeacher = String(filters.teacherUid || '').trim();
+        const filterClass = String(filters.className || '').trim().toLowerCase();
+        const filterStatus = String(filters.status || 'all').trim();
+        const search = String(filters.studentSearch || '').trim().toLowerCase();
+
+        for (const t of teacherSummaries) {
+          if (filterTeacher && t.uid !== filterTeacher) continue;
+          for (const c of t.classes || []) {
+            if (filterClass && c.name.trim().toLowerCase() !== filterClass) continue;
+            for (const s of c.sessions || []) {
+              for (const ab of s.absences || []) {
+                const docId = this.makeJustificationDocId(t.uid, s.date, c.id, ab.studentId);
+                const justif = typeof justificationsMap?.get === 'function'
+                  ? (justificationsMap.get(docId) || null)
+                  : (justificationsMap?.[docId] || null);
+                const status = justif?.status === 'justified' ? 'justified' : 'unjustified';
+                if (filterStatus === 'justified' && status !== 'justified') continue;
+                if (filterStatus === 'unjustified' && status !== 'unjustified') continue;
+                if (search && !String(ab.studentName || '').toLowerCase().includes(search)) continue;
+                list.push({
+                  docId,
+                  teacherUid: t.uid,
+                  teacherName: t.teacherName,
+                  teachingSubject: t.teachingSubject,
+                  classId: c.id,
+                  className: c.name,
+                  date: s.date,
+                  takenAt: s.takenAt,
+                  timestampSource: s.timestampSource,
+                  studentId: ab.studentId,
+                  studentNum: ab.studentNum,
+                  studentName: ab.studentName,
+                  status,
+                  note: String(justif?.note || ''),
+                  fileName: String(justif?.fileName || ''),
+                  fileType: String(justif?.fileType || ''),
+                  fileDataUrl: String(justif?.fileDataUrl || ''),
+                });
+              }
+            }
+          }
+        }
+        return list.sort((a, b) =>
+          b.date.localeCompare(a.date) ||
+          (b.takenAt || '').localeCompare(a.takenAt || '') ||
+          a.className.localeCompare(b.className) ||
+          a.studentName.localeCompare(b.studentName)
+        );
+      },
+
+      buildStudentAbsenceHistory(allAbsences = [], targetStudentName = '', targetClassName = '') {
+        const normName = String(targetStudentName || '').trim().toLowerCase();
+        const normClass = String(targetClassName || '').trim().toLowerCase();
+        const records = allAbsences.filter((a) =>
+          String(a.studentName || '').trim().toLowerCase() === normName &&
+          (!normClass || String(a.className || '').trim().toLowerCase() === normClass)
+        ).sort((a, b) =>
+          b.date.localeCompare(a.date) || (b.takenAt || '').localeCompare(a.takenAt || '')
+        );
+        const justified = records.filter((r) => r.status === 'justified').length;
+        return {
+          studentName: targetStudentName,
+          className: targetClassName,
+          total: records.length,
+          justified,
+          unjustified: records.length - justified,
+          records,
+        };
+      },
+    };
+    // === ADMIN_ATTENDANCE_ENGINE_END ===
+
+    const AdminAttendanceManager = {
+      view: 'teachers', // 'teachers' | 'teacherClasses' | 'absences' | 'studentHistory'
+      historyStack: [],
+      loading: false,
+      teacherSummaries: [],
+      justificationsMap: new Map(),
+      selectedTeacherUid: '',
+      selectedClassName: '',
+      selectedStatus: 'all',
+      teacherSearch: '',
+      studentSearch: '',
+      selectedStudent: null,
+      pendingUploadRecord: null,
+      savingDocIds: new Set(),
+
+      async open(initialView = 'teachers') {
+        if (!FirebaseSyncManager.isAdmin) return;
+        document.getElementById('adminAttendanceModal')?.classList.remove('hidden');
+        this.view = initialView;
+        this.historyStack = [];
+        this.selectedTeacherUid = '';
+        this.selectedClassName = '';
+        this.selectedStatus = 'all';
+        this.studentSearch = '';
+        this.teacherSearch = '';
+        this.selectedStudent = null;
+        await this.refresh(false);
+      },
+
+      close() {
+        document.getElementById('adminAttendanceModal')?.classList.add('hidden');
+        this.closePreview();
+      },
+
+      async refresh(forceRefresh = false) {
+        const icon = document.getElementById('adminAttRefreshIcon');
+        icon?.classList.add('fa-spin');
+        this.loading = true;
+        this.render();
+        try {
+          const datasets = await SchoolAnalyticsManager.ensureAdminDatasets(forceRefresh);
+          this.teacherSummaries = AdminAttendanceEngine.buildTeacherAttendanceSummary(datasets);
+          if (FirebaseSyncManager.firestore && navigator.onLine) {
+            const snap = await withTimeout(
+              FirebaseSyncManager.firestore.collection('absence_justifications').get(),
+              8000,
+              '__TIMEOUT__'
+            );
+            if (snap !== '__TIMEOUT__' && snap?.forEach) {
+              const nextMap = new Map();
+              snap.forEach((doc) => nextMap.set(doc.id, doc.data()));
+              this.justificationsMap = nextMap;
+            }
+          }
+        } catch (err) {
+          console.warn('AdminAttendanceManager.refresh error:', err);
+          showToast(AttI18n.t('sessionVerifyTimeoutError'), 'error');
+        } finally {
+          this.loading = false;
+          icon?.classList.remove('fa-spin');
+          this.render();
+        }
+      },
+
+      formatDateShort(yyyyMmDd) {
+        if (!yyyyMmDd) return '—';
+        const parts = String(yyyyMmDd).split('-');
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : yyyyMmDd;
+      },
+
+      formatTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        const loc = AttI18n.lang === 'ar' ? 'ar-DZ' : (AttI18n.lang === 'en' ? 'en-GB' : 'fr-FR');
+        return d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+      },
+
+      formatDateTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        const loc = AttI18n.lang === 'ar' ? 'ar-DZ' : (AttI18n.lang === 'en' ? 'en-GB' : 'fr-FR');
+        return d.toLocaleString(loc, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      },
+
+      navigate(nextView, opts = {}) {
+        this.historyStack.push({
+          view: this.view,
+          selectedTeacherUid: this.selectedTeacherUid,
+          selectedClassName: this.selectedClassName,
+          selectedStudent: this.selectedStudent,
+        });
+        this.view = nextView;
+        if ('teacherUid' in opts) this.selectedTeacherUid = opts.teacherUid || '';
+        if ('className' in opts) this.selectedClassName = opts.className || '';
+        if ('student' in opts) this.selectedStudent = opts.student || null;
+        this.render();
+      },
+
+      goBack() {
+        const prev = this.historyStack.pop();
+        if (!prev) {
+          this.view = 'teachers';
+          this.selectedTeacherUid = '';
+          this.selectedClassName = '';
+          this.selectedStudent = null;
+        } else {
+          this.view = prev.view;
+          this.selectedTeacherUid = prev.selectedTeacherUid;
+          this.selectedClassName = prev.selectedClassName;
+          this.selectedStudent = prev.selectedStudent;
+        }
+        this.render();
+      },
+
+      getAllAbsences() {
+        return AdminAttendanceEngine.buildAbsencesList(this.teacherSummaries, this.justificationsMap, {});
+      },
+
+      findRecordByDocId(docId) {
+        return this.getAllAbsences().find((a) => a.docId === docId) || null;
+      },
+
+      async saveJustification(record, patch = {}) {
+        if (!FirebaseSyncManager.firestore || !FirebaseSyncManager.user || !record) return;
+        const userUid = FirebaseSyncManager.user.uid;
+        const docId = record.docId;
+        this.savingDocIds.add(docId);
+        this.render();
+        try {
+          const prev = this.justificationsMap.get(docId) || {};
+          const nextStatus = patch.status !== undefined ? patch.status : (prev.status === 'justified' ? 'justified' : 'unjustified');
+          const nextFileName = patch.fileName !== undefined ? patch.fileName : String(prev.fileName || '');
+          const nextFileType = patch.fileType !== undefined ? patch.fileType : String(prev.fileType || '');
+          const nextFileDataUrl = patch.fileDataUrl !== undefined ? patch.fileDataUrl : String(prev.fileDataUrl || '');
+          const nextNote = patch.note !== undefined ? patch.note : String(prev.note || '');
+
+          const payload = {
+            docId,
+            teacherUid: String(record.teacherUid || '').slice(0, 128),
+            date: String(record.date || ''),
+            classId: String(record.classId || '').slice(0, 128),
+            className: String(record.className || '').slice(0, 160),
+            studentId: String(record.studentId || '').slice(0, 128),
+            studentName: String(record.studentName || '').slice(0, 160),
+            status: nextStatus === 'justified' ? 'justified' : 'unjustified',
+            note: String(nextNote || '').slice(0, 500),
+            fileName: String(nextFileName || '').slice(0, 180),
+            fileType: String(nextFileType || ''),
+            fileDataUrl: String(nextFileDataUrl || ''),
+            updatedByUid: userUid,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          };
+          await FirebaseSyncManager.firestore.collection('absence_justifications').doc(docId).set(payload);
+          this.justificationsMap.set(docId, { ...payload, updatedAt: new Date().toISOString() });
+          showToast(AttI18n.t('justifSavedToast'));
+        } catch (err) {
+          console.error('saveJustification error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        } finally {
+          this.savingDocIds.delete(docId);
+          this.render();
+        }
+      },
+
+      async toggleStatus(docId, targetStatus) {
+        const rec = this.findRecordByDocId(docId);
+        if (!rec) return;
+        await this.saveJustification(rec, { status: targetStatus });
+      },
+
+      triggerUpload(docId) {
+        const rec = this.findRecordByDocId(docId);
+        if (!rec) return;
+        this.pendingUploadRecord = rec;
+        const input = document.getElementById('adminAttFileInput');
+        if (input) {
+          input.value = '';
+          input.click();
+        }
+      },
+
+      async readJustificationFile(file) {
+        const mime = AdminAttendanceEngine.inferMime(file.type, file.name);
+        if (!mime) throw new Error(AttI18n.t('justifInvalidFileError'));
+
+        if (mime === 'application/pdf') {
+          if (file.size > 550 * 1024) throw new Error(AttI18n.t('justifPdfTooLargeError'));
+          const dataUrl = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result || ''));
+            reader.onerror = () => reject(new Error('File read error'));
+            reader.readAsDataURL(file);
+          });
+          if (dataUrl.length > 790000) throw new Error(AttI18n.t('justifPdfTooLargeError'));
+          return { fileName: file.name, fileType: mime, fileDataUrl: dataUrl };
+        }
+
+        // Image: resize & compress smoothly via canvas so it fits comfortably in Firestore (<790 KB)
+        const rawUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ''));
+          reader.onerror = () => reject(new Error('File read error'));
+          reader.readAsDataURL(file);
+        });
+        const compressed = await new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1400;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = maxDim / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.78));
+          };
+          img.onerror = () => reject(new Error(AttI18n.t('justifInvalidFileError')));
+          img.src = rawUrl;
+        });
+        if (compressed.length > 790000) throw new Error(AttI18n.t('justifPdfTooLargeError'));
+        return { fileName: file.name, fileType: 'image/jpeg', fileDataUrl: compressed };
+      },
+
+      async handleFileSelected(event) {
+        const file = event?.target?.files?.[0];
+        const rec = this.pendingUploadRecord;
+        this.pendingUploadRecord = null;
+        if (!file || !rec) return;
+        try {
+          const parsed = await this.readJustificationFile(file);
+          await this.saveJustification(rec, {
+            status: 'justified',
+            fileName: parsed.fileName,
+            fileType: parsed.fileType,
+            fileDataUrl: parsed.fileDataUrl,
+          });
+        } catch (err) {
+          showToast(err.message || AttI18n.t('justifInvalidFileError'), 'error');
+        }
+      },
+
+      async removeFile(docId) {
+        const rec = this.findRecordByDocId(docId);
+        if (!rec) return;
+        await this.saveJustification(rec, { fileName: '', fileType: '', fileDataUrl: '' });
+      },
+
+      openPreview(docId) {
+        const rec = this.findRecordByDocId(docId);
+        if (!rec || !rec.fileDataUrl) return;
+        if (!/^data:(application\/pdf|image\/(?:jpeg|png|webp|gif));base64,/i.test(rec.fileDataUrl)) return;
+        const titleEl = document.getElementById('justifPreviewTitle');
+        const dlEl = document.getElementById('justifPreviewDownload');
+        const contentEl = document.getElementById('justifPreviewContent');
+        if (titleEl) titleEl.innerText = `${rec.studentName} — ${rec.fileName || 'Justificatif'}`;
+        if (dlEl) {
+          dlEl.href = rec.fileDataUrl;
+          dlEl.download = rec.fileName || `justificatif_${rec.date}`;
+        }
+        if (contentEl) {
+          if (rec.fileType === 'application/pdf') {
+            contentEl.innerHTML = `<iframe src="${rec.fileDataUrl}" class="w-full h-[65vh] rounded-lg bg-white border border-slate-200"></iframe>`;
+          } else {
+            contentEl.innerHTML = `<img src="${rec.fileDataUrl}" alt="${escapeHtml(rec.fileName || 'Justificatif')}" class="max-h-[68vh] w-auto rounded-lg shadow-sm object-contain">`;
+          }
+        }
+        document.getElementById('justificationPreviewModal')?.classList.remove('hidden');
+      },
+
+      closePreview() {
+        document.getElementById('justificationPreviewModal')?.classList.add('hidden');
+        const contentEl = document.getElementById('justifPreviewContent');
+        if (contentEl) contentEl.innerHTML = '';
+      },
+
+      renderAbsenceRow(r, showStudentLink = true) {
+        const isJustified = r.status === 'justified';
+        const isSaving = this.savingDocIds.has(r.docId);
+        const safeId = escapeHtml(r.docId);
+        const safeName = escapeHtml(r.studentName);
+        const safeCls = escapeHtml(r.className);
+        return `
+          <div class="p-3 rounded-xl border ${isJustified ? 'border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/40 dark:bg-emerald-950/20' : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a]'} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="min-w-0 space-y-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${showStudentLink
+                  ? `<button type="button" onclick="AdminAttendanceManager.openStudentByDoc('${safeId}')" class="font-extrabold text-slate-900 dark:text-white hover:text-indigo-600 dark:hover:text-indigo-400 underline-offset-2 hover:underline text-start cursor-pointer" dir="auto">${r.studentNum ? `<span class="text-slate-400 num-tabular mr-1">#${r.studentNum}</span>` : ''}${safeName}</button>`
+                  : `<span class="font-extrabold text-slate-900 dark:text-white" dir="auto">${safeName}</span>`}
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-[10px]" dir="auto">${safeCls}</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 num-tabular">
+                <span><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(this.formatDateShort(r.date))}</span>
+                <span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(this.formatTime(r.takenAt))}</span>
+                <span dir="auto">${escapeHtml(r.teacherName)}</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <div class="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 gap-0.5">
+                <button type="button" ${isSaving ? 'disabled' : ''} onclick="AdminAttendanceManager.toggleStatus('${safeId}', 'justified')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${isJustified ? 'bg-emerald-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'}">${escapeHtml(AttI18n.t('justifiedLabel'))}</button>
+                <button type="button" ${isSaving ? 'disabled' : ''} onclick="AdminAttendanceManager.toggleStatus('${safeId}', 'unjustified')" class="px-2.5 py-1 rounded-md text-[11px] font-bold transition cursor-pointer ${!isJustified ? 'bg-rose-600 text-white shadow-xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'}">${escapeHtml(AttI18n.t('unjustifiedLabel'))}</button>
+              </div>
+              <button type="button" ${isSaving ? 'disabled' : ''} onclick="AdminAttendanceManager.triggerUpload('${safeId}')" class="btn btn-sm !h-7 px-2 bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200 text-[11px]" title="${escapeHtml(AttI18n.t('uploadJustifBtn'))}">
+                <i class="fa-solid fa-paperclip text-[10px]"></i>
+                <span class="hidden sm:inline">${escapeHtml(r.fileDataUrl ? AttI18n.t('replaceJustifBtn') : AttI18n.t('uploadJustifBtn'))}</span>
+              </button>
+              ${r.fileDataUrl ? `
+                <button type="button" onclick="AdminAttendanceManager.openPreview('${safeId}')" class="btn btn-sm !h-7 px-2 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[11px]" title="${escapeHtml(r.fileName || 'Voir')}">
+                  <i class="fa-solid fa-eye text-[10px]"></i>
+                </button>
+                <button type="button" ${isSaving ? 'disabled' : ''} onclick="AdminAttendanceManager.removeFile('${safeId}')" class="btn btn-sm btn-icon-sm !h-7 !w-7 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300" title="${escapeHtml(AttI18n.t('deleteBtnLabel'))}">
+                  <i class="fa-solid fa-trash text-[10px]"></i>
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      },
+
+      openStudentByDoc(docId) {
+        const rec = this.findRecordByDocId(docId);
+        if (!rec) return;
+        this.navigate('studentHistory', {
+          student: { studentName: rec.studentName, className: rec.className },
+        });
+      },
+
+      render() {
+        const body = document.getElementById('adminAttBody');
+        const backBtn = document.getElementById('adminAttBackBtn');
+        const titleEl = document.getElementById('adminAttModalTitle');
+        const subEl = document.getElementById('adminAttModalSubtitle');
+        if (!body) return;
+
+        backBtn?.classList.toggle('hidden', this.view === 'teachers');
+
+        if (this.loading && this.teacherSummaries.length === 0) {
+          body.innerHTML = `<div class="py-12 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin text-lg mb-2 block"></i>${escapeHtml(AttI18n.t('verifyingSession'))}</div>`;
+          return;
+        }
+
+        if (this.view === 'teachers') {
+          if (titleEl) titleEl.innerText = AttI18n.t('adminAttBtnTitle');
+          if (subEl) subEl.innerText = AttI18n.t('adminAttSubtitle');
+          const q = this.teacherSearch.trim().toLowerCase();
+          const list = q
+            ? this.teacherSummaries.filter((t) =>
+                `${t.teacherName} ${t.teachingSubject} ${t.classes.map((c) => c.name).join(' ')}`.toLowerCase().includes(q)
+              )
+            : this.teacherSummaries;
+          body.innerHTML = `
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="search" value="${escapeHtml(this.teacherSearch)}" oninput="AdminAttendanceManager.teacherSearch = this.value; AdminAttendanceManager.render();" placeholder="${escapeHtml(AttI18n.t('searchTeacherPlaceholder'))}" class="input-field !h-9 flex-1 min-w-[180px] text-xs">
+              <button type="button" onclick="AdminAttendanceManager.navigate('absences', { teacherUid: '', className: '' })" class="btn btn-sm !h-9 px-3 bg-rose-600 hover:bg-rose-700 text-white shrink-0">
+                <i class="fa-solid fa-user-xmark text-[11px]"></i>
+                <span>${escapeHtml(AttI18n.t('viewAbsencesBtn'))}</span>
+              </button>
+            </div>
+            ${list.length === 0
+              ? `<p class="text-center text-slate-400 py-10">${escapeHtml(AttI18n.t('noDataLabel'))}</p>`
+              : `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${list.map((t) => `
+                  <button type="button" onclick="AdminAttendanceManager.navigate('teacherClasses', { teacherUid: '${escapeHtml(t.uid)}' })" class="text-start p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-sm transition cursor-pointer space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="font-extrabold text-slate-900 dark:text-white text-sm truncate" dir="auto">${escapeHtml(t.teacherName)}</div>
+                        ${t.teachingSubject ? `<span class="inline-block mt-1 font-ar px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">${escapeHtml(t.teachingSubject)}</span>` : ''}
+                      </div>
+                      <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-bold num-tabular shrink-0">${t.lastTakenAt ? escapeHtml(this.formatTime(t.lastTakenAt)) : '—'}</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                      ${t.classes.slice(0, 5).map((c) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-bold" dir="auto">${escapeHtml(c.name)}</span>`).join('')}
+                      ${t.classes.length > 5 ? `<span class="px-1.5 py-0.5 text-[10px] font-bold text-slate-400">+${t.classes.length - 5}</span>` : ''}
+                    </div>
+                    <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 num-tabular">
+                      <span><i class="fa-regular fa-clock mr-1"></i>${t.lastTakenAt ? escapeHtml(this.formatDateTime(t.lastTakenAt)) : '—'}</span>
+                      <span><b class="text-slate-700 dark:text-slate-200">${t.totalSessions}</b> · <b class="text-rose-600 dark:text-rose-400">${t.totalAbsences}</b></span>
+                    </div>
+                  </button>
+                `).join('')}</div>`}
+          `;
+          return;
+        }
+
+        if (this.view === 'teacherClasses') {
+          const teacher = this.teacherSummaries.find((t) => t.uid === this.selectedTeacherUid);
+          if (!teacher) {
+            this.view = 'teachers';
+            this.render();
+            return;
+          }
+          if (titleEl) titleEl.innerText = teacher.teacherName;
+          if (subEl) subEl.innerText = `${teacher.teachingSubject || ''} · ${teacher.classes.length} ${AttI18n.t('classesBtnLabel')}`.replace(/^ · /, '');
+          const takenClasses = teacher.classes.filter((c) => c.sessionsCount > 0);
+          body.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+              <div class="text-[11px] text-slate-500 dark:text-slate-400 num-tabular">
+                ${takenClasses.length} / ${teacher.classes.length} ${escapeHtml(AttI18n.t('classesBtnLabel'))} · ${teacher.totalSessions} ${escapeHtml(AttI18n.t('sessionsCountShort'))}
+              </div>
+              <button type="button" onclick="AdminAttendanceManager.navigate('absences', { teacherUid: '${escapeHtml(teacher.uid)}', className: '' })" class="btn btn-sm !h-8 px-3 bg-rose-600 hover:bg-rose-700 text-white">
+                <i class="fa-solid fa-user-xmark text-[11px]"></i>
+                <span>${escapeHtml(AttI18n.t('viewAbsencesBtn'))} (${teacher.totalAbsences})</span>
+              </button>
+            </div>
+            ${takenClasses.length === 0
+              ? `<p class="text-center text-slate-400 py-10">${escapeHtml(AttI18n.t('noDataLabel'))}</p>`
+              : `<div class="space-y-2.5">${takenClasses.map((c) => `
+                  <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] flex flex-wrap items-center justify-between gap-2.5">
+                    <div class="min-w-0 space-y-1">
+                      <div class="font-extrabold text-sm text-slate-900 dark:text-white" dir="auto">${escapeHtml(c.name)}</div>
+                      <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 num-tabular">
+                        <span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-bold"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(this.formatDateTime(c.lastTakenAt))}</span>
+                        <span>${c.sessionsCount} ${escapeHtml(AttI18n.t('sessionsCountShort'))}</span>
+                        <span class="text-emerald-600 font-bold">${c.presenceRate}%</span>
+                      </div>
+                    </div>
+                    <button type="button" onclick="AdminAttendanceManager.navigate('absences', { teacherUid: '${escapeHtml(teacher.uid)}', className: '${escapeHtml(c.name)}' })" class="btn btn-sm !h-8 px-3 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white dark:bg-rose-950/50 dark:hover:bg-rose-600 dark:text-rose-300 transition">
+                      <i class="fa-solid fa-eye text-[11px]"></i>
+                      <span>${escapeHtml(AttI18n.t('viewAbsencesBtn'))} (${c.absentMarks})</span>
+                    </button>
+                  </div>
+                `).join('')}</div>`}
+          `;
+          return;
+        }
+
+        if (this.view === 'absences') {
+          const scopeTeacher = this.teacherSummaries.find((t) => t.uid === this.selectedTeacherUid) || null;
+          if (titleEl) titleEl.innerText = AttI18n.t('viewAbsencesBtn');
+          if (subEl) subEl.innerText = scopeTeacher ? scopeTeacher.teacherName : AttI18n.t('allTeachersLabel');
+
+          const classSet = new Set();
+          for (const t of (scopeTeacher ? [scopeTeacher] : this.teacherSummaries)) {
+            for (const c of t.classes) {
+              if (c.sessionsCount > 0) classSet.add(c.name);
+            }
+          }
+          const classOptions = [...classSet].sort((a, b) => a.localeCompare(b));
+          const rows = AdminAttendanceEngine.buildAbsencesList(this.teacherSummaries, this.justificationsMap, {
+            teacherUid: this.selectedTeacherUid,
+            className: this.selectedClassName,
+            status: this.selectedStatus,
+            studentSearch: this.studentSearch,
+          });
+
+          body.innerHTML = `
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <select onchange="AdminAttendanceManager.selectedClassName = this.value; AdminAttendanceManager.render();" class="input-field !h-9 text-xs font-semibold" dir="auto">
+                <option value="">${escapeHtml(AttI18n.t('allClassesOpt'))}</option>
+                ${classOptions.map((cn) => `<option value="${escapeHtml(cn)}" ${this.selectedClassName === cn ? 'selected' : ''}>${escapeHtml(cn)}</option>`).join('')}
+              </select>
+              <select onchange="AdminAttendanceManager.selectedStatus = this.value; AdminAttendanceManager.render();" class="input-field !h-9 text-xs font-semibold">
+                <option value="all" ${this.selectedStatus === 'all' ? 'selected' : ''}>${escapeHtml(AttI18n.t('allStatusOpt'))}</option>
+                <option value="unjustified" ${this.selectedStatus === 'unjustified' ? 'selected' : ''}>${escapeHtml(AttI18n.t('unjustifiedLabel'))}</option>
+                <option value="justified" ${this.selectedStatus === 'justified' ? 'selected' : ''}>${escapeHtml(AttI18n.t('justifiedLabel'))}</option>
+              </select>
+              <input type="search" value="${escapeHtml(this.studentSearch)}" oninput="AdminAttendanceManager.studentSearch = this.value; AdminAttendanceManager.render();" placeholder="${escapeHtml(AttI18n.t('searchStudentPlaceholder'))}" class="input-field !h-9 text-xs" dir="auto">
+            </div>
+            <div class="text-[11px] font-bold text-slate-500 dark:text-slate-400 num-tabular">${rows.length} ${escapeHtml(AttI18n.t('absencesCountLabel'))}</div>
+            ${rows.length === 0
+              ? `<p class="text-center text-slate-400 py-10">${escapeHtml(AttI18n.t('noDataLabel'))}</p>`
+              : `<div class="space-y-2">${rows.map((r) => this.renderAbsenceRow(r, true)).join('')}</div>`}
+          `;
+          return;
+        }
+
+        if (this.view === 'studentHistory' && this.selectedStudent) {
+          const hist = AdminAttendanceEngine.buildStudentAbsenceHistory(
+            this.getAllAbsences(),
+            this.selectedStudent.studentName,
+            this.selectedStudent.className
+          );
+          if (titleEl) titleEl.innerText = hist.studentName;
+          if (subEl) subEl.innerText = `${hist.className} · ${AttI18n.t('studentAbsHistoryTitle')}`;
+          body.innerHTML = `
+            <div class="grid grid-cols-3 gap-2 text-center num-tabular">
+              <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800">
+                <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(AttI18n.t('totalLabel'))}</div>
+                <div class="text-lg font-black text-slate-900 dark:text-white">${hist.total}</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/50">
+                <div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">${escapeHtml(AttI18n.t('justifiedLabel'))}</div>
+                <div class="text-lg font-black text-emerald-700 dark:text-emerald-300">${hist.justified}</div>
+              </div>
+              <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50">
+                <div class="text-[10px] font-bold text-rose-700 dark:text-rose-300">${escapeHtml(AttI18n.t('unjustifiedLabel'))}</div>
+                <div class="text-lg font-black text-rose-700 dark:text-rose-300">${hist.unjustified}</div>
+              </div>
+            </div>
+            ${hist.records.length === 0
+              ? `<p class="text-center text-slate-400 py-10">${escapeHtml(AttI18n.t('noDataLabel'))}</p>`
+              : `<div class="space-y-2">${hist.records.map((r) => this.renderAbsenceRow(r, false)).join('')}</div>`}
+          `;
+        }
+      },
+    };
+
+    function openAdminAttendanceModal() {
+      AdminAttendanceManager.open('teachers');
+    }
+
+    function closeAdminAttendanceModal() {
+      AdminAttendanceManager.close();
+    }
+
     const SchoolAnalyticsManager = {
       scope: 'class',
       selectedSubject: 'all',
@@ -5157,6 +5955,7 @@
         if (desktopBar) desktopBar.classList.add('hidden');
         document.getElementById('floatingSpeedCallWrap')?.classList.add('hidden');
         document.getElementById('onboardingAdminStatsBtn')?.classList.toggle('hidden', !FirebaseSyncManager.isAdmin);
+        document.getElementById('onboardingAdminAttendanceBtn')?.classList.toggle('hidden', !FirebaseSyncManager.isAdmin);
         const badge = document.getElementById('sessionRecordedBadge');
         if (badge) badge.classList.add('hidden');
         return;
@@ -6399,6 +7198,7 @@
         this.requests = [];
         this.bannedEmails = [];
         document.getElementById('headerAdminApprovalsBtn')?.classList.add('hidden');
+        document.getElementById('headerAdminAttendanceBtn')?.classList.add('hidden');
       },
 
       renderSubjectGrid() {
@@ -6836,6 +7636,7 @@
 
       startAdminWatcher() {
         document.getElementById('headerAdminApprovalsBtn')?.classList.remove('hidden');
+        document.getElementById('headerAdminAttendanceBtn')?.classList.remove('hidden');
         document.getElementById('accessTabBtn_banned')?.classList.toggle('hidden', !FirebaseSyncManager.isSuperAdmin);
         if (!FirebaseSyncManager.firestore) return;
         if (!this.adminUnsub) {
@@ -9379,6 +10180,29 @@
           connectedAsLabel: 'Connecté : {account}',
           sessionVerifyTimeoutError: 'Connexion Cloud lente ou indisponible. Vérifiez votre réseau et réessayez.',
           noAccessRequests: 'Aucune demande d\'accès pour le moment.',
+          adminAttNavBtn: 'Présences',
+          adminAttBtnTitle: 'Présences des enseignants',
+          adminAttSubtitle: 'Suivi des appels, absences et justificatifs',
+          searchTeacherPlaceholder: 'Rechercher un enseignant ou classe...',
+          searchStudentPlaceholder: 'Rechercher un élève...',
+          viewAbsencesBtn: 'Voir les absences',
+          allTeachersLabel: 'Tous les enseignants',
+          allClassesOpt: 'Toutes les classes',
+          allStatusOpt: 'Tous les statuts',
+          justifiedLabel: 'Justifié',
+          unjustifiedLabel: 'Non justifié',
+          uploadJustifBtn: 'Justificatif',
+          replaceJustifBtn: 'Remplacer',
+          downloadLabel: 'Télécharger',
+          deleteBtnLabel: 'Supprimer',
+          studentAbsHistoryTitle: 'Historique complet des absences',
+          sessionsCountShort: 'séance(s)',
+          absencesCountLabel: 'absence(s)',
+          totalLabel: 'Total',
+          noDataLabel: 'Aucune donnée enregistrée.',
+          justifSavedToast: 'Justificatif enregistré !',
+          justifInvalidFileError: 'Format invalide. Utilisez un fichier PDF ou image.',
+          justifPdfTooLargeError: 'Fichier trop volumineux (max ~550 Ko pour PDF).',
           statusApprovedBadge: 'Approuvé',
           statusRejectedBadge: 'Refusé',
           statusPendingBadge: 'En attente',
@@ -9795,6 +10619,29 @@
           connectedAsLabel: 'Signed in: {account}',
           sessionVerifyTimeoutError: 'Cloud connection timed out. Check your network and retry.',
           noAccessRequests: 'No access requests yet.',
+          adminAttNavBtn: 'Attendance',
+          adminAttBtnTitle: 'Teacher Attendance',
+          adminAttSubtitle: 'Track calls, absences and justifications',
+          searchTeacherPlaceholder: 'Search teacher or class...',
+          searchStudentPlaceholder: 'Search student...',
+          viewAbsencesBtn: 'View absences',
+          allTeachersLabel: 'All teachers',
+          allClassesOpt: 'All classes',
+          allStatusOpt: 'All statuses',
+          justifiedLabel: 'Justified',
+          unjustifiedLabel: 'Unjustified',
+          uploadJustifBtn: 'Upload file',
+          replaceJustifBtn: 'Replace',
+          downloadLabel: 'Download',
+          deleteBtnLabel: 'Delete',
+          studentAbsHistoryTitle: 'Full absence history',
+          sessionsCountShort: 'session(s)',
+          absencesCountLabel: 'absence(s)',
+          totalLabel: 'Total',
+          noDataLabel: 'No data recorded.',
+          justifSavedToast: 'Justification saved!',
+          justifInvalidFileError: 'Invalid format. Please upload a PDF or image file.',
+          justifPdfTooLargeError: 'File too large (max ~550 KB for PDF).',
           statusApprovedBadge: 'Approved',
           statusRejectedBadge: 'Rejected',
           statusPendingBadge: 'Pending',
@@ -10211,6 +11058,29 @@
           connectedAsLabel: 'متصل: {account}',
           sessionVerifyTimeoutError: 'تعذر الاتصال بالسحابة أو انتهت المهلة. تحقق من الشبكة وأعد المحاولة.',
           noAccessRequests: 'لا توجد طلبات صلاحية حالياً.',
+          adminAttNavBtn: 'الحضور',
+          adminAttBtnTitle: 'حضور الأساتذة',
+          adminAttSubtitle: 'متابعة المناداة والغيابات والتبريرات',
+          searchTeacherPlaceholder: 'ابحث عن أستاذ أو قسم...',
+          searchStudentPlaceholder: 'ابحث عن تلميذ...',
+          viewAbsencesBtn: 'عرض الغيابات',
+          allTeachersLabel: 'كل الأساتذة',
+          allClassesOpt: 'كل الأقسام',
+          allStatusOpt: 'كل الحالات',
+          justifiedLabel: 'مبرر',
+          unjustifiedLabel: 'غير مبرر',
+          uploadJustifBtn: 'رفع تبرير',
+          replaceJustifBtn: 'استبدال',
+          downloadLabel: 'تحميل',
+          deleteBtnLabel: 'حذف',
+          studentAbsHistoryTitle: 'السجل الكامل للغيابات',
+          sessionsCountShort: 'حصة',
+          absencesCountLabel: 'غياب',
+          totalLabel: 'المجموع',
+          noDataLabel: 'لا توجد بيانات مسجلة.',
+          justifSavedToast: 'تم حفظ التبرير بنجاح!',
+          justifInvalidFileError: 'صيغة غير مدعومة. يرجى رفع ملف PDF أو صورة.',
+          justifPdfTooLargeError: 'حجم الملف كبير جداً (الحد ~550 ك.ب لملفات PDF).',
           statusApprovedBadge: 'مقبول',
           statusRejectedBadge: 'مرفوض',
           statusPendingBadge: 'قيد الانتظار',
