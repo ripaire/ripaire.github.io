@@ -716,20 +716,18 @@
 
   <!-- Mobile Bottom Navigation -->
   <aside id="mobileBottomBar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 dark:bg-[#0f172a]/95 backdrop-blur-lg border-t border-slate-200 dark:border-slate-800 px-2 py-1.5 sm:hidden shadow-[0_-4px_16px_-5px_rgba(0,0,0,0.08)]">
-    <div class="max-w-md mx-auto grid grid-cols-5 gap-1">
-      <button onclick="openMarkAllPresentConfirmModal()" class="py-1 rounded-lg text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 tap-bounce flex flex-col items-center justify-center gap-0.5">
-        <i class="fa-solid fa-check-double text-sm"></i>
-        <span class="text-[10px] font-bold" data-i18n="allPresentShortBtn">Tous Prés.</span>
+    <div class="max-w-md mx-auto grid grid-cols-4 gap-1">
+      <button onclick="scrollToClassesSection()" class="py-1 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 tap-bounce flex flex-col items-center justify-center gap-0.5">
+        <i class="fa-solid fa-layer-group text-sm"></i>
+        <span class="text-[10px] font-bold" data-i18n="classesBtnLabel">Classes</span>
       </button>
 
-      <button onclick="openImportConfirmModal()" class="py-1 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 tap-bounce flex flex-col items-center justify-center gap-0.5">
-        <i class="fa-solid fa-file-import text-sm"></i>
-        <span class="text-[10px] font-bold" data-i18n="importShortBtn">Importer</span>
-      </button>
-
-      <button onclick="openExportConfirmModal()" class="py-1 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 tap-bounce flex flex-col items-center justify-center gap-0.5">
-        <i class="fa-solid fa-file-excel text-sm text-emerald-600 dark:text-emerald-400"></i>
-        <span class="text-[10px] font-bold" data-i18n="exportShortBtn">Exporter</span>
+      <button onclick="openCrossSubjectAbsencesModal()" class="relative py-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 tap-bounce flex flex-col items-center justify-center gap-0.5">
+        <span class="relative inline-flex">
+          <i class="fa-solid fa-user-clock text-sm"></i>
+          <span id="mobileNavAbsBadge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-[16px] px-1 rounded-full bg-rose-600 text-white text-[9px] font-black inline-flex items-center justify-center num-tabular">0</span>
+        </span>
+        <span class="text-[10px] font-bold" data-i18n="absNavShortBtn">Absences</span>
       </button>
 
       <button onclick="openClassStatsModal()" class="py-1 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 tap-bounce flex flex-col items-center justify-center gap-0.5">
@@ -737,38 +735,61 @@
         <span class="text-[10px] font-bold" data-i18n="statsShortBtn">Bilan</span>
       </button>
 
-      <button onclick="openSettingsModal()" class="py-1 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 tap-bounce flex flex-col items-center justify-center gap-0.5">
-        <i class="fa-solid fa-sliders text-sm text-indigo-500"></i>
-        <span class="text-[10px] font-bold" data-i18n="settingsShortBtn">Paramètres</span>
+      <button onclick="openExportConfirmModal()" class="py-1 rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 tap-bounce flex flex-col items-center justify-center gap-0.5">
+        <i class="fa-solid fa-file-excel text-sm text-emerald-600 dark:text-emerald-400"></i>
+        <span class="text-[10px] font-bold" data-i18n="exportShortBtn">Exporter</span>
       </button>
     </div>
   </aside>
 
   <!-- Desktop Bottom Action Bar -->
   <aside id="desktopBottomBar" class="hidden sm:block max-w-3xl w-full mx-auto px-3 sm:px-5 pb-6">
-    <div class="bg-white dark:bg-[#0f172a] rounded-xl p-2.5 border border-slate-200 dark:border-slate-800 shadow-xs grid grid-cols-5 gap-2">
-      <button onclick="openMarkAllPresentConfirmModal()" class="btn btn-sm w-full bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:hover:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300">
-        <i class="fa-solid fa-check-double"></i>
-        <span class="truncate" data-i18n="allPresentBtn">Tous Présents</span>
+    <div class="bg-white dark:bg-[#0f172a] rounded-xl p-2.5 border border-slate-200 dark:border-slate-800 shadow-xs grid grid-cols-4 gap-2">
+      <button onclick="scrollToClassesSection()" class="btn btn-sm w-full bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/50 dark:hover:bg-indigo-950/80 text-indigo-700 dark:text-indigo-300">
+        <i class="fa-solid fa-layer-group"></i>
+        <span class="truncate" data-i18n="classesBtnLabel">Classes</span>
+      </button>
+      <button onclick="openCrossSubjectAbsencesModal()" class="relative btn btn-sm w-full bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-950/80 text-rose-700 dark:text-rose-300">
+        <i class="fa-solid fa-user-clock"></i>
+        <span class="truncate" data-i18n="absNavShortBtn">Absences</span>
+        <span id="desktopNavAbsBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black inline-flex items-center justify-center num-tabular">0</span>
       </button>
       <button onclick="openClassStatsModal()" class="btn btn-sm w-full bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 dark:hover:bg-amber-950/80 text-amber-700 dark:text-amber-300">
         <i class="fa-solid fa-chart-pie"></i>
         <span class="truncate" data-i18n="statsShortBtn">Bilan</span>
       </button>
-      <button onclick="openImportConfirmModal()" class="btn btn-sm w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
-        <i class="fa-solid fa-file-import"></i>
-        <span class="truncate" data-i18n="importShortBtn">Importer</span>
-      </button>
       <button onclick="openExportConfirmModal()" class="btn btn-sm w-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
         <i class="fa-solid fa-download"></i>
         <span class="truncate" data-i18n="exportPrintBtn">Exporter</span>
       </button>
-      <button onclick="openSettingsModal()" class="btn btn-sm w-full bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
-        <i class="fa-solid fa-sliders"></i>
-        <span class="truncate" data-i18n="settingsShortBtn">Paramètres</span>
-      </button>
     </div>
   </aside>
+
+  <!-- CROSS-SUBJECT UNJUSTIFIED ABSENCES ALERT MODAL (FOR TEACHERS) -->
+  <div id="teacherAbsencesAlertModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 hidden" onclick="if(event.target===this) closeCrossSubjectAbsencesModal()">
+    <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[88vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/70 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0">
+            <i class="fa-solid fa-user-clock"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white truncate" data-i18n="crossAbsModalTitle">Absences non justifiées (autres matières)</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-i18n="crossAbsModalSub">Élèves à orienter vers l'administration pour justifier leur absence</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="CrossSubjectAbsenceManager.loadAlerts(true)" class="btn btn-sm !h-8 px-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200" title="Actualiser">
+            <i id="crossAbsRefreshIcon" class="fa-solid fa-rotate text-[11px]"></i>
+          </button>
+          <button type="button" onclick="closeCrossSubjectAbsencesModal()" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-white dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+      <div id="teacherAbsencesAlertBody" class="p-4 overflow-y-auto flex-1 space-y-2.5 text-xs"></div>
+    </div>
+  </div>
   </div> <!-- End #authenticatedAppShell -->
 
   <!-- Hidden Global File Inputs -->
@@ -2745,7 +2766,14 @@
         if (st) this.ensureClassSessionInitialized(st.class_id, date);
         if (!this.cache.attendance[date]) this.cache.attendance[date] = {};
         this.cache.attendance[date][studentId] = status;
-        if (st) this.stampClassAttendanceMeta(st.class_id, date);
+        if (st) {
+          this.stampClassAttendanceMeta(st.class_id, date);
+          const cls = this.cache.classes.find(c => c.id === st.class_id);
+          const takenAt = this.cache.attendanceMeta?.[date]?.[st.class_id]?.takenAt || new Date().toISOString();
+          if (typeof CrossSubjectAbsenceManager !== 'undefined') {
+            CrossSubjectAbsenceManager.syncMark(st, cls, date, status, takenAt);
+          }
+        }
         this.save();
       }
 
@@ -3006,7 +3034,7 @@
         });
       }
       if (currentFilter !== 'all') {
-        students = students.filter(s => (attendanceMap[s.id] || 'present') === currentFilter);
+        students = students.filter(s => attendanceMap[s.id] === currentFilter);
       }
       return students;
     }
@@ -3114,7 +3142,7 @@
 
       const s = students[speedCallIndex];
       const attMap = db.getAttendance(currentDate);
-      const st = attMap[s.id] || 'present';
+      const st = attMap[s.id] || '';
 
       const pct = Math.round(((speedCallIndex + 1) / students.length) * 100);
       document.getElementById('speedCallProgressBar').style.width = `${pct}%`;
@@ -3124,9 +3152,12 @@
       if (st === 'present') {
         badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300';
         badge.innerText = AttI18n.t('speedCallCurrentPresent');
-      } else {
+      } else if (st === 'absent') {
         badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300';
         badge.innerText = AttI18n.t('speedCallCurrentAbsent');
+      } else {
+        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+        badge.innerText = '—';
       }
 
       document.getElementById('speedCallStudentNum').innerText = s.num;
@@ -4912,6 +4943,9 @@
           };
           await FirebaseSyncManager.firestore.collection('absence_justifications').doc(docId).set(payload);
           this.justificationsMap.set(docId, { ...payload, updatedAt: new Date().toISOString() });
+          if (typeof CrossSubjectAbsenceManager !== 'undefined') {
+            CrossSubjectAbsenceManager.syncFromJustification(record, nextStatus);
+          }
           showToast(AttI18n.t('justifSavedToast'));
         } catch (err) {
           console.error('saveJustification error:', err);
@@ -5272,6 +5306,310 @@
 
     function closeAdminAttendanceModal() {
       AdminAttendanceManager.close();
+    }
+
+    // === CROSS_ABSENCE_ENGINE_START ===
+    const CrossSubjectAbsenceEngine = {
+      clean(v) {
+        return String(v || '').replace(/\s+/g, ' ').trim();
+      },
+
+      hashShort(str) {
+        let h = 2166136261;
+        const s = String(str || '');
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(36);
+      },
+
+      makeClassKey(name) {
+        const cleaned = this.clean(name).toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, '_')
+          .replace(/^_+|_+$/g, '');
+        return (cleaned || 'class').slice(0, 160);
+      },
+
+      makeStudentKey(name) {
+        const cleaned = this.clean(name).toLowerCase()
+          .replace(/[^\p{L}\p{N}]+/gu, '_')
+          .replace(/^_+|_+$/g, '');
+        return (cleaned || 'student').slice(0, 160);
+      },
+
+      makeDocId(teacherUid, date, classKey, studentKey) {
+        const uid = String(teacherUid || 't').replace(/[^a-zA-Z0-9_-]/g, '_');
+        const dt = String(date || '0000-00-00').replace(/[^0-9-]/g, '');
+        const raw = `${uid}__${dt}__${classKey}__${studentKey}`;
+        if (raw.length <= 128) return raw;
+        const hash = this.hashShort(raw);
+        return `${uid.slice(0, 28)}__${dt}__${hash}__${studentKey.slice(0, 40)}`.slice(0, 128);
+      },
+
+      formatTime(takenAt) {
+        const raw = String(takenAt || '').trim();
+        if (!raw) return '';
+        const d = new Date(raw);
+        if (Number.isNaN(d.getTime())) {
+          const m = raw.match(/(\d{1,2}:\d{2})/);
+          return m ? m[1] : '';
+        }
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      },
+
+      filterRelevantAlerts(alerts, opts = {}) {
+        const currentUid = String(opts.currentUid || '');
+        const includeOwn = Boolean(opts.includeOwn);
+        const classKeysRaw = opts.classKeys;
+        const classKeySet = classKeysRaw
+          ? new Set(Array.isArray(classKeysRaw) ? classKeysRaw : Array.from(classKeysRaw))
+          : null;
+
+        return (Array.isArray(alerts) ? alerts : [])
+          .filter((a) => {
+            if (!a || a.justified !== false) return false;
+            if (!includeOwn && currentUid && String(a.teacherUid || '') === currentUid) return false;
+            if (classKeySet && classKeySet.size > 0 && !classKeySet.has(String(a.classKey || ''))) return false;
+            return true;
+          })
+          .sort((a, b) => {
+            const dc = String(b.date || '').localeCompare(String(a.date || ''));
+            if (dc !== 0) return dc;
+            const tc = String(b.takenAt || '').localeCompare(String(a.takenAt || ''));
+            if (tc !== 0) return tc;
+            return String(a.studentName || '').localeCompare(String(b.studentName || ''));
+          });
+      },
+
+      findAlertsForStudent(alerts, className, studentName) {
+        const ck = this.makeClassKey(className);
+        const sk = this.makeStudentKey(studentName);
+        return (Array.isArray(alerts) ? alerts : [])
+          .filter((a) => a && a.justified === false && a.classKey === ck && a.studentKey === sk)
+          .sort((a, b) => {
+            const dc = String(b.date || '').localeCompare(String(a.date || ''));
+            if (dc !== 0) return dc;
+            return String(b.takenAt || '').localeCompare(String(a.takenAt || ''));
+          });
+      }
+    };
+    // === CROSS_ABSENCE_ENGINE_END ===
+
+    const CrossSubjectAbsenceManager = {
+      alerts: [],
+      loading: false,
+      loadedAt: 0,
+
+      getTeacherClassKeys() {
+        return db.getClasses()
+          .map((c) => CrossSubjectAbsenceEngine.makeClassKey(c.name))
+          .filter(Boolean);
+      },
+
+      async syncMark(student, cls, date, status, takenAt) {
+        try {
+          const fs = FirebaseSyncManager.firestore;
+          const user = FirebaseSyncManager.user;
+          if (!fs || !user || !student || !cls || !/^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))) return;
+
+          const className = CrossSubjectAbsenceEngine.clean(cls.name).slice(0, 160);
+          const studentName = CrossSubjectAbsenceEngine.clean(student.name).slice(0, 160);
+          const classKey = CrossSubjectAbsenceEngine.makeClassKey(className);
+          const studentKey = CrossSubjectAbsenceEngine.makeStudentKey(studentName);
+          const docId = CrossSubjectAbsenceEngine.makeDocId(user.uid, date, classKey, studentKey);
+          const ref = fs.collection('unjustified_absences').doc(docId);
+
+          if (status === 'absent') {
+            const cachedAccess = (typeof AccessApprovalManager !== 'undefined') ? AccessApprovalManager.readCache(user.uid) : null;
+            const payload = {
+              docId,
+              teacherUid: String(user.uid).slice(0, 128),
+              teacherName: String(user.displayName || user.email || '').slice(0, 120),
+              teachingSubject: String(cachedAccess?.teachingSubject || '').slice(0, 120),
+              classKey,
+              className,
+              studentKey,
+              studentName,
+              date: String(date),
+              takenAt: String(takenAt || new Date().toISOString()).slice(0, 64),
+              justified: false,
+              updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+            };
+            await ref.set(payload);
+          } else {
+            await ref.delete().catch(() => {});
+          }
+        } catch (err) {
+          console.warn('CrossSubjectAbsenceManager.syncMark warning:', err);
+        }
+      },
+
+      async syncFromJustification(record, nextStatus) {
+        try {
+          const fs = FirebaseSyncManager.firestore;
+          if (!fs || !record || !record.teacherUid || !/^\d{4}-\d{2}-\d{2}$/.test(String(record.date || ''))) return;
+
+          const className = CrossSubjectAbsenceEngine.clean(record.className).slice(0, 160);
+          const studentName = CrossSubjectAbsenceEngine.clean(record.studentName).slice(0, 160);
+          const classKey = CrossSubjectAbsenceEngine.makeClassKey(className);
+          const studentKey = CrossSubjectAbsenceEngine.makeStudentKey(studentName);
+          const docId = CrossSubjectAbsenceEngine.makeDocId(record.teacherUid, record.date, classKey, studentKey);
+          const isJustified = nextStatus === 'justified';
+          const ref = fs.collection('unjustified_absences').doc(docId);
+
+          const payload = {
+            docId,
+            teacherUid: String(record.teacherUid || '').slice(0, 128),
+            teacherName: String(record.teacherName || '').slice(0, 120),
+            teachingSubject: String(record.teachingSubject || '').slice(0, 120),
+            classKey,
+            className,
+            studentKey,
+            studentName,
+            date: String(record.date),
+            takenAt: String(record.takenAt || '').slice(0, 64),
+            justified: isJustified,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+          };
+          await ref.set(payload);
+
+          if (isJustified) {
+            this.alerts = this.alerts.filter((a) => a.docId !== docId);
+          } else {
+            const exists = this.alerts.some((a) => a.docId === docId);
+            if (!exists && String(record.teacherUid) !== String(FirebaseSyncManager.user?.uid || '')) {
+              this.alerts.unshift({ ...payload, updatedAt: new Date().toISOString() });
+            }
+          }
+          this.updateNavBadges();
+          this.renderModal();
+        } catch (err) {
+          console.warn('CrossSubjectAbsenceManager.syncFromJustification warning:', err);
+        }
+      },
+
+      async loadAlerts(force = false) {
+        const fs = FirebaseSyncManager.firestore;
+        const user = FirebaseSyncManager.user;
+        if (!fs || !user || !navigator.onLine) return;
+
+        const now = Date.now();
+        if (!force && this.loadedAt && (now - this.loadedAt < 30000)) {
+          this.updateNavBadges();
+          this.renderModal();
+          return;
+        }
+        if (this.loading) return;
+
+        this.loading = true;
+        const icon = document.getElementById('crossAbsRefreshIcon');
+        if (icon) icon.classList.add('fa-spin');
+        try {
+          const snap = await fs.collection('unjustified_absences')
+            .where('justified', '==', false)
+            .limit(300)
+            .get();
+          const raw = snap.docs.map((d) => ({ docId: d.id, ...(d.data() || {}) }));
+          this.alerts = CrossSubjectAbsenceEngine.filterRelevantAlerts(raw, {
+            currentUid: user.uid,
+            classKeys: this.getTeacherClassKeys(),
+          });
+          this.loadedAt = Date.now();
+          this.updateNavBadges();
+          this.renderModal();
+          if (typeof renderApp === 'function') renderApp();
+        } catch (err) {
+          console.warn('CrossSubjectAbsenceManager.loadAlerts warning:', err);
+        } finally {
+          this.loading = false;
+          if (icon) icon.classList.remove('fa-spin');
+        }
+      },
+
+      updateNavBadges() {
+        const count = this.alerts.length;
+        ['mobileNavAbsBadge', 'desktopNavAbsBadge'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          if (count > 0) {
+            el.innerText = count > 99 ? '99+' : String(count);
+            el.classList.remove('hidden');
+          } else {
+            el.innerText = '0';
+            el.classList.add('hidden');
+          }
+        });
+      },
+
+      getStudentFlag(cls, student) {
+        if (!cls || !student || !this.alerts.length) return null;
+        const matches = CrossSubjectAbsenceEngine.findAlertsForStudent(this.alerts, cls.name, student.name);
+        return matches.length > 0 ? matches[0] : null;
+      },
+
+      renderModal() {
+        const body = document.getElementById('teacherAbsencesAlertBody');
+        if (!body) return;
+        if (this.loading && this.alerts.length === 0) {
+          body.innerHTML = `<div class="py-10 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin text-lg mb-2 block"></i>${escapeHtml(AttI18n.t('verifyingSession'))}</div>`;
+          return;
+        }
+        if (this.alerts.length === 0) {
+          body.innerHTML = `
+            <div class="py-10 text-center space-y-2 text-slate-400">
+              <i class="fa-solid fa-circle-check text-2xl text-emerald-500"></i>
+              <p class="text-xs font-bold text-slate-600 dark:text-slate-300">${escapeHtml(AttI18n.t('noCrossAbsLabel'))}</p>
+            </div>
+          `;
+          return;
+        }
+        body.innerHTML = this.alerts.map((a) => {
+          const time = CrossSubjectAbsenceEngine.formatTime(a.takenAt);
+          const subjectOrTeacher = [a.teachingSubject, a.teacherName].filter(Boolean).join(' · ');
+          return `
+            <div class="p-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50/40 dark:bg-rose-950/20 flex items-start justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-extrabold text-sm text-slate-900 dark:text-white font-ar" dir="rtl">${escapeHtml(a.studentName)}</span>
+                  <span class="px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">${escapeHtml(a.className)}</span>
+                </div>
+                <div class="flex items-center gap-2 flex-wrap text-[11px] text-slate-600 dark:text-slate-300">
+                  <span class="inline-flex items-center gap-1"><i class="fa-solid fa-chalkboard-user text-rose-500 text-[10px]"></i>${escapeHtml(subjectOrTeacher || '—')}</span>
+                  <span class="inline-flex items-center gap-1 num-tabular"><i class="fa-regular fa-calendar text-slate-400 text-[10px]"></i>${escapeHtml(a.date || '')}</span>
+                  ${time ? `<span class="inline-flex items-center gap-1 num-tabular font-bold text-rose-700 dark:text-rose-400"><i class="fa-regular fa-clock text-[10px]"></i>${escapeHtml(time)}</span>` : ''}
+                </div>
+              </div>
+              <span class="px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-extrabold shrink-0">${escapeHtml(AttI18n.t('unjustifiedLabel'))}</span>
+            </div>
+          `;
+        }).join('');
+      }
+    };
+
+    function scrollToClassesSection() {
+      const el = document.getElementById('classTabsContainer');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el.classList.add('ring-2', 'ring-indigo-400');
+        setTimeout(() => el.classList.remove('ring-2', 'ring-indigo-400'), 900);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function openCrossSubjectAbsencesModal() {
+      const modal = document.getElementById('teacherAbsencesAlertModal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      CrossSubjectAbsenceManager.renderModal();
+      CrossSubjectAbsenceManager.loadAlerts(true);
+    }
+
+    function closeCrossSubjectAbsencesModal() {
+      document.getElementById('teacherAbsencesAlertModal')?.classList.add('hidden');
     }
 
     const SchoolAnalyticsManager = {
@@ -6049,15 +6387,16 @@
 
       datesInRange.forEach(dt => {
         const map = allAtt[dt] || {};
-        const status = map[student.id] || 'present';
+        const status = map[student.id];
         if (status === 'present') presentDates++;
-        else {
+        else if (status === 'absent') {
           absentDates++;
           absenceDatesArray.push(dt);
         }
       });
 
-      const rate = totalDates > 0 ? Math.round((presentDates / totalDates) * 100) : 100;
+      const markedDates = presentDates + absentDates;
+      const rate = markedDates > 0 ? Math.round((presentDates / markedDates) * 100) : 0;
       document.getElementById('profileAttendanceRate').innerText = `${rate}%`;
       document.getElementById('profileAbsentCount').innerText = absentDates;
 
@@ -6184,6 +6523,7 @@
 
       renderClassTabs();
 
+      const currentClassObj = classes.find(c => c.id === currentClass) || null;
       const students = db.getStudents(currentClass);
       const attendanceMap = db.getAttendance(currentDate);
       const allNotes = db.cache.notes;
@@ -6249,6 +6589,21 @@
           ? `<span class="px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold shrink-0 num-tabular" title="${escapeHtml(AttI18n.t('studentRemovedTitle'))}">${escapeHtml(AttI18n.t('studentRemovedBadge', { days: removedDaysLeft }))}</span>`
           : '';
 
+        const crossAlert = (typeof CrossSubjectAbsenceManager !== 'undefined')
+          ? CrossSubjectAbsenceManager.getStudentFlag(currentClassObj, s)
+          : null;
+        const crossAlertTime = crossAlert ? CrossSubjectAbsenceEngine.formatTime(crossAlert.takenAt) : '';
+        const crossAlertWho = crossAlert ? (crossAlert.teachingSubject || crossAlert.teacherName || '') : '';
+        const crossAlertTitle = crossAlert
+          ? `${AttI18n.t('crossAbsCardFlag')}${crossAlertWho ? ' · ' + crossAlertWho : ''}${crossAlert.date ? ' · ' + crossAlert.date : ''}${crossAlertTime ? ' ' + crossAlertTime : ''}`
+          : '';
+        const crossBadgeCompactHtml = crossAlert
+          ? `<span class="px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[9px] font-extrabold shrink-0 num-tabular" title="${escapeHtml(crossAlertTitle)}"><i class="fa-solid fa-user-clock"></i>${crossAlertTime ? ' ' + escapeHtml(crossAlertTime) : ''}</span>`
+          : '';
+        const crossBadgeFullHtml = crossAlert
+          ? `<span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold shrink-0 num-tabular" title="${escapeHtml(crossAlertTitle)}"><i class="fa-solid fa-user-clock text-[9px]"></i>${escapeHtml(AttI18n.t('crossAbsCardFlag'))}${crossAlertWho ? ' · ' + escapeHtml(crossAlertWho) : ''}${crossAlertTime ? ' · ' + escapeHtml(crossAlertTime) : ''}</span>`
+          : '';
+
         if (isCompact) {
           return `
             <div class="bg-white dark:bg-[#0f172a] rounded-xl px-2.5 py-2 border transition-all ${
@@ -6264,6 +6619,7 @@
                   <span class="w-6 h-6 rounded-md ${isPresent ? 'bg-emerald-600 text-white' : isAbsent ? 'bg-rose-600 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'} font-black text-[11px] flex items-center justify-center shrink-0 num-tabular">${s.num}</span>
                   <span class="font-bold text-xs text-slate-900 dark:text-white font-ar truncate" dir="rtl">${escapeHtml(s.name)}</span>
                   ${removedBadgeHtml}
+                  ${crossBadgeCompactHtml}
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -6298,6 +6654,7 @@
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <h3 class="font-extrabold text-sm text-slate-900 dark:text-white font-ar leading-tight truncate" dir="rtl">${escapeHtml(s.name)}</h3>
                       ${removedBadgeHtml}
+                      ${crossBadgeFullHtml}
                     </div>
                     <div class="flex items-center flex-wrap gap-1.5 text-[10px] text-slate-400 mt-0.5">
                       ${metaText ? `<span>${escapeHtml(metaText)}</span>` : ''}
@@ -6887,7 +7244,8 @@
         this.attachRealtimeListener(user);
         Promise.allSettled([
           this.syncOnLogin(user),
-          typeof MasterRosterManager !== 'undefined' ? MasterRosterManager.initForUser(user, access) : Promise.resolve()
+          typeof MasterRosterManager !== 'undefined' ? MasterRosterManager.initForUser(user, access) : Promise.resolve(),
+          typeof CrossSubjectAbsenceManager !== 'undefined' ? CrossSubjectAbsenceManager.loadAlerts(false) : Promise.resolve()
         ]).then(() => {
           if (this.user?.uid === user.uid && this.isSessionActive) {
             renderApp();
@@ -9892,7 +10250,7 @@
 
       fuzzyMatchStudentId(name, num) {
         if (!currentClass) return '';
-        const students = db.getStudents(currentClass);
+      const students = db.getStudents(currentClass);
         const norm = this.normalizeMatchText(name);
         if (!norm || norm === '—') {
           if (num !== null && num !== undefined && num !== '') {
@@ -10345,6 +10703,11 @@
           exportShortBtn: 'Exporter',
           exportPrintBtn: 'Exporter / Imprimer',
           statsShortBtn: 'Bilan',
+          absNavShortBtn: 'Absences',
+          crossAbsModalTitle: 'Absences non justifiées (autres matières)',
+          crossAbsModalSub: 'Élèves à orienter vers l\'administration pour justifier leur absence',
+          crossAbsCardFlag: 'Absent non justifié',
+          noCrossAbsLabel: 'Aucune absence non justifiée dans vos classes',
           cardPresentBtn: 'Présent',
           cardAbsentBtn: 'Absent',
           cardBonusBtn: '+ Bonus',
@@ -10786,6 +11149,11 @@
           exportShortBtn: 'Export',
           exportPrintBtn: 'Export / Print',
           statsShortBtn: 'Analytics',
+          absNavShortBtn: 'Absences',
+          crossAbsModalTitle: 'Unjustified Absences (Other Subjects)',
+          crossAbsModalSub: 'Students to direct to administration to justify their absence',
+          crossAbsCardFlag: 'Unjustified absent',
+          noCrossAbsLabel: 'No unjustified absences in your classes',
           cardPresentBtn: 'Present',
           cardAbsentBtn: 'Absent',
           cardBonusBtn: '+ Bonus',
@@ -11227,6 +11595,11 @@
           exportShortBtn: 'تصدير',
           exportPrintBtn: 'تصدير / طباعة',
           statsShortBtn: 'الإحصائيات',
+          absNavShortBtn: 'الغيابات',
+          crossAbsModalTitle: 'غيابات غير مبررة (مواد أخرى)',
+          crossAbsModalSub: 'التلاميذ الواجب توجيههم للإدارة لتبرير غيابهم',
+          crossAbsCardFlag: 'غائب غير مبرر',
+          noCrossAbsLabel: 'لا توجد غيابات غير مبررة في أقسامك',
           cardPresentBtn: 'حاضر',
           cardAbsentBtn: 'غائب',
           cardBonusBtn: '+ مكافأة',
