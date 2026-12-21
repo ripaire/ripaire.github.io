@@ -942,8 +942,8 @@
           </div>
         </section>
 
-        <!-- SECTION: IDENTITÉ DE L'ÉTABLISSEMENT -->
-        <section class="py-3.5 space-y-2.5">
+        <!-- SECTION: IDENTITÉ DE L'ÉTABLISSEMENT (SuperAdmin uniquement) -->
+        <section id="settingsSchoolIdentitySection" class="hidden py-3.5 space-y-2.5">
           <h3 class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5">
             <i class="fa-solid fa-school"></i>
             <span data-i18n="settingsSchoolTitle">Identité de l'Établissement</span>
@@ -2252,12 +2252,21 @@
         <div id="profileModalAvatar" class="w-12 h-12 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-black text-base shrink-0 overflow-hidden">U</div>
         <div class="min-w-0 flex-1">
           <p id="profileModalName" class="text-sm font-extrabold text-slate-900 dark:text-white truncate">Utilisateur</p>
+          <p id="profileModalOfficialId" class="hidden text-[10px] font-bold text-indigo-600 dark:text-indigo-400 font-ar truncate"></p>
           <p id="profileModalEmail" class="text-[11px] text-slate-500 dark:text-slate-400 truncate"></p>
           <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
             <span id="profileModalRoleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">Enseignant</span>
             <span id="profileModalSubjectBadge" class="hidden font-ar text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300"></span>
           </div>
         </div>
+      </div>
+
+      <!-- Personal Profile Display Name (local display only; official roster name remains identifier) -->
+      <div class="flex items-center gap-1.5">
+        <input type="text" id="profilePersonalNameInput" maxlength="80" placeholder="Nom affiché (personnel)..." data-i18n-placeholder="personalNamePlaceholder" class="input-field !h-8 flex-1 text-[11px] font-bold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+        <button type="button" onclick="savePersonalProfileAlias()" class="btn btn-sm !h-8 px-2.5 bg-indigo-600 hover:bg-indigo-700 text-white shrink-0" title="Enregistrer">
+          <i class="fa-solid fa-check text-[10px]"></i>
+        </button>
       </div>
 
       <div class="space-y-2">
@@ -3613,11 +3622,31 @@
       showToast('Dates des trimestres enregistrées !');
     }
 
-    function saveSchoolNameSetting(e) {
+    async function saveSchoolNameSetting(e) {
       e.preventDefault();
-      const val = document.getElementById('settingsSchoolNameInput').value.trim();
+      if (!FirebaseSyncManager.isSuperAdmin) {
+        showToast(AttI18n.t('superAdminOnlyError'), 'error');
+        return;
+      }
+      const val = document.getElementById('settingsSchoolNameInput').value.trim().slice(0, 80);
       if (!val) return;
       db.setSchoolName(val);
+      if (FirebaseSyncManager.firestore && FirebaseSyncManager.user) {
+        try {
+          const payload = {
+            appName: val,
+            logoUrl: AppSettingsManager.settings.logoUrl || '',
+            registrationDisabled: Boolean(AppSettingsManager.settings.registrationDisabled),
+            updatedByUid: FirebaseSyncManager.user.uid,
+            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          await FirebaseSyncManager.firestore.collection('app_settings').doc('global').set(payload);
+          AppSettingsManager.settings.appName = val;
+          AppSettingsManager.syncUI();
+        } catch (err) {
+          console.error('saveSchoolNameSetting sync error:', err);
+        }
+      }
       renderApp();
       showToast('Nom de l\'établissement mis à jour !');
     }
@@ -7072,7 +7101,8 @@
     // MAIN RENDER LOOP
     function renderApp() {
       const schoolEl = document.getElementById('headerSchoolName');
-      if (schoolEl) schoolEl.innerText = db.cache.schoolName || AttI18n.t('defaultSchoolName');
+      const broadcastSchool = (typeof AppSettingsManager !== 'undefined' && AppSettingsManager.settings?.appName?.trim()) || '';
+      if (schoolEl) schoolEl.innerText = broadcastSchool || db.cache.schoolName || AttI18n.t('defaultSchoolName');
 
       const classes = db.getClasses();
       const onboardingEl = document.getElementById('onboardingState');
@@ -7868,6 +7898,7 @@
         document.getElementById('settingsSuperAdminBrandingCard')?.classList.toggle('hidden', !this.isSuperAdmin);
         document.getElementById('settingsSuperAdminRosterCard')?.classList.toggle('hidden', !this.isSuperAdmin);
         document.getElementById('settingsSuperAdminTeacherListCard')?.classList.toggle('hidden', !this.isSuperAdmin);
+        document.getElementById('settingsSchoolIdentitySection')?.classList.toggle('hidden', !this.isSuperAdmin);
         document.getElementById('adminRegLockBar')?.classList.toggle('hidden', !this.isSuperAdmin);
         AppSettingsManager.syncUI();
         if (this.isAdmin) AccessApprovalManager.startAdminWatcher();
@@ -9118,6 +9149,15 @@
         }
         // 2. Delete main attendance database document users/{uid}/appdata/attendance_db
         await appDocRef.delete().catch(() => {});
+        // 2b. Delete cross-subject unjustified absences & admin justifications authored by this teacher
+        const uaSnap = await fsDb.collection('unjustified_absences').where('teacherUid', '==', uid).get().catch(() => null);
+        if (uaSnap && !uaSnap.empty) {
+          await Promise.all(uaSnap.docs.map(d => d.ref.delete().catch(() => {})));
+        }
+        const ajSnap = await fsDb.collection('absence_justifications').where('teacherUid', '==', uid).get().catch(() => null);
+        if (ajSnap && !ajSnap.empty) {
+          await Promise.all(ajSnap.docs.map(d => d.ref.delete().catch(() => {})));
+        }
         // 3. Delete access request record access_requests/{uid}
         await fsDb.collection('access_requests').doc(uid).delete().catch(() => {});
         // 4. Delete Firebase Auth account if Worker admin endpoint is configured (non-fatal)
@@ -9522,6 +9562,19 @@
       document.getElementById('accountProfileModal')?.classList.add('hidden');
     }
 
+    function savePersonalProfileAlias() {
+      const user = FirebaseSyncManager.user;
+      const input = document.getElementById('profilePersonalNameInput');
+      if (!user || !input) return;
+      const val = input.value.trim().slice(0, 80);
+      try {
+        if (val) localStorage.setItem(`att_profile_alias_${user.uid}`, val);
+        else localStorage.removeItem(`att_profile_alias_${user.uid}`);
+      } catch {}
+      syncAccountProfileUI();
+      showToast(AttI18n.t('toastSaved'));
+    }
+
     function syncAccountProfileUI() {
       const user = FirebaseSyncManager.user;
       const headAvatar = document.getElementById('headerProfileAvatar');
@@ -9536,9 +9589,12 @@
       const modPendingBadge = document.getElementById('profileAdminPendingBadge');
 
       if (!user) return;
-      const displayName = (typeof TeacherDirectoryManager !== 'undefined')
+      const officialName = (typeof TeacherDirectoryManager !== 'undefined')
         ? TeacherDirectoryManager.getEffectiveDisplayName(user)
         : (user.displayName || (user.email ? user.email.split('@')[0] : 'Enseignant'));
+      let personalAlias = '';
+      try { personalAlias = String(localStorage.getItem(`att_profile_alias_${user.uid}`) || '').trim(); } catch {}
+      const displayName = personalAlias || officialName;
       const initials = displayName.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('') || 'U';
       const avatarHtml = user.photoURL
         ? `<img src="${escapeHtml(user.photoURL)}" alt="Avatar" class="w-full h-full object-cover" referrerpolicy="no-referrer">`
@@ -9547,6 +9603,20 @@
       if (headAvatar) headAvatar.innerHTML = avatarHtml;
       if (modAvatar) modAvatar.innerHTML = avatarHtml;
       if (modName) modName.textContent = displayName;
+      const modOfficialId = document.getElementById('profileModalOfficialId');
+      if (modOfficialId) {
+        if (personalAlias && officialName && personalAlias !== officialName) {
+          modOfficialId.textContent = `ID: ${officialName}`;
+          modOfficialId.classList.remove('hidden');
+        } else {
+          modOfficialId.textContent = '';
+          modOfficialId.classList.add('hidden');
+        }
+      }
+      const aliasInput = document.getElementById('profilePersonalNameInput');
+      if (aliasInput && document.activeElement !== aliasInput) {
+        aliasInput.value = personalAlias;
+      }
       if (modEmail) modEmail.textContent = user.email || user.uid;
 
       const isSuper = FirebaseSyncManager.isSuperAdmin;
@@ -11431,6 +11501,8 @@
           publishTeacherListBtn: 'Publier la liste des enseignants',
           noTeachersDetectedToast: 'Aucun enseignant détecté dans ce fichier',
           teacherListPublishedToast: '{count} enseignants publiés avec succès',
+          personalNamePlaceholder: 'Nom affiché (personnel)...',
+          superAdminOnlyError: 'Action réservée au SuperAdmin',
           cardPresentBtn: 'Présent',
           cardAbsentBtn: 'Absent',
           cardBonusBtn: '+ Bonus',
@@ -11890,6 +11962,8 @@
           publishTeacherListBtn: 'Publish teachers list',
           noTeachersDetectedToast: 'No teachers detected in this file',
           teacherListPublishedToast: '{count} teachers published successfully',
+          personalNamePlaceholder: 'Display name (personal only)...',
+          superAdminOnlyError: 'SuperAdmin access required',
           cardPresentBtn: 'Present',
           cardAbsentBtn: 'Absent',
           cardBonusBtn: '+ Bonus',
@@ -12349,6 +12423,8 @@
           publishTeacherListBtn: 'نشر قائمة الأساتذة',
           noTeachersDetectedToast: 'لم يتم العثور على أساتذة في هذا الملف',
           teacherListPublishedToast: 'تم نشر {count} أستاذاً بنجاح',
+          personalNamePlaceholder: 'الاسم المعروض (شخصي فقط)...',
+          superAdminOnlyError: 'هذا الإجراء متاح للمشرف العام فقط',
           cardPresentBtn: 'حاضر',
           cardAbsentBtn: 'غائب',
           cardBonusBtn: '+ مكافأة',
@@ -12907,6 +12983,14 @@
         const headTitle = document.getElementById('headerAppTitle');
         if (gateTitle) gateTitle.textContent = title;
         if (headTitle) headTitle.textContent = title;
+        const headSchool = document.getElementById('headerSchoolName');
+        if (headSchool && this.settings.appName.trim()) {
+          headSchool.textContent = this.settings.appName.trim();
+        }
+        const schoolInput = document.getElementById('settingsSchoolNameInput');
+        if (schoolInput && this.settings.appName.trim() && document.activeElement !== schoolInput) {
+          schoolInput.value = this.settings.appName.trim();
+        }
 
         const hasLogo = this.isSafeUrl(this.settings.logoUrl);
         const logoHtml = hasLogo
