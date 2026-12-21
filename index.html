@@ -538,17 +538,35 @@
         </p>
       </div>
 
-      <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2 pt-1">
-        <button onclick="openAdminAttendanceModal()" id="onboardingAdminAttendanceBtn" class="hidden btn w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs px-4">
-          <i class="fa-solid fa-clipboard-user"></i>
-          <span data-i18n="adminAttBtnTitle">Présences des enseignants</span>
-        </button>
-        <button onclick="openClassStatsModal()" id="onboardingAdminStatsBtn" class="hidden btn w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs px-4">
-          <i class="fa-solid fa-chart-line"></i>
-          <span data-i18n="analyticsSchoolOpenBtn">Analytique &amp; Rapports</span>
-        </button>
-      </div>
+      <div class="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-2 pt-1"></div>
     </div>
+
+    <!-- DELEGATED ADMIN DIRECT LANDING VIEW (BY DAY, DEFAULT TODAY) -->
+    <section id="adminInlineAttendanceView" class="hidden space-y-3 mt-2">
+      <div class="bg-white dark:bg-[#0f172a] rounded-xl p-3 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="AdminAttendanceManager.shiftInlineDate(-1)" class="btn btn-sm btn-icon-sm !h-9 !w-9 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Jour précédent">
+            <i class="fa-solid fa-chevron-left text-xs"></i>
+          </button>
+          <input type="date" id="adminInlineDatePicker" onchange="AdminAttendanceManager.setInlineDate(this.value)" class="input-field !h-9 !w-auto px-3 text-xs font-bold num-tabular bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+          <button type="button" onclick="AdminAttendanceManager.shiftInlineDate(1)" class="btn btn-sm btn-icon-sm !h-9 !w-9 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="Jour suivant">
+            <i class="fa-solid fa-chevron-right text-xs"></i>
+          </button>
+          <button type="button" onclick="AdminAttendanceManager.setInlineToday()" class="btn btn-sm !h-9 px-3 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold" data-i18n="todayBtn">Aujourd'hui</button>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="AdminAttendanceManager.open('absences')" class="btn btn-sm !h-9 px-3 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+            <i class="fa-solid fa-user-xmark text-[11px]"></i>
+            <span data-i18n="viewAbsencesBtn">Voir les absences</span>
+          </button>
+          <button type="button" onclick="AdminAttendanceManager.loadInline(true)" class="btn btn-sm !h-9 px-3 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold" title="Actualiser">
+            <i id="adminInlineRefreshIcon" class="fa-solid fa-rotate text-[11px]"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="adminInlineCardsBox" class="space-y-2.5"></div>
+    </section>
 
     <!-- ACTIVE WORKSPACE -->
     <div id="mainWorkspace" class="space-y-2.5 hidden">
@@ -2186,6 +2204,10 @@
       </div>
 
       <div class="space-y-2">
+        <button type="button" id="profileAnalyticsBtn" onclick="closeAccountProfileModal(); openClassStatsModal();" class="hidden w-full py-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-chart-line"></i>
+          <span data-i18n="analyticsSchoolOpenBtn">Analytique &amp; Rapports</span>
+        </button>
         <button type="button" id="profileAdminBtn" onclick="closeAccountProfileModal(); openAccessApprovalsModal();" class="hidden w-full py-2.5 rounded-xl bg-violet-50 dark:bg-violet-950/60 hover:bg-violet-100 dark:hover:bg-violet-900/60 text-violet-700 dark:text-violet-300 text-xs font-semibold transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-user-shield"></i>
           <span data-i18n="adminAccessBtn">Gestion des Accès</span>
@@ -4585,6 +4607,49 @@
           records,
         };
       },
+
+      filterTeachersByDate(teacherSummaries = [], targetDate = '') {
+        const dStr = String(targetDate || '').trim();
+        if (!dStr) return [];
+        const out = [];
+        for (const t of Array.isArray(teacherSummaries) ? teacherSummaries : []) {
+          const dayClasses = [];
+          let daySessions = 0;
+          let dayAbsences = 0;
+          let dayLastTakenAt = '';
+          for (const c of t.classes || []) {
+            const matching = (c.sessions || []).filter((s) => s.date === dStr);
+            if (matching.length === 0) continue;
+            const cAbs = matching.reduce((sum, s) => sum + (s.absentCount || 0), 0);
+            const cPres = matching.reduce((sum, s) => sum + (s.presentCount || 0), 0);
+            const cTot = matching.reduce((sum, s) => sum + (s.totalCount || 0), 0);
+            const cLast = matching.reduce((best, s) => ((s.takenAt || '') > best ? (s.takenAt || '') : best), '');
+            dayClasses.push({
+              ...c,
+              sessionsCount: matching.length,
+              presentMarks: cPres,
+              absentMarks: cAbs,
+              totalMarks: cTot,
+              presenceRate: cTot > 0 ? Math.round((cPres / cTot) * 1000) / 10 : 0,
+              lastTakenAt: cLast,
+              sessions: matching,
+            });
+            daySessions += matching.length;
+            dayAbsences += cAbs;
+            if (cLast > dayLastTakenAt) dayLastTakenAt = cLast;
+          }
+          if (daySessions === 0) continue;
+          out.push({
+            ...t,
+            classesCount: dayClasses.length,
+            totalSessions: daySessions,
+            totalAbsences: dayAbsences,
+            lastTakenAt: dayLastTakenAt,
+            classes: dayClasses.sort((a, b) => (b.lastTakenAt || '').localeCompare(a.lastTakenAt || '') || a.name.localeCompare(b.name)),
+          });
+        }
+        return out.sort((a, b) => (b.lastTakenAt || '').localeCompare(a.lastTakenAt || '') || a.teacherName.localeCompare(b.teacherName));
+      },
     };
     // === ADMIN_ATTENDANCE_ENGINE_END ===
 
@@ -4602,6 +4667,112 @@
       selectedStudent: null,
       pendingUploadRecord: null,
       savingDocIds: new Set(),
+      selectedInlineDate: '',
+      inlineLoading: false,
+      inlineInitialized: false,
+
+      getTodayDateStr() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      },
+
+      setInlineDate(dateStr) {
+        this.selectedInlineDate = dateStr || this.getTodayDateStr();
+        const inp = document.getElementById('adminInlineDatePicker');
+        if (inp) inp.value = this.selectedInlineDate;
+        this.renderInline();
+      },
+
+      setInlineToday() {
+        this.setInlineDate(this.getTodayDateStr());
+      },
+
+      shiftInlineDate(deltaDays) {
+        const base = this.selectedInlineDate || this.getTodayDateStr();
+        const d = new Date(`${base}T12:00:00`);
+        d.setDate(d.getDate() + deltaDays);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        this.setInlineDate(`${y}-${m}-${day}`);
+      },
+
+      async loadInline(forceRefresh = false) {
+        if (!FirebaseSyncManager.isAdmin) return;
+        if (!this.selectedInlineDate) this.selectedInlineDate = this.getTodayDateStr();
+        const inp = document.getElementById('adminInlineDatePicker');
+        if (inp) inp.value = this.selectedInlineDate;
+        const icon = document.getElementById('adminInlineRefreshIcon');
+        icon?.classList.add('fa-spin');
+        this.inlineLoading = true;
+        this.renderInline();
+        try {
+          await this.refresh(forceRefresh);
+        } finally {
+          this.inlineLoading = false;
+          this.inlineInitialized = true;
+          icon?.classList.remove('fa-spin');
+          this.renderInline();
+        }
+      },
+
+      openTeacherFromInline(teacherUid) {
+        this.view = 'teacherClasses';
+        this.historyStack = [{ view: 'teachers', selectedTeacherUid: '', selectedClassName: '', selectedStudent: null }];
+        this.selectedTeacherUid = teacherUid;
+        this.selectedClassName = '';
+        this.selectedStatus = 'all';
+        document.getElementById('adminAttendanceModal')?.classList.remove('hidden');
+        this.render();
+      },
+
+      renderInline() {
+        const box = document.getElementById('adminInlineCardsBox');
+        if (!box) return;
+        const dateStr = this.selectedInlineDate || this.getTodayDateStr();
+        if (this.inlineLoading && this.teacherSummaries.length === 0) {
+          box.innerHTML = `<div class="bg-white dark:bg-[#0f172a] rounded-xl p-10 border border-slate-200 dark:border-slate-800 text-center text-xs text-slate-400"><i class="fa-solid fa-spinner fa-spin text-lg mb-2 block"></i>${escapeHtml(AttI18n.t('verifyingSession'))}</div>`;
+          return;
+        }
+        const dayTeachers = AdminAttendanceEngine.filterTeachersByDate(this.teacherSummaries, dateStr);
+        if (dayTeachers.length === 0) {
+          box.innerHTML = `
+            <div class="bg-white dark:bg-[#0f172a] rounded-xl p-8 border border-slate-200 dark:border-slate-800 text-center space-y-2">
+              <div class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto text-base">
+                <i class="fa-regular fa-calendar-xmark"></i>
+              </div>
+              <p class="text-sm font-bold text-slate-700 dark:text-slate-200">${escapeHtml(AttI18n.t('noAttendanceOnDateTitle'))}</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 num-tabular">${escapeHtml(this.formatDateShort(dateStr))}</p>
+            </div>
+          `;
+          return;
+        }
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${dayTeachers.map((t) => `
+              <button type="button" onclick="AdminAttendanceManager.openTeacherFromInline('${escapeHtml(t.uid)}')" class="text-start p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a] hover:border-emerald-400 dark:hover:border-emerald-600 shadow-xs hover:shadow-sm transition cursor-pointer space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="font-extrabold text-slate-900 dark:text-white text-sm truncate" dir="auto">${escapeHtml(t.teacherName)}</div>
+                    ${t.teachingSubject ? `<span class="inline-block mt-1 font-ar px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">${escapeHtml(t.teachingSubject)}</span>` : ''}
+                  </div>
+                  <span class="px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold num-tabular shrink-0"><i class="fa-regular fa-clock mr-1"></i>${t.lastTakenAt ? escapeHtml(this.formatTime(t.lastTakenAt)) : '—'}</span>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${t.classes.map((c) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-bold" dir="auto">${escapeHtml(c.name)}</span>`).join('')}
+                </div>
+                <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 num-tabular">
+                  <span>${t.totalSessions} ${escapeHtml(AttI18n.t('sessionsCountShort'))}</span>
+                  <span class="font-bold text-rose-600 dark:text-rose-400">${t.totalAbsences} ${escapeHtml(AttI18n.t('absencesCountLabel'))}</span>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      },
 
       async open(initialView = 'teachers') {
         if (!FirebaseSyncManager.isAdmin) return;
@@ -5131,7 +5302,7 @@
           return [this.getTeacherOwnDataset()];
         }
         const now = Date.now();
-        if (!forceRefresh && Array.isArray(this.remoteDatasets) && (now - this.remoteCacheAt < 120000)) {
+        if (!forceRefresh && Array.isArray(this.remoteDatasets) && (now - this.remoteCacheAt < 20000)) {
           return this.remoteDatasets;
         }
         this.loadingRemote = true;
@@ -5150,7 +5321,18 @@
 
           const teachers = reqSnap.docs
             .map((doc) => ({ id: doc.id, ...doc.data() }))
-            .filter((r) => r.role === 'user' || (r.teachingSubject && r.uid !== AccessApprovalManager.BOOTSTRAP_ADMIN_UID));
+            .filter((r) => r.role === 'user' || r.uid === AccessApprovalManager.BOOTSTRAP_ADMIN_UID || Boolean(r.teachingSubject));
+
+          if (!teachers.some((t) => (t.uid || t.id) === AccessApprovalManager.BOOTSTRAP_ADMIN_UID)) {
+            teachers.push({
+              id: AccessApprovalManager.BOOTSTRAP_ADMIN_UID,
+              uid: AccessApprovalManager.BOOTSTRAP_ADMIN_UID,
+              displayName: 'SuperAdmin',
+              email: '',
+              teachingSubject: '',
+              role: 'admin',
+            });
+          }
 
           const fetched = await Promise.allSettled(
             teachers.map(async (t) => {
@@ -5944,23 +6126,35 @@
 
       const classes = db.getClasses();
       const onboardingEl = document.getElementById('onboardingState');
+      const adminInlineEl = document.getElementById('adminInlineAttendanceView');
       const workspaceEl = document.getElementById('mainWorkspace');
       const mobileBar = document.getElementById('mobileBottomBar');
       const desktopBar = document.getElementById('desktopBottomBar');
 
       if (classes.length === 0 || !currentClass) {
-        onboardingEl.classList.remove('hidden');
         workspaceEl.classList.add('hidden');
         if (mobileBar) mobileBar.classList.add('hidden');
         if (desktopBar) desktopBar.classList.add('hidden');
         document.getElementById('floatingSpeedCallWrap')?.classList.add('hidden');
-        document.getElementById('onboardingAdminStatsBtn')?.classList.toggle('hidden', !FirebaseSyncManager.isAdmin);
-        document.getElementById('onboardingAdminAttendanceBtn')?.classList.toggle('hidden', !FirebaseSyncManager.isAdmin);
         const badge = document.getElementById('sessionRecordedBadge');
         if (badge) badge.classList.add('hidden');
+
+        if (FirebaseSyncManager.isAdmin) {
+          onboardingEl.classList.add('hidden');
+          adminInlineEl?.classList.remove('hidden');
+          if (!AdminAttendanceManager.inlineInitialized && !AdminAttendanceManager.inlineLoading) {
+            AdminAttendanceManager.loadInline(true);
+          } else {
+            AdminAttendanceManager.renderInline();
+          }
+        } else {
+          adminInlineEl?.classList.add('hidden');
+          onboardingEl.classList.remove('hidden');
+        }
         return;
       }
 
+      adminInlineEl?.classList.add('hidden');
       onboardingEl.classList.add('hidden');
       workspaceEl.classList.remove('hidden');
       if (mobileBar) mobileBar.classList.remove('hidden');
@@ -8270,6 +8464,7 @@
       const modRole = document.getElementById('profileModalRoleBadge');
       const modSubj = document.getElementById('profileModalSubjectBadge');
       const modAdminBtn = document.getElementById('profileAdminBtn');
+      const modAnalyticsBtn = document.getElementById('profileAnalyticsBtn');
       const modSuperBackupBtn = document.getElementById('profileSuperAdminDataBtn');
       const modPendingBadge = document.getElementById('profileAdminPendingBadge');
 
@@ -8303,6 +8498,7 @@
         modSubj.classList.toggle('hidden', !subj || (!isSuper && isAdm));
       }
 
+      if (modAnalyticsBtn) modAnalyticsBtn.classList.toggle('hidden', !isAdm);
       if (modAdminBtn) modAdminBtn.classList.toggle('hidden', !isAdm);
       if (modSuperBackupBtn) modSuperBackupBtn.classList.toggle('hidden', !isSuper);
       if (modPendingBadge) {
@@ -10203,6 +10399,8 @@
           justifSavedToast: 'Justificatif enregistré !',
           justifInvalidFileError: 'Format invalide. Utilisez un fichier PDF ou image.',
           justifPdfTooLargeError: 'Fichier trop volumineux (max ~550 Ko pour PDF).',
+          noAttendanceOnDateTitle: 'Aucun appel enregistré à cette date.',
+          todayBtn: 'Aujourd\'hui',
           statusApprovedBadge: 'Approuvé',
           statusRejectedBadge: 'Refusé',
           statusPendingBadge: 'En attente',
@@ -10642,6 +10840,8 @@
           justifSavedToast: 'Justification saved!',
           justifInvalidFileError: 'Invalid format. Please upload a PDF or image file.',
           justifPdfTooLargeError: 'File too large (max ~550 KB for PDF).',
+          noAttendanceOnDateTitle: 'No attendance recorded on this date.',
+          todayBtn: 'Today',
           statusApprovedBadge: 'Approved',
           statusRejectedBadge: 'Rejected',
           statusPendingBadge: 'Pending',
@@ -11081,6 +11281,8 @@
           justifSavedToast: 'تم حفظ التبرير بنجاح!',
           justifInvalidFileError: 'صيغة غير مدعومة. يرجى رفع ملف PDF أو صورة.',
           justifPdfTooLargeError: 'حجم الملف كبير جداً (الحد ~550 ك.ب لملفات PDF).',
+          noAttendanceOnDateTitle: 'لم يتم تسجيل أي حضور في هذا التاريخ.',
+          todayBtn: 'اليوم',
           statusApprovedBadge: 'مقبول',
           statusRejectedBadge: 'مرفوض',
           statusPendingBadge: 'قيد الانتظار',

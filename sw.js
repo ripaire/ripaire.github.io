@@ -1,4 +1,4 @@
-const CACHE_NAME = 'att-teacher-shell-v3';
+const CACHE_NAME = 'att-teacher-shell-v4';
 const MANIFEST_CACHE = 'att-teacher-manifest-v1';
 const MANIFEST_KEY = './dynamic-manifest.json';
 const SHELL_ASSETS = [
