@@ -2,557 +2,1244 @@
 <html lang="fr" dir="ltr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0d9488">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#F8F6F0" id="themeColorMeta">
+  <meta name="description" content="Registre de suivi des présences et justifications d'absence pour les parents d'élèves.">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Espace Parents">
-  <title>Espace Parents · Suivi des Présences</title>
+  <meta name="apple-mobile-web-app-title" content="Registre Parents">
+  <title>Suivi des présences · Espace Parents</title>
   <link rel="icon" type="image/png" href="/icon-192.png">
   <link rel="apple-touch-icon" href="/icon-512.png">
   <style>
     :root {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #0d9488;
-      --accent-dark: #0f766e;
-      --accent-soft: #f0fdfa;
-      --accent-border: #99f6e4;
-      --ok: #059669;
-      --ok-soft: #ecfdf5;
-      --ok-border: #a7f3d0;
-      --warn: #e11d48;
-      --warn-soft: #fff1f2;
-      --warn-border: #fecdd3;
-      --indigo-soft: #eef2ff;
-      --indigo-text: #4338ca;
-      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14);
-      --radius: 16px;
+      color-scheme: light;
+      --canvas: #F8F6F0;
+      --surface: #FFFEFA;
+      --ink: #202820;
+      --secondary: #586158;
+      --rule: #D8DAD0;
+      --rule-soft: #E6E7DF;
+      --accent: #146044;
+      --accent-hover: #0F4B35;
+      --on-accent: #FFFFFF;
+      --present: #166044;
+      --justified: #86500B;
+      --unjustified: #A12F29;
+      --error-bg: #FBF1F0;
+      --error-border: #DEC0BC;
+      --focus: #126449;
+      --font-latin: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      --font-arabic: "Noto Sans Arabic", Tahoma, "Segoe UI", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --font-body: var(--font-latin);
+      --ease-press: cubic-bezier(0.2, 0, 0, 1);
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     }
+
     html.dark {
-      --bg: #090d16;
-      --surface: #0f172a;
-      --surface-2: #111b31;
-      --border: #1e293b;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #14b8a6;
-      --accent-dark: #0d9488;
-      --accent-soft: rgba(20, 184, 166, 0.14);
-      --accent-border: rgba(20, 184, 166, 0.35);
-      --ok: #34d399;
-      --ok-soft: rgba(16, 185, 129, 0.14);
-      --ok-border: rgba(16, 185, 129, 0.32);
-      --warn: #fb7185;
-      --warn-soft: rgba(244, 63, 94, 0.15);
-      --warn-border: rgba(244, 63, 94, 0.35);
-      --indigo-soft: rgba(99, 102, 241, 0.16);
-      --indigo-text: #a5b4fc;
-      --shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+      color-scheme: dark;
+      --canvas: #151A17;
+      --surface: #1D241F;
+      --ink: #F3F2E9;
+      --secondary: #B5BFB5;
+      --rule: #3B463E;
+      --rule-soft: #2A332C;
+      --accent: #91D6AD;
+      --accent-hover: #A6E0BE;
+      --on-accent: #102B1C;
+      --present: #91D6AD;
+      --justified: #F1C47E;
+      --unjustified: #FFA69C;
+      --error-bg: #2A1B1A;
+      --error-border: #6A3B36;
+      --focus: #A2E3BD;
     }
-    * { box-sizing: border-box; }
+
+    html[lang="ar"] {
+      --font-body: var(--font-arabic);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      color: var(--ink);
+    }
+
+    html {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       margin: 0;
-      min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Cairo", sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      min-height: 100dvh;
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.5;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
-    .page {
-      max-width: 760px;
+
+    html[lang="ar"] body {
+      line-height: 1.7;
+      letter-spacing: 0;
+    }
+
+    a, button, input, select {
+      font: inherit;
+      color: inherit;
+      touch-action: manipulation;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .ltr-isolate {
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Slim editorial masthead (no card box) */
+    .masthead {
+      width: 100%;
+      border-bottom: 1px solid var(--rule);
+      background: var(--canvas);
+      padding-top: env(safe-area-inset-top);
+    }
+
+    .masthead-inner {
+      max-width: 880px;
       margin: 0 auto;
-      padding: 16px 14px 40px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .topbar {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 14px;
+      padding: 0 20px;
+      min-height: 60px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: var(--shadow);
+      gap: 12px;
     }
+
+    @media (min-width: 720px) {
+      .masthead-inner {
+        padding: 0 32px;
+      }
+    }
+
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
+      text-decoration: none;
+      color: var(--ink);
     }
-    .logo {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0d9488, #0f766e);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+
+    .brand-mark {
+      width: 24px;
+      height: 24px;
+      color: var(--accent);
       flex-shrink: 0;
     }
-    .brand-title {
-      font-size: 15px;
-      font-weight: 800;
-      margin: 0;
+
+    .brand-name {
+      font-size: 14px;
+      font-weight: 650;
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .brand-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin: 2px 0 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+
+    html[lang="ar"] .brand-name {
+      letter-spacing: 0;
     }
-    .top-actions {
+
+    .masthead-controls {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
       flex-shrink: 0;
     }
-    .lang-group {
-      display: inline-flex;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2px;
+
+    .lang-nav {
+      display: flex;
+      align-items: center;
       gap: 2px;
     }
+
     .lang-btn {
+      min-width: 40px;
+      min-height: 44px;
+      padding: 0 8px;
       border: 0;
       background: transparent;
-      color: var(--muted);
-      font-size: 10px;
-      font-weight: 800;
-      padding: 5px 7px;
-      border-radius: 7px;
+      color: var(--secondary);
+      font-size: 13px;
+      font-weight: 500;
       cursor: pointer;
-    }
-    .lang-btn.active {
-      background: var(--text);
-      color: var(--surface);
-    }
-    .icon-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      cursor: pointer;
+      transition: color 100ms var(--ease-press);
     }
-    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
+
+    .lang-btn:hover {
+      color: var(--ink);
     }
-    .entry-card {
-      max-width: 440px;
-      width: 100%;
-      margin: 28px auto 0;
-      text-align: center;
+
+    .lang-btn[aria-pressed="true"] {
+      color: var(--ink);
+      font-weight: 650;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
+      text-decoration-color: var(--accent);
     }
-    .key-badge {
-      width: 58px;
-      height: 58px;
-      border-radius: 18px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 12px;
-    }
-    h1.entry-title {
-      font-size: 20px;
-      font-weight: 900;
-      margin: 0 0 6px;
-      letter-spacing: -0.01em;
-    }
-    .entry-desc {
-      font-size: 12.5px;
-      color: var(--muted);
-      line-height: 1.55;
-      margin: 0 0 18px;
-    }
-    .field-label {
-      display: block;
-      text-align: start;
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 6px;
-    }
-    .code-input {
-      width: 100%;
-      height: 54px;
-      border-radius: 12px;
-      border: 2px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      text-align: center;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 0.22em;
-      text-transform: uppercase;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .code-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 4px var(--accent-soft);
-    }
-    .primary-btn {
-      width: 100%;
-      height: 46px;
-      margin-top: 14px;
-      border: 0;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #0d9488, #0f766e);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: opacity 0.15s ease, transform 0.1s ease;
-    }
-    .primary-btn:hover { opacity: 0.94; }
-    .primary-btn:active { transform: scale(0.99); }
-    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .error-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--warn-soft);
-      border: 1px solid var(--warn-border);
-      color: var(--warn);
-      font-size: 12px;
-      font-weight: 700;
-      text-align: start;
-    }
-    .privacy-note {
-      margin-top: 14px;
-      font-size: 11px;
-      color: var(--muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .hidden { display: none !important; }
-    .dash-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .meta-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-    .live-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-weight: 800;
-      color: var(--ok);
-    }
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--ok);
-    }
-    .btn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .sm-btn {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      height: 32px;
-      padding: 0 11px;
-      border-radius: 9px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .sm-btn:hover { border-color: var(--accent); color: var(--accent); }
-    .sm-btn.danger { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
-    .child-tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 12px;
-    }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 7px 12px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .chip.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .chip-round { border-radius: 999px; padding: 5px 11px; font-size: 11px; }
-    .chip-round.active { background: var(--text); border-color: var(--text); color: var(--surface); }
-    .child-banner {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      margin-top: 12px;
-    }
-    .child-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
+
+    .ctrl-sep {
+      width: 1px;
+      height: 18px;
+      background: var(--rule);
+      margin: 0 4px;
       flex-shrink: 0;
     }
-    .kpi-grid {
+
+    .icon-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border: 0;
+      background: transparent;
+      color: var(--secondary);
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: color 100ms var(--ease-press), transform 100ms var(--ease-press);
+    }
+
+    .icon-btn:hover {
+      color: var(--ink);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.97);
+    }
+
+    @media (max-width: 480px) {
+      .masthead-inner {
+        padding: 0 12px;
+        gap: 6px;
+      }
+      .brand {
+        gap: 6px;
+      }
+      .brand-mark {
+        width: 20px;
+        height: 20px;
+      }
+      .brand-name {
+        font-size: 12.5px;
+      }
+      .masthead-controls {
+        gap: 0;
+      }
+      .lang-btn {
+        min-width: 28px;
+        padding: 0 4px;
+        font-size: 12px;
+      }
+      .ctrl-sep {
+        display: none;
+      }
+      .icon-btn {
+        min-width: 34px;
+        padding: 0 4px;
+      }
+    }
+
+    .icon {
+      width: 20px;
+      height: 20px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .icon-sm {
+      width: 18px;
+      height: 18px;
+    }
+
+    /* Pull-to-refresh strip */
+    .ptr-bar {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 20px;
+      overflow: hidden;
+      height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--secondary);
+    }
+
+    .ptr-bar.visible {
+      height: 44px;
+    }
+
+    /* Entry screen: full-height warm canvas, NO enclosing login card */
+    .entry-shell {
+      min-height: calc(100dvh - 61px - env(safe-area-inset-top));
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 24px 12vh;
+    }
+
+    @media (min-width: 720px) {
+      .entry-shell {
+        padding: 40px 48px 14vh;
+      }
+    }
+
+    .entry-col {
+      width: 100%;
+      max-width: 400px;
+      animation: settleIn 180ms var(--ease-out);
+    }
+
+    .entry-school {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--secondary);
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .entry-title {
+      font-size: 32px;
+      line-height: 1.15;
+      font-weight: 650;
+      letter-spacing: -0.025em;
+      margin: 0 0 12px;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    html[lang="ar"] .entry-title {
+      font-size: 30px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .entry-desc {
+      font-size: 16px;
+      color: var(--secondary);
+      margin: 0 0 28px;
+      max-width: 40ch;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--ink);
+    }
+
+    .code-input {
+      width: 100%;
+      height: 56px;
+      padding: 0 16px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      caret-color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+      direction: ltr;
+      unicode-bidi: isolate;
+      transition: border-color 120ms var(--ease-press);
+    }
+
+    .code-input::placeholder {
+      color: color-mix(in srgb, var(--secondary) 62%, transparent);
+      letter-spacing: 0.14em;
+    }
+
+    .code-input:hover {
+      border-color: var(--secondary);
+    }
+
+    .code-input:focus {
+      border-color: var(--accent);
+    }
+
+    .code-input:focus-visible {
+      outline-offset: 2px;
+    }
+
+    .code-input[aria-invalid="true"] {
+      border-color: var(--unjustified);
+    }
+
+    .code-input[aria-invalid="true"]:focus,
+    .code-input[aria-invalid="true"]:focus-visible {
+      border-color: var(--unjustified);
+      outline-color: var(--unjustified);
+    }
+
+    .field-hint {
+      font-size: 13px;
+      color: var(--secondary);
+      margin: 0;
+    }
+
+    .field-error {
+      margin: 4px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--error-border);
+      background: var(--error-bg);
+      color: var(--unjustified);
+      font-size: 14px;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.45;
+    }
+
+    .field-error .icon {
+      margin-top: 1px;
+    }
+
+    .remember-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--secondary);
+      user-select: none;
+    }
+
+    .remember-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .primary-btn {
+      width: 100%;
+      height: 52px;
+      margin-top: 16px;
+      padding: 0 20px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--on-accent);
+      font-size: 16px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 100ms var(--ease-press), transform 100ms var(--ease-press);
+    }
+
+    .primary-btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .primary-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .entry-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--rule-soft);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--secondary);
+    }
+
+    .entry-footer a {
+      color: var(--accent);
+      font-weight: 650;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Register view (880px calm continuous reading column, flat rules) */
+    .register-shell {
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 24px 20px max(56px, env(safe-area-inset-bottom));
+      animation: settleIn 180ms var(--ease-out);
+    }
+
+    @media (min-width: 720px) {
+      .register-shell {
+        padding: 36px 32px 64px;
+      }
+    }
+
+    .child-block {
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .child-identity {
+      min-width: 0;
+      flex: 1 1 280px;
+    }
+
+    .child-name {
+      font-size: 28px;
+      line-height: 1.2;
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+
+    @media (min-width: 720px) {
+      .child-name {
+        font-size: 32px;
+      }
+    }
+
+    html[lang="ar"] .child-name {
+      line-height: 1.38;
+      letter-spacing: 0;
+    }
+
+    .child-meta {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 12px;
+    }
+
+    .meta-code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      color: var(--secondary);
+    }
+
+    .child-select-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 220px;
+      max-width: 100%;
+    }
+
+    .child-select-label {
+      font-size: 12px;
+      font-weight: 650;
+      color: var(--secondary);
+    }
+
+    .select-box {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      width: 100%;
+    }
+
+    .child-select {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 100%;
+      min-height: 44px;
+      padding-inline-start: 14px;
+      padding-inline-end: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .child-select:hover {
+      border-color: var(--secondary);
+    }
+
+    .select-chevron {
+      position: absolute;
+      inset-inline-end: 12px;
+      pointer-events: none;
+      color: var(--secondary);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Ledger summary strip (flat hairline row, no colored KPI card boxes) */
+    .summary-strip {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    @media (min-width: 600px) {
+      .summary-strip {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .summary-item {
+      padding: 16px 0;
+      padding-inline-end: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .summary-item-label {
+      font-size: 13px;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    .summary-item-val {
+      font-size: 22px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .summary-item-val.present { color: var(--present); }
+    .summary-item-val.justified { color: var(--justified); }
+    .summary-item-val.unjustified { color: var(--unjustified); }
+
+    /* History header + refresh */
+    .history-head {
+      padding: 28px 0 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .history-title {
+      font-size: 22px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+
+    html[lang="ar"] .history-title {
+      letter-spacing: 0;
+    }
+
+    .refresh-cluster {
+      display: flex;
+      align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
-    @media (min-width: 560px) {
-      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+
+    .sync-time {
+      font-size: 13px;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums lining-nums;
     }
-    .kpi {
+
+    .refresh-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px 12px;
-      text-align: center;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 100ms var(--ease-press), transform 100ms var(--ease-press);
     }
-    .kpi.ok { background: var(--ok-soft); border-color: var(--ok-border); }
-    .kpi.teal { background: var(--accent-soft); border-color: var(--accent-border); }
-    .kpi.warn { background: var(--warn-soft); border-color: var(--warn-border); }
-    .kpi-label { font-size: 11px; font-weight: 800; color: var(--muted); }
-    .kpi.ok .kpi-label, .kpi.ok .kpi-val { color: var(--ok); }
-    .kpi.teal .kpi-label, .kpi.teal .kpi-val { color: var(--accent); }
-    .kpi.warn .kpi-label, .kpi.warn .kpi-val { color: var(--warn); }
-    .kpi-val { font-size: 24px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .kpi-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
-    .list-wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-    .record {
-      border: 1px solid var(--border);
-      border-radius: 13px;
+
+    .refresh-btn:hover {
+      border-color: var(--secondary);
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.97);
+    }
+
+    .refresh-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Offline / stale banner */
+    .status-notice {
+      margin: 0 0 16px;
       padding: 12px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--rule);
       background: var(--surface);
+      color: var(--secondary);
+      font-size: 14px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .record.present { border-color: var(--ok-border); }
-    .record.justified { background: var(--accent-soft); border-color: var(--accent-border); }
-    .record.unjustified { background: var(--warn-soft); border-color: var(--warn-border); }
-    .rec-left { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; }
-    .rec-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .rec-student { font-size: 13.5px; font-weight: 800; }
-    .pill-class {
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-    }
-    .pill-subj {
-      font-size: 10.5px;
-      font-weight: 800;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--indigo-soft);
-      color: var(--indigo-text);
-    }
-    .rec-meta {
-      display: flex;
-      flex-wrap: wrap;
+
+    .status-notice-msg {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 11.5px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
     }
-    .rec-note {
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--accent-dark);
-      background: var(--surface);
-      border: 1px solid var(--accent-border);
-      border-radius: 8px;
-      padding: 5px 8px;
+
+    .text-action {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 14px;
+      font-weight: 650;
+      cursor: pointer;
+      min-height: 44px;
+      padding: 0 6px;
+      text-decoration: underline;
+      text-underline-offset: 4px;
     }
-    .status-badge {
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 900;
+
+    /* Plain underline filter tabs (0ms peer switch, no sliding pill) */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      border-bottom: 1px solid var(--rule);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .tabs-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      min-height: 44px;
+      padding: 10px 2px 12px;
+      border: 0;
+      background: transparent;
+      color: var(--secondary);
+      font-size: 14px;
+      font-weight: 500;
       white-space: nowrap;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      flex-shrink: 0;
     }
-    .status-badge.present { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
-    .status-badge.justified { background: #0d9488; color: #fff; }
-    .status-badge.unjustified { background: #e11d48; color: #fff; }
-    .empty {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
+
+    .tab-btn::after {
+      content: "";
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      height: 2px;
+      background: transparent;
+    }
+
+    .tab-btn:hover {
+      color: var(--ink);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .tab-btn[aria-selected="true"]::after {
+      background: var(--accent);
+    }
+
+    @media (max-width: 480px) {
+      .tabs-bar {
+        gap: 10px;
+      }
+      .tab-btn {
+        font-size: 12.5px;
+        padding-inline: 1px;
+        gap: 4px;
+      }
+    }
+
+    .tab-count {
+      font-size: 12px;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .tab-btn[aria-selected="true"] .tab-count {
+      color: var(--accent);
+    }
+
+    /* Month-grouped attendance register */
+    .month-group {
+      margin-top: 24px;
+    }
+
+    .month-heading {
+      font-size: 14px;
+      font-weight: 650;
+      color: var(--secondary);
+      margin: 0;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .record-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .record-row {
+      min-height: 68px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule-soft);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        "date status"
+        "note note";
+      gap: 6px 16px;
+      align-items: start;
+    }
+
+    @media (min-width: 680px) {
+      .record-row {
+        grid-template-columns: 160px 210px minmax(0, 1fr);
+        grid-template-areas: "date status note";
+        align-items: baseline;
+        gap: 8px 20px;
+      }
+    }
+
+    .rec-date-col {
+      grid-area: date;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .rec-date {
+      font-size: 16px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--ink);
+    }
+
+    .rec-sub {
+      font-size: 12px;
+      color: var(--secondary);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .rec-status-col {
+      grid-area: status;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .rec-status-col.present { color: var(--present); }
+    .rec-status-col.justified { color: var(--justified); }
+    .rec-status-col.unjustified { color: var(--unjustified); }
+
+    .rec-detail-col {
+      grid-area: note;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .rec-context {
+      font-size: 14px;
+      color: var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 4px 10px;
+    }
+
+    .rec-context-muted {
       font-size: 13px;
-      font-weight: 700;
+      color: var(--secondary);
     }
-    .spin { animation: spin 0.9s linear infinite; }
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .footer-link {
-      text-align: center;
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 6px;
+
+    .rec-note {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--secondary);
+      margin: 0;
+      max-width: 65ch;
+      overflow-wrap: anywhere;
     }
-    .footer-link a { color: var(--accent); text-decoration: none; font-weight: 700; }
-    .footer-link a:hover { text-decoration: underline; }
+
+    /* Empty / loading states (static, honest, calm) */
+    .state-block {
+      padding: 40px 0;
+      border-bottom: 1px solid var(--rule-soft);
+      text-align: start;
+      color: var(--secondary);
+      font-size: 15px;
+      width: 100%;
+    }
+
+    .state-block p {
+      margin: 0 0 6px;
+      max-width: 56ch;
+    }
+
+    .placeholder-row {
+      min-height: 68px;
+      padding: 16px 0;
+      border-bottom: 1px solid var(--rule-soft);
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .placeholder-bar {
+      height: 14px;
+      border-radius: 4px;
+      background: var(--rule-soft);
+    }
+
+    .register-footer {
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--secondary);
+    }
+
+    .register-footer a {
+      color: var(--accent);
+      font-weight: 500;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .spin {
+      animation: spin 700ms linear infinite;
+    }
+
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes settleIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px) scale(0.988);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="page">
-    <header class="topbar">
-      <div class="brand">
-        <div class="logo" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10s3-3 10-3 10 3 10 3-3 3-10 3-10-3-10-3Z"/><circle cx="12" cy="4" r="2"/><path d="M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/></svg>
+  <!-- Consistent 20px / 1.75px-stroke SVG icon library -->
+  <svg xmlns="http://www.w3.org/2000/svg" class="sr-only" aria-hidden="true">
+    <symbol id="ic-register" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="3" width="16" height="18" rx="2"/>
+      <line x1="8" y1="8" x2="16" y2="8"/>
+      <line x1="8" y1="12.5" x2="13" y2="12.5"/>
+      <line x1="8" y1="17" x2="14.5" y2="17"/>
+    </symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+    </symbol>
+    <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>
+    </symbol>
+    <symbol id="ic-present" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="m8.5 12.5 2.4 2.4 4.8-5.2"/>
+    </symbol>
+    <symbol id="ic-justified" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/>
+      <path d="M14 3v5h5"/>
+      <path d="m9 14.5 2 2 4-4.2"/>
+    </symbol>
+    <symbol id="ic-unjustified" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <line x1="12" y1="8" x2="12" y2="12.5"/>
+      <line x1="12" y1="16" x2="12.01" y2="16"/>
+    </symbol>
+    <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5"/>
+      <polyline points="20 3.5 20 8.5 15 8.5"/>
+    </symbol>
+    <symbol id="ic-signout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/>
+      <polyline points="17 8 21 12 17 16"/>
+      <line x1="9" y1="12" x2="21" y2="12"/>
+    </symbol>
+    <symbol id="ic-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="6 9 12 15 18 9"/>
+    </symbol>
+    <symbol id="ic-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 2l20 20"/>
+      <path d="M8.5 16.5a5 5 0 0 1 7 0"/>
+      <path d="M5 12.8a10 10 0 0 1 5.2-2.6"/>
+      <path d="M14.2 10.2A10 10 0 0 1 19 12.8"/>
+      <line x1="12" y1="20" x2="12.01" y2="20"/>
+    </symbol>
+  </svg>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a href="/parents" class="brand" id="brandLink" aria-label="Espace Parents">
+        <svg class="brand-mark" aria-hidden="true"><use href="#ic-register"/></svg>
+        <span class="brand-name" id="uiBrand">Espace Parents</span>
+      </a>
+
+      <div class="masthead-controls">
+        <div class="lang-nav" role="group" id="langGroup" aria-label="Langue">
+          <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true" onclick="ParentApp.setLang('fr')">FR</button>
+          <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" onclick="ParentApp.setLang('en')">EN</button>
+          <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false" onclick="ParentApp.setLang('ar')">العربية</button>
         </div>
-        <div style="min-width:0">
-          <p class="brand-title" id="uiTitle">Espace Parents</p>
-          <p class="brand-sub" id="uiSubtitle">Suivi des présences et justifications de vos enfants</p>
-        </div>
-      </div>
-      <div class="top-actions">
-        <div class="lang-group" role="group" aria-label="Language">
-          <button type="button" class="lang-btn" data-lang="fr" onclick="ParentApp.setLang('fr')">FR</button>
-          <button type="button" class="lang-btn" data-lang="en" onclick="ParentApp.setLang('en')">EN</button>
-          <button type="button" class="lang-btn" data-lang="ar" onclick="ParentApp.setLang('ar')">AR</button>
-        </div>
-        <button type="button" class="icon-btn" onclick="ParentApp.toggleTheme()" aria-label="Theme">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span class="ctrl-sep" aria-hidden="true"></span>
+        <button type="button" class="icon-btn" id="themeBtn" onclick="ParentApp.toggleTheme()" aria-label="Thème">
+          <svg class="icon" aria-hidden="true"><use id="themeIconUse" href="#ic-moon"/></svg>
+        </button>
+        <button type="button" class="icon-btn hidden" id="signOutBtn" onclick="ParentApp.disconnect()" aria-label="Changer de code">
+          <svg class="icon" aria-hidden="true"><use href="#ic-signout"/></svg>
+          <span class="sr-only" id="uiSignOutSr">Changer de code</span>
         </button>
       </div>
-    </header>
-
-    <section id="entryView" class="card entry-card">
-      <div class="key-badge" aria-hidden="true">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-      </div>
-      <h1 class="entry-title" id="uiEnterHeading">Entrez votre code d'accès parent</h1>
-      <p class="entry-desc" id="uiEnterHint">Saisissez le code unique fourni par l'administration (4 lettres + 6 chiffres, ex. AXCV262008).</p>
-
-      <form onsubmit="event.preventDefault(); ParentApp.submit();">
-        <label class="field-label" for="codeInput" id="uiCodeLabel">Code parent</label>
-        <input
-          id="codeInput"
-          class="code-input"
-          type="text"
-          maxlength="10"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-          placeholder="AXCV262008"
-          oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)"
-        >
-        <div id="errorBox" class="error-box hidden" role="alert"></div>
-        <button id="submitBtn" type="submit" class="primary-btn">
-          <span id="uiSubmitLabel">Consulter les présences</span>
-        </button>
-      </form>
-
-      <div class="privacy-note">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <span id="uiPrivacy">Accès strictement limité aux élèves attribués à ce code</span>
-      </div>
-    </section>
-
-    <section id="dashView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-      <div class="card" style="padding:14px 16px;">
-        <div class="dash-head">
-          <div class="meta-row">
-            <span class="live-pill"><span class="live-dot"></span><span id="uiLive">Mise à jour automatique</span></span>
-            <span id="uiLastSync"></span>
-            <span id="uiSourceBadge" class="pill-class hidden"></span>
-          </div>
-          <div class="btn-row">
-            <button type="button" class="sm-btn" onclick="ParentApp.refresh(true)">
-              <svg id="refreshIcon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-              <span id="uiRefresh">Actualiser</span>
-            </button>
-            <button type="button" class="sm-btn danger" onclick="ParentApp.disconnect()">
-              <span id="uiChangeCode">Changer de code</span>
-            </button>
-          </div>
-        </div>
-        <div id="childrenArea"></div>
-      </div>
-
-      <div id="kpiArea" class="kpi-grid"></div>
-
-      <div class="card" style="padding:14px 16px;">
-        <div id="filterArea" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
-        <div id="recordsArea" class="list-wrap"></div>
-      </div>
-    </section>
-
-    <div class="footer-link">
-      <a href="/" id="uiTeacherLink">Accès enseignants / administration →</a>
     </div>
+  </header>
+
+  <div id="ptrBar" class="ptr-bar" aria-live="polite">
+    <svg class="icon icon-sm" id="ptrIcon" aria-hidden="true"><use href="#ic-refresh"/></svg>
+    <span id="ptrText"></span>
   </div>
+
+  <main id="mainContent">
+    <!-- ENTRY VIEW: Quiet, unboxed 400px column on warm paper canvas -->
+    <section id="entryView" class="entry-shell" aria-labelledby="entryTitle">
+      <div class="entry-col">
+        <p class="entry-school" id="uiSchoolSignature">Registre scolaire officiel</p>
+        <h1 id="entryTitle" class="entry-title">Suivi des présences</h1>
+        <p class="entry-desc" id="uiEntryDesc">Saisissez votre code familial remis par l'administration pour consulter l'assiduité de vos enfants.</p>
+
+        <form id="codeForm" novalidate onsubmit="event.preventDefault(); ParentApp.submit();">
+          <div class="field-group">
+            <label for="codeInput" class="field-label" id="uiCodeLabel">Code d'accès parent</label>
+            <input
+              id="codeInput"
+              name="parentCode"
+              type="text"
+              inputmode="text"
+              maxlength="10"
+              autocomplete="one-time-code"
+              autocapitalize="characters"
+              spellcheck="false"
+              placeholder="WUWN032600"
+              aria-describedby="codeHint codeError"
+              aria-invalid="false"
+              class="code-input"
+              oninput="ParentApp.handleCodeInput(this)"
+            >
+            <p id="codeHint" class="field-hint">4 lettres majuscules suivies de 6 chiffres (ex. WUWN032600).</p>
+            <div id="codeError" class="field-error hidden" role="alert" aria-live="assertive">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-unjustified"/></svg>
+              <span id="codeErrorText"></span>
+            </div>
+          </div>
+
+          <label class="remember-row" for="rememberCheck">
+            <input type="checkbox" id="rememberCheck">
+            <span id="uiRemember">Mémoriser ce code sur cet appareil</span>
+          </label>
+
+          <button type="submit" id="submitBtn" class="primary-btn">
+            <span id="uiSubmitBtn">Consulter le registre</span>
+          </button>
+        </form>
+
+        <footer class="entry-footer">
+          <span id="uiPrivacyNote">Accès limité aux élèves attribués.</span>
+          <a href="/" id="uiTeacherLink">Espace enseignants</a>
+        </footer>
+      </div>
+    </section>
+
+    <!-- REGISTER VIEW: Centered 880px flat Swiss school register -->
+    <section id="registerView" class="register-shell hidden" aria-live="polite">
+      <div class="child-block">
+        <div class="child-identity">
+          <h1 id="activeChildName" class="child-name">—</h1>
+          <p class="child-meta" id="activeChildMeta"></p>
+        </div>
+
+        <div id="childSwitcherWrap" class="child-select-wrap hidden">
+          <label for="childSelect" class="child-select-label" id="uiChildSelectLabel">Élève affiché</label>
+          <div class="select-box">
+            <select id="childSelect" class="child-select" onchange="ParentApp.setChild(this.value)"></select>
+            <svg class="select-chevron" aria-hidden="true"><use href="#ic-chevron-down"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div id="summaryStrip" class="summary-strip" aria-label="Résumé des présences"></div>
+
+      <div class="history-head">
+        <h2 class="history-title" id="uiHistoryTitle">Historique des présences</h2>
+        <div class="refresh-cluster">
+          <span class="sync-time" id="uiSyncTime"></span>
+          <button type="button" id="refreshBtn" class="refresh-btn" onclick="ParentApp.refresh()">
+            <svg class="icon icon-sm" id="refreshIcon" aria-hidden="true"><use href="#ic-refresh"/></svg>
+            <span id="uiRefreshLabel">Actualiser</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="offlineBanner" class="status-notice hidden" role="status">
+        <span class="status-notice-msg">
+          <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-offline"/></svg>
+          <span id="offlineText"></span>
+        </span>
+        <button type="button" class="text-action" onclick="ParentApp.refresh()" id="uiRetryBtn">Réessayer</button>
+      </div>
+
+      <div id="filterTabs" class="tabs-bar" role="tablist" aria-label="Filtrer par statut"></div>
+
+      <div id="liveAnnounce" class="sr-only" aria-live="polite"></div>
+
+      <div id="registerBody"></div>
+
+      <footer class="register-footer">
+        <span id="uiFooterFamily"></span>
+        <button type="button" class="text-action" onclick="ParentApp.disconnect()" id="uiFooterSignOut">Changer de code</button>
+      </footer>
+    </section>
+  </main>
 
   <script>
     const WORKER_BASE = 'https://attendance-ai-proxy.younes-ouffa.workers.dev';
@@ -564,103 +1251,157 @@
 
     const I18N = {
       fr: {
-        title: 'Espace Parents',
-        subtitle: 'Suivi des présences et justifications de vos enfants',
-        enterHeading: 'Entrez votre code d\'accès parent',
-        enterHint: 'Saisissez le code unique fourni par l\'administration (4 lettres + 6 chiffres, ex. AXCV262008).',
-        codeLabel: 'Code parent',
-        submit: 'Consulter les présences',
-        privacy: 'Accès strictement limité aux élèves attribués à ce code',
-        invalidFormat: 'Format invalide : utilisez 4 lettres suivies de 6 chiffres (ex. AXCV262008).',
-        notFound: 'Code parent introuvable. Vérifiez le code saisi.',
-        disabled: 'Ce code parent a été désactivé par l\'administration.',
-        networkError: 'Impossible de contacter le serveur. Vérifiez votre connexion et réessayez.',
-        live: 'Suivi en direct',
-        lastSync: 'Dernière synchro',
+        brand: 'Espace Parents',
+        schoolFallback: 'Registre scolaire officiel',
+        entryTitle: 'Suivi des présences',
+        entryDesc: 'Saisissez votre code familial remis par l\'administration pour consulter l\'assiduité de vos enfants.',
+        codeLabel: 'Code d\'accès parent',
+        codeHint: '4 lettres majuscules suivies de 6 chiffres (ex. WUWN032600).',
+        remember: 'Mémoriser ce code sur cet appareil',
+        submit: 'Consulter le registre',
+        loading: 'Vérification en cours…',
+        privacyNote: 'Accès limité aux élèves attribués.',
+        teacherLink: 'Espace enseignants',
+        signOut: 'Changer de code',
+        childSelectLabel: 'Élève affiché',
+        allChildren: 'Tous les enfants',
+        sumTotal: 'Séances',
+        sumPresent: 'Présences',
+        sumJustified: 'Justifiées',
+        sumUnjustified: 'Non justifiées',
+        historyTitle: 'Historique des présences',
         refresh: 'Actualiser',
-        changeCode: 'Changer de code',
-        allChildren: 'Tous mes enfants',
-        kpiPresence: 'Présence',
-        kpiAbsences: 'Absences',
-        kpiJustified: 'Justifiées',
-        kpiUnjustified: 'Non justifiées',
-        filterAll: 'Tous',
-        filterUnjustified: 'Non justifiées',
-        filterJustified: 'Justifiées',
-        filterAbsent: 'Absences',
-        filterPresent: 'Présences',
-        presentSingle: 'Présent',
-        absentJustified: 'Absence justifiée',
-        absentUnjustified: 'Absence non justifiée',
-        noRecords: 'Aucun enregistrement trouvé pour ce filtre.',
-        teacherLink: 'Accès enseignants / administration →',
-        loading: 'Vérification...',
+        refreshing: 'Actualisation…',
+        refreshed: 'Registre mis à jour.',
+        pullRelease: 'Relâchez pour actualiser',
+        pullHint: 'Tirez pour actualiser',
+        lastSync: 'Mis à jour',
+        offlineMsg: 'Connexion interrompue. Derniers enregistrements affichés.',
+        retry: 'Réessayer',
+        tabAll: 'Tout',
+        tabUnjustified: 'Non justifiées',
+        tabJustified: 'Justifiées',
+        tabPresent: 'Présences',
+        statusPresent: 'Présent',
+        statusJustified: 'Absence justifiée',
+        statusUnjustified: 'Absence non justifiée',
+        errFormat: 'Format incorrect. Saisissez 4 lettres majuscules suivies de 6 chiffres (ex. WUWN032600).',
+        errNotFound: 'Code introuvable. Vérifiez les caractères saisis ou contactez l\'administration.',
+        errDisabled: 'Ce code a été désactivé par l\'administration.',
+        errNetwork: 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.',
+        emptyAll: 'Aucune séance enregistrée pour le moment.',
+        emptyPresent: 'Aucune présence enregistrée pour ce filtre.',
+        emptyJustified: 'Aucune absence justifiée.',
+        emptyUnjustified: 'Aucune absence non justifiée.',
+        themeLight: 'Passer au mode clair',
+        themeDark: 'Passer au mode sombre',
+        langLabel: 'Langue',
+        filterLabel: 'Filtrer par statut',
+        summaryLabel: 'Résumé des présences',
+        studentsCount: '{count} élève(s)',
+        loadingRows: 'Chargement du registre…',
       },
       en: {
-        title: 'Parent Portal',
-        subtitle: 'Track attendance and justification status for your children',
-        enterHeading: 'Enter your parent access code',
-        enterHint: 'Enter the unique code issued by administration (4 letters + 6 digits, e.g. AXCV262008).',
-        codeLabel: 'Parent code',
-        submit: 'View attendance',
-        privacy: 'Access is strictly limited to students assigned to this code',
-        invalidFormat: 'Invalid format: use 4 uppercase letters followed by 6 digits (e.g. AXCV262008).',
-        notFound: 'Parent code not found. Please double-check your code.',
-        disabled: 'This parent code has been disabled by the administration.',
-        networkError: 'Unable to reach the server. Please check your connection and try again.',
-        live: 'Auto-updating',
-        lastSync: 'Last sync',
-        refresh: 'Refresh',
-        changeCode: 'Change code',
+        brand: 'Parent Portal',
+        schoolFallback: 'Official school register',
+        entryTitle: 'Attendance register',
+        entryDesc: 'Enter the family code issued by the school administration to view your children\'s attendance.',
+        codeLabel: 'Parent access code',
+        codeHint: '4 uppercase letters followed by 6 digits (e.g. WUWN032600).',
+        remember: 'Remember this code on this device',
+        submit: 'Open register',
+        loading: 'Checking code…',
+        privacyNote: 'Limited strictly to assigned students.',
+        teacherLink: 'Teacher portal',
+        signOut: 'Change code',
+        childSelectLabel: 'Showing',
         allChildren: 'All children',
-        kpiPresence: 'Attendance',
-        kpiAbsences: 'Absences',
-        kpiJustified: 'Justified',
-        kpiUnjustified: 'Unjustified',
-        filterAll: 'All',
-        filterUnjustified: 'Unjustified',
-        filterJustified: 'Justified',
-        filterAbsent: 'Absences',
-        filterPresent: 'Present',
-        presentSingle: 'Present',
-        absentJustified: 'Justified absence',
-        absentUnjustified: 'Unjustified absence',
-        noRecords: 'No records found for this filter.',
-        teacherLink: 'Teacher / Admin portal →',
-        loading: 'Checking...',
+        sumTotal: 'Sessions',
+        sumPresent: 'Present',
+        sumJustified: 'Justified',
+        sumUnjustified: 'Unjustified',
+        historyTitle: 'Attendance history',
+        refresh: 'Refresh',
+        refreshing: 'Refreshing…',
+        refreshed: 'Register updated.',
+        pullRelease: 'Release to refresh',
+        pullHint: 'Pull to refresh',
+        lastSync: 'Updated',
+        offlineMsg: 'Offline. Showing the most recently loaded records.',
+        retry: 'Retry',
+        tabAll: 'All',
+        tabUnjustified: 'Unjustified',
+        tabJustified: 'Justified',
+        tabPresent: 'Present',
+        statusPresent: 'Present',
+        statusJustified: 'Justified absence',
+        statusUnjustified: 'Unjustified absence',
+        errFormat: 'Invalid format. Enter 4 uppercase letters followed by 6 digits (e.g. WUWN032600).',
+        errNotFound: 'Code not found. Check the characters or contact the school administration.',
+        errDisabled: 'This access code has been disabled by the administration.',
+        errNetwork: 'Could not reach the server. Check your connection and try again.',
+        emptyAll: 'No attendance sessions recorded yet.',
+        emptyPresent: 'No present sessions for this selection.',
+        emptyJustified: 'No justified absences.',
+        emptyUnjustified: 'No unjustified absences.',
+        themeLight: 'Switch to light theme',
+        themeDark: 'Switch to dark theme',
+        langLabel: 'Language',
+        filterLabel: 'Filter by status',
+        summaryLabel: 'Attendance summary',
+        studentsCount: '{count} student(s)',
+        loadingRows: 'Loading register…',
       },
       ar: {
-        title: 'فضاء الأولياء',
-        subtitle: 'متابعة حضور وتبريرات غياب أبنائكم',
-        enterHeading: 'أدخل رمز الولوج الخاص بالولي',
-        enterHint: 'أدخل الرمز الفريد الممنوح من الإدارة (4 أحرف + 6 أرقام، مثال: AXCV262008).',
-        codeLabel: 'رمز الولي',
-        submit: 'عرض الحضور والغياب',
-        privacy: 'الولوج مقتصر حصرياً على التلاميذ المسندين لهذا الرمز',
-        invalidFormat: 'صيغة غير صحيحة: استخدم 4 أحرف إنجليزية كبيرة متبوعة بـ 6 أرقام (مثال: AXCV262008).',
-        notFound: 'رمز الولي غير موجود. يرجى التحقق من الرمز المدخل.',
-        disabled: 'تم تعطيل رمز الولي هذا من طرف الإدارة.',
-        networkError: 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وأعد المحاولة.',
-        live: 'تحديث تلقائي مباشر',
-        lastSync: 'آخر تحديث',
-        refresh: 'تحديث',
-        changeCode: 'تغيير الرمز',
+        brand: 'فضاء الأولياء',
+        schoolFallback: 'سجل الحضور المدرسي الرسمي',
+        entryTitle: 'سجل الحضور والغياب',
+        entryDesc: 'أدخل رمز العائلة المسلم من الإدارة للاطلاع على مواظبة أبنائك وحالة التبريرات.',
+        codeLabel: 'رمز الولوج الخاص بالولي',
+        codeHint: '4 أحرف إنجليزية كبيرة متبوعة بـ 6 أرقام (مثال: WUWN032600).',
+        remember: 'حفظ هذا الرمز على هذا الجهاز',
+        submit: 'فتح السجل',
+        loading: 'جارٍ التحقق من الرمز…',
+        privacyNote: 'الاطلاع مقتصر على التلاميذ المسندين فقط.',
+        teacherLink: 'بوابة الأساتذة',
+        signOut: 'تغيير الرمز',
+        childSelectLabel: 'التلميذ المعروض',
         allChildren: 'جميع الأبناء',
-        kpiPresence: 'الحضور',
-        kpiAbsences: 'الغيابات',
-        kpiJustified: 'مبررة',
-        kpiUnjustified: 'غير مبررة',
-        filterAll: 'الكل',
-        filterUnjustified: 'غير مبررة',
-        filterJustified: 'مبررة',
-        filterAbsent: 'الغيابات',
-        filterPresent: 'الحضور',
-        presentSingle: 'حاضر',
-        absentJustified: 'غياب مبرر',
-        absentUnjustified: 'غياب غير مبرر',
-        noRecords: 'لا توجد سجلات لهذا التصنيف.',
-        teacherLink: 'دخول الأساتذة والإدارة ←',
-        loading: 'جاري التحقق...',
+        sumTotal: 'الحصص',
+        sumPresent: 'الحضور',
+        sumJustified: 'مبررة',
+        sumUnjustified: 'غير مبررة',
+        historyTitle: 'سجل الحضور',
+        refresh: 'تحديث',
+        refreshing: 'جارٍ التحديث…',
+        refreshed: 'تم تحديث السجل.',
+        pullRelease: 'أفلت للتحديث',
+        pullHint: 'اسحب للتحديث',
+        lastSync: 'آخر تحديث',
+        offlineMsg: 'انقطع الاتصال. يتم عرض آخر البيانات المحمّلة.',
+        retry: 'إعادة المحاولة',
+        tabAll: 'الكل',
+        tabUnjustified: 'غير مبررة',
+        tabJustified: 'مبررة',
+        tabPresent: 'الحضور',
+        statusPresent: 'حاضر',
+        statusJustified: 'غياب مبرر',
+        statusUnjustified: 'غياب غير مبرر',
+        errFormat: 'صيغة غير صحيحة. أدخل 4 أحرف إنجليزية كبيرة متبوعة بـ 6 أرقام (مثال: WUWN032600).',
+        errNotFound: 'الرمز غير موجود. تحقق من الأحرف والأرقام أو راجع إدارة المؤسسة.',
+        errDisabled: 'تم تعطيل هذا الرمز من طرف الإدارة.',
+        errNetwork: 'تعذر الاتصال بالخادم. تحقق من الشبكة وأعد المحاولة.',
+        emptyAll: 'لا توجد حصص مسجلة بعد.',
+        emptyPresent: 'لا توجد حصص حضور مطابقة.',
+        emptyJustified: 'لا توجد غيابات مبررة.',
+        emptyUnjustified: 'لا توجد غيابات غير مبررة.',
+        themeLight: 'التبديل إلى الوضع الفاتح',
+        themeDark: 'التبديل إلى الوضع الداكن',
+        langLabel: 'اللغة',
+        filterLabel: 'تصفية حسب الحالة',
+        summaryLabel: 'ملخص الحضور',
+        studentsCount: '{count} تلميذ',
+        loadingRows: 'جارٍ تحميل السجل…',
       },
     };
 
@@ -674,7 +1415,7 @@
     }
 
     function normalizeCode(raw) {
-      return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
+      return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
     }
 
     function clean(v) {
@@ -682,9 +1423,7 @@
     }
 
     function makeChildKey(cls, stu) {
-      const ck = clean(cls).toLowerCase().replace(/\s+/g, '_');
-      const sk = clean(stu).toLowerCase().replace(/\s+/g, '_');
-      return `${ck}::${sk}`;
+      return `${clean(cls).toLowerCase().replace(/\s+/g, '_')}::${clean(stu).toLowerCase().replace(/\s+/g, '_')}`;
     }
 
     function decodeFirestoreVal(v) {
@@ -707,16 +1446,36 @@
       }
     }
 
+    function svgIcon(name, cls = 'icon') {
+      return `<svg class="${cls}" aria-hidden="true"><use href="#ic-${name}"/></svg>`;
+    }
+
     const ParentApp = {
       lang: 'fr',
       code: '',
       data: null,
       selectedChildKey: '',
       statusFilter: 'all',
+      isFetching: false,
+      isOffline: false,
+      lastScrollY: 0,
+      ptrStartY: 0,
+      ptrPulling: false,
+      ptrArmed: false,
       pollTimer: null,
 
-      t(k) {
-        return (I18N[this.lang] && I18N[this.lang][k]) || I18N.fr[k] || k;
+      t(k, vars = null) {
+        let str = (I18N[this.lang] && I18N[this.lang][k]) || I18N.fr[k] || k;
+        if (vars) {
+          for (const [vk, vv] of Object.entries(vars)) {
+            str = str.replace(new RegExp(`\\{${vk}\\}`, 'g'), String(vv));
+          }
+        }
+        return str;
+      },
+
+      locale() {
+        return this.lang === 'ar' ? 'ar-DZ' : (this.lang === 'en' ? 'en-GB' : 'fr-FR');
       },
 
       init() {
@@ -728,16 +1487,48 @@
             document.documentElement.classList.add('dark');
           }
         } catch {}
+
+        this.applyThemeUI();
         this.applyI18n();
+        this.bindPullToRefresh();
+
+        window.addEventListener('offline', () => {
+          if (this.data) {
+            this.isOffline = true;
+            this.updateOfflineBanner();
+          }
+        });
+        window.addEventListener('online', () => {
+          if (this.code && this.data) {
+            this.loadCode(this.code, { silent: true });
+          }
+        });
 
         const params = new URLSearchParams(window.location.search);
         const urlCode = normalizeCode(params.get('code') || '');
         let savedCode = '';
         try { savedCode = normalizeCode(localStorage.getItem(STORAGE_CODE) || ''); } catch {}
+        const rememberEl = document.getElementById('rememberCheck');
+        if (rememberEl) rememberEl.checked = Boolean(savedCode);
+
         const initial = CODE_REGEX.test(urlCode) ? urlCode : (CODE_REGEX.test(savedCode) ? savedCode : '');
         if (initial) {
           document.getElementById('codeInput').value = initial;
-          this.loadCode(initial);
+          this.loadCode(initial, { silent: false, isInitial: true });
+        }
+      },
+
+      handleCodeInput(el) {
+        const start = el.selectionStart;
+        const cleaned = normalizeCode(el.value);
+        if (el.value !== cleaned) {
+          el.value = cleaned;
+          if (typeof start === 'number') {
+            try { el.setSelectionRange(Math.min(start, cleaned.length), Math.min(start, cleaned.length)); } catch {}
+          }
+        }
+        if (el.getAttribute('aria-invalid') === 'true') {
+          this.clearError();
         }
       },
 
@@ -746,52 +1537,86 @@
         this.lang = l;
         try { localStorage.setItem(STORAGE_LANG, l); } catch {}
         this.applyI18n();
-        if (this.data) this.renderDashboard();
+        if (this.data) this.renderRegister();
       },
 
       toggleTheme() {
         const isDark = document.documentElement.classList.toggle('dark');
         try { localStorage.setItem(STORAGE_THEME, isDark ? 'dark' : 'light'); } catch {}
+        this.applyThemeUI();
+      },
+
+      applyThemeUI() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const use = document.getElementById('themeIconUse');
+        const btn = document.getElementById('themeBtn');
+        const meta = document.getElementById('themeColorMeta');
+        if (use) use.setAttribute('href', isDark ? '#ic-sun' : '#ic-moon');
+        if (btn) btn.setAttribute('aria-label', isDark ? this.t('themeLight') : this.t('themeDark'));
+        if (meta) meta.setAttribute('content', isDark ? '#151A17' : '#F8F6F0');
       },
 
       applyI18n() {
         document.documentElement.lang = this.lang;
         document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
-        document.title = `${this.t('title')} · ${this.t('subtitle')}`;
+        document.title = `${this.t('entryTitle')} · ${this.t('brand')}`;
+        document.getElementById('langGroup')?.setAttribute('aria-label', this.t('langLabel'));
+        document.getElementById('brandLink')?.setAttribute('aria-label', this.data?.schoolName || this.t('brand'));
+        document.getElementById('filterTabs')?.setAttribute('aria-label', this.t('filterLabel'));
+        document.getElementById('summaryStrip')?.setAttribute('aria-label', this.t('summaryLabel'));
+        document.getElementById('signOutBtn')?.setAttribute('aria-label', this.t('signOut'));
+
         document.querySelectorAll('.lang-btn').forEach((b) => {
-          b.classList.toggle('active', b.getAttribute('data-lang') === this.lang);
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === this.lang));
         });
-        const map = {
-          uiTitle: 'title',
-          uiSubtitle: 'subtitle',
-          uiEnterHeading: 'enterHeading',
-          uiEnterHint: 'enterHint',
+
+        const textMap = {
+          uiBrand: 'brand',
+          uiSchoolSignature: this.data?.schoolName ? null : 'schoolFallback',
+          entryTitle: 'entryTitle',
+          uiEntryDesc: 'entryDesc',
           uiCodeLabel: 'codeLabel',
-          uiSubmitLabel: 'submit',
-          uiPrivacy: 'privacy',
-          uiLive: 'live',
-          uiRefresh: 'refresh',
-          uiChangeCode: 'changeCode',
+          codeHint: 'codeHint',
+          uiRemember: 'remember',
+          uiSubmitBtn: 'submit',
+          uiPrivacyNote: 'privacyNote',
           uiTeacherLink: 'teacherLink',
+          uiSignOutSr: 'signOut',
+          uiChildSelectLabel: 'childSelectLabel',
+          uiHistoryTitle: 'historyTitle',
+          uiRefreshLabel: 'refresh',
+          uiRetryBtn: 'retry',
+          uiFooterSignOut: 'signOut',
         };
-        for (const [id, key] of Object.entries(map)) {
+        for (const [id, key] of Object.entries(textMap)) {
           const el = document.getElementById(id);
-          if (el) el.textContent = this.t(key);
+          if (el && key) el.textContent = this.t(key);
         }
+        this.applyThemeUI();
+        this.updateOfflineBanner();
       },
 
       showError(msg) {
-        const box = document.getElementById('errorBox');
-        if (!box) return;
-        box.textContent = msg;
-        box.classList.remove('hidden');
+        const input = document.getElementById('codeInput');
+        const box = document.getElementById('codeError');
+        const txt = document.getElementById('codeErrorText');
+        if (input) input.setAttribute('aria-invalid', 'true');
+        if (txt) txt.textContent = msg;
+        if (box) box.classList.remove('hidden');
       },
 
       clearError() {
-        const box = document.getElementById('errorBox');
-        if (!box) return;
-        box.textContent = '';
-        box.classList.add('hidden');
+        const input = document.getElementById('codeInput');
+        const box = document.getElementById('codeError');
+        const txt = document.getElementById('codeErrorText');
+        if (input) input.setAttribute('aria-invalid', 'false');
+        if (txt) txt.textContent = '';
+        if (box) box.classList.add('hidden');
+      },
+
+      announce(msg) {
+        const el = document.getElementById('liveAnnounce');
+        if (el) el.textContent = msg;
       },
 
       stopPolling() {
@@ -816,32 +1641,43 @@
         this.data = null;
         this.selectedChildKey = '';
         this.statusFilter = 'all';
+        this.isOffline = false;
         try { localStorage.removeItem(STORAGE_CODE); } catch {}
-        document.getElementById('codeInput').value = '';
-        document.getElementById('dashView').classList.add('hidden');
+        try {
+          const url = new URL(window.location.href);
+          if (url.searchParams.has('code')) {
+            url.searchParams.delete('code');
+            window.history.replaceState({}, '', url.pathname + (url.search ? url.search : '') + url.hash);
+          }
+        } catch {}
+        const input = document.getElementById('codeInput');
+        if (input) input.value = '';
+        document.getElementById('registerView').classList.add('hidden');
         document.getElementById('entryView').classList.remove('hidden');
-        document.getElementById('uiSubtitle').textContent = this.t('subtitle');
+        document.getElementById('signOutBtn').classList.add('hidden');
+        document.getElementById('uiBrand').textContent = this.t('brand');
+        document.getElementById('brandLink')?.setAttribute('aria-label', this.t('brand'));
         this.clearError();
+        if (input) input.focus();
       },
 
       async submit() {
-        const code = normalizeCode(document.getElementById('codeInput').value);
+        const input = document.getElementById('codeInput');
+        const code = normalizeCode(input.value);
+        input.value = code;
         if (!CODE_REGEX.test(code)) {
-          this.showError(this.t('invalidFormat'));
+          this.showError(this.t('errFormat'));
+          input.focus();
           return;
         }
         await this.loadCode(code, { silent: false });
       },
 
-      async refresh(spin = false) {
-        if (!this.code) return;
-        const icon = document.getElementById('refreshIcon');
-        if (spin && icon) icon.classList.add('spin');
-        try {
-          await this.loadCode(this.code, { silent: true });
-        } finally {
-          if (icon) icon.classList.remove('spin');
-        }
+      async refresh() {
+        if (!this.code || this.isFetching) return;
+        this.lastScrollY = window.scrollY;
+        await this.loadCode(this.code, { silent: true, manualRefresh: true });
+        window.scrollTo({ top: this.lastScrollY, behavior: 'auto' });
       },
 
       async fetchFromWorker(code) {
@@ -854,7 +1690,6 @@
         if (resp.ok && json && json.ok === true) {
           return {
             status: 'ok',
-            source: 'Worker',
             data: {
               code: json.code || code,
               label: String(json.label || ''),
@@ -868,22 +1703,19 @@
         if (resp.status === 404 && json && json.error === 'not_found') return { status: 'not_found' };
         if (resp.status === 403 && json && json.error === 'disabled') return { status: 'disabled' };
         if (resp.status === 400 && json && json.error === 'invalid_format') return { status: 'invalid' };
-        // Legacy Worker without /parent/lookup returns 401 (Missing Firebase Bearer token) or 404 (Not found)
         return { fallback: true };
       },
 
-      async fetchFromFirestoreFallback(code) {
+      async fetchFromFirestore(code) {
         const resp = await fetch(`${FIRESTORE_BASE}/${encodeURIComponent(code)}`);
         if (resp.status === 404) return { status: 'not_found' };
         if (resp.status === 403) return { status: 'disabled' };
         if (!resp.ok) return { status: 'error' };
         const doc = await resp.json();
         const f = doc.fields || {};
-        const active = decodeFirestoreVal(f.active);
-        if (active === false) return { status: 'disabled' };
+        if (decodeFirestoreVal(f.active) === false) return { status: 'disabled' };
         return {
           status: 'ok',
-          source: 'Cloud',
           data: {
             code: decodeFirestoreVal(f.code) || code,
             label: String(decodeFirestoreVal(f.label) || ''),
@@ -895,130 +1727,211 @@
         };
       },
 
-      async loadCode(code, { silent = false } = {}) {
-        const btn = document.getElementById('submitBtn');
-        const label = document.getElementById('uiSubmitLabel');
+      renderLoadingPlaceholders() {
+        const el = document.getElementById('registerBody');
+        if (!el) return;
+        el.innerHTML = `<p class="sr-only">${esc(this.t('loadingRows'))}</p>` +
+          [1, 2, 3, 4].map(() => `
+            <div class="placeholder-row" aria-hidden="true">
+              <div class="placeholder-bar" style="width:72%"></div>
+              <div class="placeholder-bar" style="width:46%"></div>
+            </div>`).join('');
+      },
+
+      async loadCode(code, { silent = false, manualRefresh = false, isInitial = false } = {}) {
+        const submitBtn = document.getElementById('submitBtn');
+        const submitTxt = document.getElementById('uiSubmitBtn');
+        const refreshBtn = document.getElementById('refreshBtn');
+        const refreshIcon = document.getElementById('refreshIcon');
+        this.isFetching = true;
+
         if (!silent) {
           this.clearError();
-          btn.disabled = true;
-          label.textContent = this.t('loading');
+          submitBtn.disabled = true;
+          submitTxt.textContent = this.t('loading');
+          if (isInitial) {
+            document.getElementById('entryView').classList.add('hidden');
+            document.getElementById('registerView').classList.remove('hidden');
+            this.renderLoadingPlaceholders();
+          }
         }
+        if (manualRefresh) {
+          refreshBtn.disabled = true;
+          refreshIcon.classList.add('spin');
+          this.announce(this.t('refreshing'));
+        }
+
         try {
-          let result = await this.fetchFromWorker(code).catch(() => ({ fallback: true }));
-          if (result.fallback) {
-            result = await this.fetchFromFirestoreFallback(code);
+          let res = await this.fetchFromWorker(code).catch(() => ({ fallback: true }));
+          if (res.fallback) {
+            res = await this.fetchFromFirestore(code);
           }
-          if (result.status === 'invalid') {
-            if (!silent) this.showError(this.t('invalidFormat'));
-            return;
-          }
-          if (result.status === 'not_found') {
+
+          if (res.status === 'invalid') {
             this.disconnect();
-            this.showError(this.t('notFound'));
+            document.getElementById('codeInput').value = code;
+            this.showError(this.t('errFormat'));
             return;
           }
-          if (result.status === 'disabled') {
+          if (res.status === 'not_found') {
             this.disconnect();
-            this.showError(this.t('disabled'));
+            document.getElementById('codeInput').value = code;
+            this.showError(this.t('errNotFound'));
             return;
           }
-          if (result.status !== 'ok') {
-            if (!silent) this.showError(this.t('networkError'));
+          if (res.status === 'disabled') {
+            this.disconnect();
+            document.getElementById('codeInput').value = code;
+            this.showError(this.t('errDisabled'));
+            return;
+          }
+          if (res.status !== 'ok') {
+            if (this.data) {
+              this.isOffline = true;
+              this.updateOfflineBanner();
+            } else {
+              document.getElementById('registerView').classList.add('hidden');
+              document.getElementById('entryView').classList.remove('hidden');
+              document.getElementById('codeInput').value = code;
+              this.showError(this.t('errNetwork'));
+            }
             return;
           }
 
+          this.isOffline = false;
           this.code = code;
-          this.data = result.data;
-          try { localStorage.setItem(STORAGE_CODE, code); } catch {}
+          this.data = res.data;
+
+          const remember = document.getElementById('rememberCheck')?.checked;
+          if (remember) {
+            try { localStorage.setItem(STORAGE_CODE, code); } catch {}
+          } else if (!isInitial) {
+            try { localStorage.removeItem(STORAGE_CODE); } catch {}
+          }
+
+          if (this.selectedChildKey && !this.data.students.some((s) => makeChildKey(s.className, s.studentName) === this.selectedChildKey)) {
+            this.selectedChildKey = '';
+          }
+
           document.getElementById('entryView').classList.add('hidden');
-          document.getElementById('dashView').classList.remove('hidden');
-
-          const parts = [];
-          if (this.data.label) parts.push(this.data.label);
-          if (this.data.schoolName) parts.push(this.data.schoolName);
-          parts.push(code);
-          document.getElementById('uiSubtitle').textContent = parts.join(' · ');
-
-          const badge = document.getElementById('uiSourceBadge');
-          if (badge) {
-            badge.textContent = result.source || '';
-            badge.classList.toggle('hidden', !result.source);
-          }
-          this.renderDashboard();
+          document.getElementById('registerView').classList.remove('hidden');
+          document.getElementById('signOutBtn').classList.remove('hidden');
+          this.renderRegister();
           this.startPolling();
+          if (manualRefresh) this.announce(this.t('refreshed'));
         } catch {
-          if (!silent) this.showError(this.t('networkError'));
-        } finally {
-          if (!silent) {
-            btn.disabled = false;
-            label.textContent = this.t('submit');
+          if (this.data) {
+            this.isOffline = true;
+            this.updateOfflineBanner();
+          } else {
+            document.getElementById('registerView').classList.add('hidden');
+            document.getElementById('entryView').classList.remove('hidden');
+            document.getElementById('codeInput').value = code;
+            this.showError(this.t('errNetwork'));
           }
+        } finally {
+          this.isFetching = false;
+          submitBtn.disabled = false;
+          submitTxt.textContent = this.t('submit');
+          refreshBtn.disabled = false;
+          refreshIcon.classList.remove('spin');
+          const ptr = document.getElementById('ptrBar');
+          if (ptr) ptr.classList.remove('visible');
         }
+      },
+
+      updateOfflineBanner() {
+        const banner = document.getElementById('offlineBanner');
+        const txt = document.getElementById('offlineText');
+        if (!banner || !txt) return;
+        txt.textContent = this.t('offlineMsg');
+        banner.classList.toggle('hidden', !this.isOffline);
       },
 
       setChild(ck) {
         this.selectedChildKey = ck || '';
-        this.renderDashboard();
+        this.renderRegister();
       },
 
       setFilter(f) {
         this.statusFilter = f || 'all';
-        this.renderDashboard();
+        this.renderRegister();
       },
 
-      fmtDate(dStr) {
-        const p = String(dStr || '').split('-');
-        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : (dStr || '—');
+      formatDateParts(dateStr, isoTs) {
+        const parts = String(dateStr || '').split('-');
+        if (parts.length !== 3) return { date: dateStr || '—', sub: '' };
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (Number.isNaN(d.getTime())) return { date: dateStr, sub: '' };
+        const dateFmt = new Intl.DateTimeFormat(this.locale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+        const weekday = new Intl.DateTimeFormat(this.locale(), { weekday: 'short' }).format(d);
+        let timeStr = '';
+        if (isoTs) {
+          const td = new Date(isoTs);
+          if (!Number.isNaN(td.getTime())) {
+            timeStr = new Intl.DateTimeFormat(this.locale(), { hour: '2-digit', minute: '2-digit' }).format(td);
+          }
+        }
+        return { date: dateFmt, sub: timeStr ? `${weekday} · ${timeStr}` : weekday };
       },
 
-      fmtTime(iso) {
+      formatMonthHeading(yyyyMm) {
+        const parts = String(yyyyMm || '').split('-');
+        if (parts.length !== 2) return yyyyMm;
+        const d = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);
+        if (Number.isNaN(d.getTime())) return yyyyMm;
+        return new Intl.DateTimeFormat(this.locale(), { month: 'long', year: 'numeric' }).format(d);
+      },
+
+      formatSyncTime(iso) {
         if (!iso) return '';
         const d = new Date(iso);
         if (Number.isNaN(d.getTime())) return '';
-        const loc = this.lang === 'ar' ? 'ar-DZ' : (this.lang === 'en' ? 'en-GB' : 'fr-FR');
-        return d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+        return `${this.t('lastSync')}: ${new Intl.DateTimeFormat(this.locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(d)}`;
       },
 
-      fmtSync(iso) {
-        if (!iso) return '—';
-        const d = new Date(iso);
-        if (Number.isNaN(d.getTime())) return '—';
-        const loc = this.lang === 'ar' ? 'ar-DZ' : (this.lang === 'en' ? 'en-GB' : 'fr-FR');
-        return d.toLocaleString(loc, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-      },
-
-      renderDashboard() {
+      renderRegister() {
         if (!this.data) return;
         const students = this.data.students || [];
         const allRecords = this.data.records || [];
 
-        document.getElementById('uiLastSync').textContent = `${this.t('lastSync')}: ${this.fmtSync(this.data.lastSyncedAt)}`;
+        const brand = document.getElementById('uiBrand');
+        const brandLabel = this.data.schoolName || this.t('brand');
+        if (brand) brand.textContent = brandLabel;
+        document.getElementById('brandLink')?.setAttribute('aria-label', brandLabel);
 
-        const childrenArea = document.getElementById('childrenArea');
+        // Child identity header + conditional switcher
+        const switcherWrap = document.getElementById('childSwitcherWrap');
+        const selectEl = document.getElementById('childSelect');
+        const nameEl = document.getElementById('activeChildName');
+        const metaEl = document.getElementById('activeChildMeta');
+
         if (students.length > 1) {
-          childrenArea.innerHTML = `
-            <div class="child-tabs">
-              <button type="button" class="chip ${!this.selectedChildKey ? 'active' : ''}" onclick="ParentApp.setChild('')">
-                ${esc(this.t('allChildren'))} (${students.length})
-              </button>
-              ${students.map((s) => {
-                const ck = makeChildKey(s.className, s.studentName);
-                return `<button type="button" class="chip ${this.selectedChildKey === ck ? 'active' : ''}" onclick="ParentApp.setChild('${esc(ck)}')" dir="auto">${esc(s.studentName)} <span style="opacity:.75;font-size:10.5px;">· ${esc(s.className)}</span></button>`;
-              }).join('')}
-            </div>`;
+          switcherWrap.classList.remove('hidden');
+          selectEl.innerHTML = `<option value="">${esc(this.t('allChildren'))} (${students.length})</option>` +
+            students.map((s) => {
+              const ck = makeChildKey(s.className, s.studentName);
+              return `<option value="${esc(ck)}" ${this.selectedChildKey === ck ? 'selected' : ''}>${esc(s.studentName)} — ${esc(s.className)}</option>`;
+            }).join('');
+          const activeStudent = students.find((s) => makeChildKey(s.className, s.studentName) === this.selectedChildKey);
+          if (activeStudent) {
+            nameEl.textContent = activeStudent.studentName;
+            metaEl.innerHTML = `<span dir="auto">${esc(activeStudent.className)}</span>` +
+              (this.data.schoolName ? `<span aria-hidden="true">·</span><span dir="auto">${esc(this.data.schoolName)}</span>` : '');
+          } else {
+            nameEl.textContent = this.data.label || this.t('allChildren');
+            metaEl.innerHTML = `<span>${esc(this.t('studentsCount', { count: students.length }))}</span>` +
+              (this.data.schoolName ? `<span aria-hidden="true">·</span><span dir="auto">${esc(this.data.schoolName)}</span>` : '');
+          }
         } else if (students.length === 1) {
-          const s = students[0];
-          const init = clean(s.studentName).slice(0, 1).toUpperCase() || 'E';
-          childrenArea.innerHTML = `
-            <div class="child-banner">
-              <div class="child-avatar">${esc(init)}</div>
-              <div style="min-width:0">
-                <div style="font-size:14.5px;font-weight:900;" dir="auto">${esc(s.studentName)}</div>
-                <div style="font-size:11.5px;font-weight:800;color:var(--accent);" dir="auto">${esc(s.className)}</div>
-              </div>
-            </div>`;
+          switcherWrap.classList.add('hidden');
+          nameEl.textContent = students[0].studentName;
+          metaEl.innerHTML = `<span dir="auto">${esc(students[0].className)}</span>` +
+            (this.data.schoolName ? `<span aria-hidden="true">·</span><span dir="auto">${esc(this.data.schoolName)}</span>` : '');
         } else {
-          childrenArea.innerHTML = '';
+          switcherWrap.classList.add('hidden');
+          nameEl.textContent = this.data.label || this.t('brand');
+          metaEl.textContent = this.data.schoolName || '';
         }
 
         const scoped = allRecords.filter((r) => {
@@ -1026,90 +1939,158 @@
           return makeChildKey(r.className, r.studentName) === this.selectedChildKey;
         });
 
-        let present = 0, absent = 0, justified = 0, unjustified = 0;
+        let present = 0, justified = 0, unjustified = 0;
         for (const r of scoped) {
           if (r.status === 'absent') {
-            absent++;
             if (r.justificationStatus === 'justified') justified++;
             else unjustified++;
           } else {
             present++;
           }
         }
-        const total = present + absent;
-        const presRate = total > 0 ? Math.round((present / total) * 1000) / 10 : 0;
-        const absRate = total > 0 ? Math.round((absent / total) * 1000) / 10 : 0;
+        const total = present + justified + unjustified;
 
-        document.getElementById('kpiArea').innerHTML = `
-          <div class="kpi ok">
-            <div class="kpi-label">${esc(this.t('kpiPresence'))}</div>
-            <div class="kpi-val">${presRate}%</div>
-            <div class="kpi-sub">${present}/${total}</div>
+        document.getElementById('summaryStrip').innerHTML = `
+          <div class="summary-item">
+            <span class="summary-item-label">${esc(this.t('sumTotal'))}</span>
+            <span class="summary-item-val">${total}</span>
           </div>
-          <div class="kpi">
-            <div class="kpi-label">${esc(this.t('kpiAbsences'))}</div>
-            <div class="kpi-val">${absent}</div>
-            <div class="kpi-sub">${absRate}%</div>
+          <div class="summary-item">
+            <span class="summary-item-label">${esc(this.t('sumPresent'))}</span>
+            <span class="summary-item-val present">${present}</span>
           </div>
-          <div class="kpi teal">
-            <div class="kpi-label">${esc(this.t('kpiJustified'))}</div>
-            <div class="kpi-val">${justified}</div>
+          <div class="summary-item">
+            <span class="summary-item-label">${esc(this.t('sumJustified'))}</span>
+            <span class="summary-item-val justified">${justified}</span>
           </div>
-          <div class="kpi warn">
-            <div class="kpi-label">${esc(this.t('kpiUnjustified'))}</div>
-            <div class="kpi-val">${unjustified}</div>
+          <div class="summary-item">
+            <span class="summary-item-label">${esc(this.t('sumUnjustified'))}</span>
+            <span class="summary-item-val unjustified">${unjustified}</span>
           </div>
         `;
 
-        const filters = [
-          ['all', this.t('filterAll'), total],
-          ['unjustified', this.t('filterUnjustified'), unjustified],
-          ['justified', this.t('filterJustified'), justified],
-          ['absent', this.t('filterAbsent'), absent],
-          ['present', this.t('filterPresent'), present],
+        document.getElementById('uiSyncTime').textContent = this.formatSyncTime(this.data.lastSyncedAt);
+        this.updateOfflineBanner();
+
+        const tabs = [
+          ['all', this.t('tabAll'), total],
+          ['present', this.t('tabPresent'), present],
+          ['justified', this.t('tabJustified'), justified],
+          ['unjustified', this.t('tabUnjustified'), unjustified],
         ];
-        document.getElementById('filterArea').innerHTML = filters.map(([k, lbl, cnt]) =>
-          `<button type="button" class="chip chip-round ${this.statusFilter === k ? 'active' : ''}" onclick="ParentApp.setFilter('${k}')">${esc(lbl)} <span style="opacity:.7">${cnt}</span></button>`
+        document.getElementById('filterTabs').innerHTML = tabs.map(([key, lbl, cnt]) =>
+          `<button type="button" role="tab" class="tab-btn" aria-selected="${this.statusFilter === key}" onclick="ParentApp.setFilter('${key}')">${esc(lbl)} <span class="tab-count">${cnt}</span></button>`
         ).join('');
 
         const filtered = scoped.filter((r) => {
-          if (this.statusFilter === 'present') return r.status === 'present';
-          if (this.statusFilter === 'absent') return r.status === 'absent';
+          if (this.statusFilter === 'present') return r.status !== 'absent';
           if (this.statusFilter === 'justified') return r.status === 'absent' && r.justificationStatus === 'justified';
           if (this.statusFilter === 'unjustified') return r.status === 'absent' && r.justificationStatus !== 'justified';
           return true;
+        }).sort((a, b) => {
+          const da = String(a.date || '');
+          const db = String(b.date || '');
+          if (db !== da) return db.localeCompare(da);
+          return String(b.takenAt || '').localeCompare(String(a.takenAt || ''));
         });
 
-        const recEl = document.getElementById('recordsArea');
+        const footerFam = document.getElementById('uiFooterFamily');
+        if (footerFam) {
+          footerFam.innerHTML = (this.data.label ? `<span dir="auto">${esc(this.data.label)}</span> · ` : '') +
+            `<span class="meta-code">${esc(this.code)}</span>`;
+        }
+
+        const body = document.getElementById('registerBody');
         if (filtered.length === 0) {
-          recEl.innerHTML = `<div class="empty">${esc(this.t('noRecords'))}</div>`;
+          const emptyKey = this.statusFilter === 'present'
+            ? 'emptyPresent'
+            : (this.statusFilter === 'justified'
+              ? 'emptyJustified'
+              : (this.statusFilter === 'unjustified' ? 'emptyUnjustified' : 'emptyAll'));
+          body.innerHTML = `<div class="state-block"><p>${esc(this.t(emptyKey))}</p></div>`;
           return;
         }
-        recEl.innerHTML = filtered.map((r) => {
-          const isAbs = r.status === 'absent';
-          const isJust = isAbs && r.justificationStatus === 'justified';
-          const cls = !isAbs ? 'present' : (isJust ? 'justified' : 'unjustified');
-          const badgeText = !isAbs ? this.t('presentSingle') : (isJust ? this.t('absentJustified') : this.t('absentUnjustified'));
-          const timeStr = this.fmtTime(r.takenAt);
-          return `
-            <div class="record ${cls}">
-              <div class="rec-left">
-                <div class="rec-title-row">
-                  ${(students.length > 1 || !this.selectedChildKey)
-                    ? `<span class="rec-student" dir="auto">${esc(r.studentName)}</span><span class="pill-class" dir="auto">${esc(r.className)}</span>`
-                    : ''}
-                  ${r.teachingSubject ? `<span class="pill-subj">${esc(r.teachingSubject)}</span>` : ''}
+
+        // Group reverse-chronologically by YYYY-MM
+        const groups = new Map();
+        for (const r of filtered) {
+          const ym = /^\d{4}-\d{2}/.test(String(r.date || '')) ? String(r.date).slice(0, 7) : 'other';
+          if (!groups.has(ym)) groups.set(ym, []);
+          groups.get(ym).push(r);
+        }
+
+        const showChildInRow = students.length > 1 && !this.selectedChildKey;
+        let html = '';
+        for (const [ym, rows] of groups.entries()) {
+          const heading = ym === 'other' ? this.t('historyTitle') : this.formatMonthHeading(ym);
+          html += `<section class="month-group"><h3 class="month-heading">${esc(heading)}</h3><ul class="record-list">`;
+          for (const r of rows) {
+            const isAbs = r.status === 'absent';
+            const isJust = isAbs && r.justificationStatus === 'justified';
+            const stKey = !isAbs ? 'present' : (isJust ? 'justified' : 'unjustified');
+            const stLabel = !isAbs ? this.t('statusPresent') : (isJust ? this.t('statusJustified') : this.t('statusUnjustified'));
+            const dp = this.formatDateParts(r.date, r.takenAt);
+            const contextParts = [];
+            if (showChildInRow) contextParts.push(`<strong dir="auto">${esc(r.studentName)}</strong>`);
+            if (r.teachingSubject) contextParts.push(`<span dir="auto">${esc(r.teachingSubject)}</span>`);
+            if (r.teacherName) contextParts.push(`<span class="rec-context-muted" dir="auto">${esc(r.teacherName)}</span>`);
+            if (showChildInRow && r.className) contextParts.push(`<span class="rec-context-muted" dir="auto">${esc(r.className)}</span>`);
+            const noteHtml = isAbs && clean(r.note)
+              ? `<p class="rec-note" dir="auto">${esc(r.note)}</p>`
+              : '';
+            html += `
+              <li class="record-row">
+                <div class="rec-date-col">
+                  <span class="rec-date">${esc(dp.date)}</span>
+                  ${dp.sub ? `<span class="rec-sub">${esc(dp.sub)}</span>` : ''}
                 </div>
-                <div class="rec-meta">
-                  <span>${esc(this.fmtDate(r.date))}</span>
-                  ${timeStr ? `<span>· ${esc(timeStr)}</span>` : ''}
-                  ${r.teacherName ? `<span dir="auto">· ${esc(r.teacherName)}</span>` : ''}
+                <div class="rec-status-col ${stKey}">
+                  ${svgIcon(stKey, 'icon')}
+                  <span>${esc(stLabel)}</span>
                 </div>
-                ${isAbs && r.note ? `<div class="rec-note" dir="auto">${esc(r.note)}</div>` : ''}
-              </div>
-              <span class="status-badge ${cls}">${esc(badgeText)}</span>
-            </div>`;
-        }).join('');
+                <div class="rec-detail-col">
+                  ${contextParts.length ? `<div class="rec-context">${contextParts.join('')}</div>` : ''}
+                  ${noteHtml}
+                </div>
+              </li>`;
+          }
+          html += '</ul></section>';
+        }
+        body.innerHTML = html;
+      },
+
+      bindPullToRefresh() {
+        const ptrBar = document.getElementById('ptrBar');
+        const ptrText = document.getElementById('ptrText');
+        const THRESHOLD = 72;
+        window.addEventListener('touchstart', (e) => {
+          if (!this.data || this.isFetching || window.scrollY > 0 || e.touches.length !== 1) return;
+          this.ptrStartY = e.touches[0].clientY;
+          this.ptrPulling = true;
+          this.ptrArmed = false;
+        }, { passive: true });
+        window.addEventListener('touchmove', (e) => {
+          if (!this.ptrPulling) return;
+          const dy = e.touches[0].clientY - this.ptrStartY;
+          if (dy > 18 && window.scrollY <= 0) {
+            ptrBar.classList.add('visible');
+            this.ptrArmed = dy >= THRESHOLD;
+            ptrText.textContent = this.ptrArmed ? this.t('pullRelease') : this.t('pullHint');
+          } else if (dy <= 0) {
+            ptrBar.classList.remove('visible');
+            this.ptrArmed = false;
+          }
+        }, { passive: true });
+        window.addEventListener('touchend', () => {
+          if (!this.ptrPulling) return;
+          this.ptrPulling = false;
+          if (this.ptrArmed) {
+            this.ptrArmed = false;
+            this.refresh();
+          } else {
+            ptrBar.classList.remove('visible');
+          }
+        }, { passive: true });
       },
     };
 
