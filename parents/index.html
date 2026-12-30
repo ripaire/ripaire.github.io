@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0d9488">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Espace Parents">
+  <title>Espace Parents · Suivi des Présences</title>
+  <link rel="icon" type="image/png" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/icon-512.png">
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent: #0d9488;
+      --accent-dark: #0f766e;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --ok: #059669;
+      --ok-soft: #ecfdf5;
+      --ok-border: #a7f3d0;
+      --warn: #e11d48;
+      --warn-soft: #fff1f2;
+      --warn-border: #fecdd3;
+      --indigo-soft: #eef2ff;
+      --indigo-text: #4338ca;
+      --shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.14);
+      --radius: 16px;
+    }
+    html.dark {
+      --bg: #090d16;
+      --surface: #0f172a;
+      --surface-2: #111b31;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #14b8a6;
+      --accent-dark: #0d9488;
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --accent-border: rgba(20, 184, 166, 0.35);
+      --ok: #34d399;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --ok-border: rgba(16, 185, 129, 0.32);
+      --warn: #fb7185;
+      --warn-soft: rgba(244, 63, 94, 0.15);
+      --warn-border: rgba(244, 63, 94, 0.35);
+      --indigo-soft: rgba(99, 102, 241, 0.16);
+      --indigo-text: #a5b4fc;
+      --shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", "Cairo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+    .page {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 2px 0 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .lang-group {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 5px 7px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--text);
+      color: var(--surface);
+    }
+    .icon-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .entry-card {
+      max-width: 440px;
+      width: 100%;
+      margin: 28px auto 0;
+      text-align: center;
+    }
+    .key-badge {
+      width: 58px;
+      height: 58px;
+      border-radius: 18px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    h1.entry-title {
+      font-size: 20px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      letter-spacing: -0.01em;
+    }
+    .entry-desc {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin: 0 0 18px;
+    }
+    .field-label {
+      display: block;
+      text-align: start;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .code-input {
+      width: 100%;
+      height: 54px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .code-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px var(--accent-soft);
+    }
+    .primary-btn {
+      width: 100%;
+      height: 46px;
+      margin-top: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .primary-btn:hover { opacity: 0.94; }
+    .primary-btn:active { transform: scale(0.99); }
+    .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .error-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warn-soft);
+      border: 1px solid var(--warn-border);
+      color: var(--warn);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: start;
+    }
+    .privacy-note {
+      margin-top: 14px;
+      font-size: 11px;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hidden { display: none !important; }
+    .dash-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: var(--ok);
+    }
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ok);
+    }
+    .btn-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .sm-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      height: 32px;
+      padding: 0 11px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .sm-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .sm-btn.danger { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
+    .child-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .chip-round { border-radius: 999px; padding: 5px 11px; font-size: 11px; }
+    .chip-round.active { background: var(--text); border-color: var(--text); color: var(--surface); }
+    .child-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      margin-top: 12px;
+    }
+    .child-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    @media (min-width: 560px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+      text-align: center;
+    }
+    .kpi.ok { background: var(--ok-soft); border-color: var(--ok-border); }
+    .kpi.teal { background: var(--accent-soft); border-color: var(--accent-border); }
+    .kpi.warn { background: var(--warn-soft); border-color: var(--warn-border); }
+    .kpi-label { font-size: 11px; font-weight: 800; color: var(--muted); }
+    .kpi.ok .kpi-label, .kpi.ok .kpi-val { color: var(--ok); }
+    .kpi.teal .kpi-label, .kpi.teal .kpi-val { color: var(--accent); }
+    .kpi.warn .kpi-label, .kpi.warn .kpi-val { color: var(--warn); }
+    .kpi-val { font-size: 24px; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
+    .list-wrap { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .record {
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px 14px;
+      background: var(--surface);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .record.present { border-color: var(--ok-border); }
+    .record.justified { background: var(--accent-soft); border-color: var(--accent-border); }
+    .record.unjustified { background: var(--warn-soft); border-color: var(--warn-border); }
+    .rec-left { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 5px; }
+    .rec-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .rec-student { font-size: 13.5px; font-weight: 800; }
+    .pill-class {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill-subj {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--indigo-soft);
+      color: var(--indigo-text);
+    }
+    .rec-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .rec-note {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      background: var(--surface);
+      border: 1px solid var(--accent-border);
+      border-radius: 8px;
+      padding: 5px 8px;
+    }
+    .status-badge {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .status-badge.present { background: var(--ok-soft); color: var(--ok); border: 1px solid var(--ok-border); }
+    .status-badge.justified { background: #0d9488; color: #fff; }
+    .status-badge.unjustified { background: #e11d48; color: #fff; }
+    .empty {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .spin { animation: spin 0.9s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .footer-link {
+      text-align: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .footer-link a { color: var(--accent); text-decoration: none; font-weight: 700; }
+    .footer-link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10s3-3 10-3 10 3 10 3-3 3-10 3-10-3-10-3Z"/><circle cx="12" cy="4" r="2"/><path d="M6 12v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6"/></svg>
+        </div>
+        <div style="min-width:0">
+          <p class="brand-title" id="uiTitle">Espace Parents</p>
+          <p class="brand-sub" id="uiSubtitle">Suivi des présences et justifications de vos enfants</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="lang-group" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" data-lang="fr" onclick="ParentApp.setLang('fr')">FR</button>
+          <button type="button" class="lang-btn" data-lang="en" onclick="ParentApp.setLang('en')">EN</button>
+          <button type="button" class="lang-btn" data-lang="ar" onclick="ParentApp.setLang('ar')">AR</button>
+        </div>
+        <button type="button" class="icon-btn" onclick="ParentApp.toggleTheme()" aria-label="Theme">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <section id="entryView" class="card entry-card">
+      <div class="key-badge" aria-hidden="true">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+      </div>
+      <h1 class="entry-title" id="uiEnterHeading">Entrez votre code d'accès parent</h1>
+      <p class="entry-desc" id="uiEnterHint">Saisissez le code unique fourni par l'administration (4 lettres + 6 chiffres, ex. AXCV262008).</p>
+
+      <form onsubmit="event.preventDefault(); ParentApp.submit();">
+        <label class="field-label" for="codeInput" id="uiCodeLabel">Code parent</label>
+        <input
+          id="codeInput"
+          class="code-input"
+          type="text"
+          maxlength="10"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          placeholder="AXCV262008"
+          oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)"
+        >
+        <div id="errorBox" class="error-box hidden" role="alert"></div>
+        <button id="submitBtn" type="submit" class="primary-btn">
+          <span id="uiSubmitLabel">Consulter les présences</span>
+        </button>
+      </form>
+
+      <div class="privacy-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span id="uiPrivacy">Accès strictement limité aux élèves attribués à ce code</span>
+      </div>
+    </section>
+
+    <section id="dashView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
+      <div class="card" style="padding:14px 16px;">
+        <div class="dash-head">
+          <div class="meta-row">
+            <span class="live-pill"><span class="live-dot"></span><span id="uiLive">Mise à jour automatique</span></span>
+            <span id="uiLastSync"></span>
+            <span id="uiSourceBadge" class="pill-class hidden"></span>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="sm-btn" onclick="ParentApp.refresh(true)">
+              <svg id="refreshIcon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              <span id="uiRefresh">Actualiser</span>
+            </button>
+            <button type="button" class="sm-btn danger" onclick="ParentApp.disconnect()">
+              <span id="uiChangeCode">Changer de code</span>
+            </button>
+          </div>
+        </div>
+        <div id="childrenArea"></div>
+      </div>
+
+      <div id="kpiArea" class="kpi-grid"></div>
+
+      <div class="card" style="padding:14px 16px;">
+        <div id="filterArea" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+        <div id="recordsArea" class="list-wrap"></div>
+      </div>
+    </section>
+
+    <div class="footer-link">
+      <a href="/" id="uiTeacherLink">Accès enseignants / administration →</a>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_BASE = 'https://attendance-ai-proxy.younes-ouffa.workers.dev';
+    const FIRESTORE_BASE = 'https://firestore.googleapis.com/v1/projects/attendance-ripaire/databases/(default)/documents/parent_codes';
+    const CODE_REGEX = /^[A-Z]{4}\d{6}$/;
+    const STORAGE_CODE = 'att_parent_portal_code';
+    const STORAGE_LANG = 'att_parent_portal_lang';
+    const STORAGE_THEME = 'att_parent_portal_theme';
+
+    const I18N = {
+      fr: {
+        title: 'Espace Parents',
+        subtitle: 'Suivi des présences et justifications de vos enfants',
+        enterHeading: 'Entrez votre code d\'accès parent',
+        enterHint: 'Saisissez le code unique fourni par l\'administration (4 lettres + 6 chiffres, ex. AXCV262008).',
+        codeLabel: 'Code parent',
+        submit: 'Consulter les présences',
+        privacy: 'Accès strictement limité aux élèves attribués à ce code',
+        invalidFormat: 'Format invalide : utilisez 4 lettres suivies de 6 chiffres (ex. AXCV262008).',
+        notFound: 'Code parent introuvable. Vérifiez le code saisi.',
+        disabled: 'Ce code parent a été désactivé par l\'administration.',
+        networkError: 'Impossible de contacter le serveur. Vérifiez votre connexion et réessayez.',
+        live: 'Suivi en direct',
+        lastSync: 'Dernière synchro',
+        refresh: 'Actualiser',
+        changeCode: 'Changer de code',
+        allChildren: 'Tous mes enfants',
+        kpiPresence: 'Présence',
+        kpiAbsences: 'Absences',
+        kpiJustified: 'Justifiées',
+        kpiUnjustified: 'Non justifiées',
+        filterAll: 'Tous',
+        filterUnjustified: 'Non justifiées',
+        filterJustified: 'Justifiées',
+        filterAbsent: 'Absences',
+        filterPresent: 'Présences',
+        presentSingle: 'Présent',
+        absentJustified: 'Absence justifiée',
+        absentUnjustified: 'Absence non justifiée',
+        noRecords: 'Aucun enregistrement trouvé pour ce filtre.',
+        teacherLink: 'Accès enseignants / administration →',
+        loading: 'Vérification...',
+      },
+      en: {
+        title: 'Parent Portal',
+        subtitle: 'Track attendance and justification status for your children',
+        enterHeading: 'Enter your parent access code',
+        enterHint: 'Enter the unique code issued by administration (4 letters + 6 digits, e.g. AXCV262008).',
+        codeLabel: 'Parent code',
+        submit: 'View attendance',
+        privacy: 'Access is strictly limited to students assigned to this code',
+        invalidFormat: 'Invalid format: use 4 uppercase letters followed by 6 digits (e.g. AXCV262008).',
+        notFound: 'Parent code not found. Please double-check your code.',
+        disabled: 'This parent code has been disabled by the administration.',
+        networkError: 'Unable to reach the server. Please check your connection and try again.',
+        live: 'Auto-updating',
+        lastSync: 'Last sync',
+        refresh: 'Refresh',
+        changeCode: 'Change code',
+        allChildren: 'All children',
+        kpiPresence: 'Attendance',
+        kpiAbsences: 'Absences',
+        kpiJustified: 'Justified',
+        kpiUnjustified: 'Unjustified',
+        filterAll: 'All',
+        filterUnjustified: 'Unjustified',
+        filterJustified: 'Justified',
+        filterAbsent: 'Absences',
+        filterPresent: 'Present',
+        presentSingle: 'Present',
+        absentJustified: 'Justified absence',
+        absentUnjustified: 'Unjustified absence',
+        noRecords: 'No records found for this filter.',
+        teacherLink: 'Teacher / Admin portal →',
+        loading: 'Checking...',
+      },
+      ar: {
+        title: 'فضاء الأولياء',
+        subtitle: 'متابعة حضور وتبريرات غياب أبنائكم',
+        enterHeading: 'أدخل رمز الولوج الخاص بالولي',
+        enterHint: 'أدخل الرمز الفريد الممنوح من الإدارة (4 أحرف + 6 أرقام، مثال: AXCV262008).',
+        codeLabel: 'رمز الولي',
+        submit: 'عرض الحضور والغياب',
+        privacy: 'الولوج مقتصر حصرياً على التلاميذ المسندين لهذا الرمز',
+        invalidFormat: 'صيغة غير صحيحة: استخدم 4 أحرف إنجليزية كبيرة متبوعة بـ 6 أرقام (مثال: AXCV262008).',
+        notFound: 'رمز الولي غير موجود. يرجى التحقق من الرمز المدخل.',
+        disabled: 'تم تعطيل رمز الولي هذا من طرف الإدارة.',
+        networkError: 'تعذر الاتصال بالخادم. تحقق من اتصال الإنترنت وأعد المحاولة.',
+        live: 'تحديث تلقائي مباشر',
+        lastSync: 'آخر تحديث',
+        refresh: 'تحديث',
+        changeCode: 'تغيير الرمز',
+        allChildren: 'جميع الأبناء',
+        kpiPresence: 'الحضور',
+        kpiAbsences: 'الغيابات',
+        kpiJustified: 'مبررة',
+        kpiUnjustified: 'غير مبررة',
+        filterAll: 'الكل',
+        filterUnjustified: 'غير مبررة',
+        filterJustified: 'مبررة',
+        filterAbsent: 'الغيابات',
+        filterPresent: 'الحضور',
+        presentSingle: 'حاضر',
+        absentJustified: 'غياب مبرر',
+        absentUnjustified: 'غياب غير مبرر',
+        noRecords: 'لا توجد سجلات لهذا التصنيف.',
+        teacherLink: 'دخول الأساتذة والإدارة ←',
+        loading: 'جاري التحقق...',
+      },
+    };
+
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function normalizeCode(raw) {
+      return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
+    }
+
+    function clean(v) {
+      return String(v || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function makeChildKey(cls, stu) {
+      const ck = clean(cls).toLowerCase().replace(/\s+/g, '_');
+      const sk = clean(stu).toLowerCase().replace(/\s+/g, '_');
+      return `${ck}::${sk}`;
+    }
+
+    function decodeFirestoreVal(v) {
+      if (!v || typeof v !== 'object') return undefined;
+      if ('stringValue' in v) return v.stringValue;
+      if ('integerValue' in v) return Number(v.integerValue);
+      if ('booleanValue' in v) return Boolean(v.booleanValue);
+      if ('timestampValue' in v) return v.timestampValue;
+      return undefined;
+    }
+
+    function parseJsonArr(raw) {
+      if (Array.isArray(raw)) return raw;
+      if (typeof raw !== 'string' || !raw.trim()) return [];
+      try {
+        const p = JSON.parse(raw);
+        return Array.isArray(p) ? p : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const ParentApp = {
+      lang: 'fr',
+      code: '',
+      data: null,
+      selectedChildKey: '',
+      statusFilter: 'all',
+      pollTimer: null,
+
+      t(k) {
+        return (I18N[this.lang] && I18N[this.lang][k]) || I18N.fr[k] || k;
+      },
+
+      init() {
+        try {
+          const savedLang = localStorage.getItem(STORAGE_LANG);
+          if (savedLang && I18N[savedLang]) this.lang = savedLang;
+          const savedTheme = localStorage.getItem(STORAGE_THEME);
+          if (savedTheme === 'dark' || (!savedTheme && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch {}
+        this.applyI18n();
+
+        const params = new URLSearchParams(window.location.search);
+        const urlCode = normalizeCode(params.get('code') || '');
+        let savedCode = '';
+        try { savedCode = normalizeCode(localStorage.getItem(STORAGE_CODE) || ''); } catch {}
+        const initial = CODE_REGEX.test(urlCode) ? urlCode : (CODE_REGEX.test(savedCode) ? savedCode : '');
+        if (initial) {
+          document.getElementById('codeInput').value = initial;
+          this.loadCode(initial);
+        }
+      },
+
+      setLang(l) {
+        if (!I18N[l]) return;
+        this.lang = l;
+        try { localStorage.setItem(STORAGE_LANG, l); } catch {}
+        this.applyI18n();
+        if (this.data) this.renderDashboard();
+      },
+
+      toggleTheme() {
+        const isDark = document.documentElement.classList.toggle('dark');
+        try { localStorage.setItem(STORAGE_THEME, isDark ? 'dark' : 'light'); } catch {}
+      },
+
+      applyI18n() {
+        document.documentElement.lang = this.lang;
+        document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
+        document.title = `${this.t('title')} · ${this.t('subtitle')}`;
+        document.querySelectorAll('.lang-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-lang') === this.lang);
+        });
+        const map = {
+          uiTitle: 'title',
+          uiSubtitle: 'subtitle',
+          uiEnterHeading: 'enterHeading',
+          uiEnterHint: 'enterHint',
+          uiCodeLabel: 'codeLabel',
+          uiSubmitLabel: 'submit',
+          uiPrivacy: 'privacy',
+          uiLive: 'live',
+          uiRefresh: 'refresh',
+          uiChangeCode: 'changeCode',
+          uiTeacherLink: 'teacherLink',
+        };
+        for (const [id, key] of Object.entries(map)) {
+          const el = document.getElementById(id);
+          if (el) el.textContent = this.t(key);
+        }
+      },
+
+      showError(msg) {
+        const box = document.getElementById('errorBox');
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      },
+
+      clearError() {
+        const box = document.getElementById('errorBox');
+        if (!box) return;
+        box.textContent = '';
+        box.classList.add('hidden');
+      },
+
+      stopPolling() {
+        if (this.pollTimer) {
+          clearInterval(this.pollTimer);
+          this.pollTimer = null;
+        }
+      },
+
+      startPolling() {
+        this.stopPolling();
+        this.pollTimer = setInterval(() => {
+          if (this.code && document.visibilityState !== 'hidden') {
+            this.loadCode(this.code, { silent: true });
+          }
+        }, 30000);
+      },
+
+      disconnect() {
+        this.stopPolling();
+        this.code = '';
+        this.data = null;
+        this.selectedChildKey = '';
+        this.statusFilter = 'all';
+        try { localStorage.removeItem(STORAGE_CODE); } catch {}
+        document.getElementById('codeInput').value = '';
+        document.getElementById('dashView').classList.add('hidden');
+        document.getElementById('entryView').classList.remove('hidden');
+        document.getElementById('uiSubtitle').textContent = this.t('subtitle');
+        this.clearError();
+      },
+
+      async submit() {
+        const code = normalizeCode(document.getElementById('codeInput').value);
+        if (!CODE_REGEX.test(code)) {
+          this.showError(this.t('invalidFormat'));
+          return;
+        }
+        await this.loadCode(code, { silent: false });
+      },
+
+      async refresh(spin = false) {
+        if (!this.code) return;
+        const icon = document.getElementById('refreshIcon');
+        if (spin && icon) icon.classList.add('spin');
+        try {
+          await this.loadCode(this.code, { silent: true });
+        } finally {
+          if (icon) icon.classList.remove('spin');
+        }
+      },
+
+      async fetchFromWorker(code) {
+        const resp = await fetch(`${WORKER_BASE}/parent/lookup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code }),
+        });
+        if (resp.status === 404) {
+          const errJson = await resp.json().catch(() => ({}));
+          if (errJson && errJson.detail === 'Not found') {
+            return { fallback: true };
+          }
+          return { status: 'not_found' };
+        }
+        if (resp.status === 403) return { status: 'disabled' };
+        if (resp.status === 400) return { status: 'invalid' };
+        if (!resp.ok) return { status: 'error' };
+        const json = await resp.json();
+        return {
+          status: 'ok',
+          source: 'Worker',
+          data: {
+            code: json.code || code,
+            label: String(json.label || ''),
+            schoolName: String(json.schoolName || ''),
+            lastSyncedAt: String(json.lastSyncedAt || ''),
+            students: parseJsonArr(json.students),
+            records: parseJsonArr(json.records),
+          },
+        };
+      },
+
+      async fetchFromFirestoreFallback(code) {
+        const resp = await fetch(`${FIRESTORE_BASE}/${encodeURIComponent(code)}`);
+        if (resp.status === 404) return { status: 'not_found' };
+        if (resp.status === 403) return { status: 'disabled' };
+        if (!resp.ok) return { status: 'error' };
+        const doc = await resp.json();
+        const f = doc.fields || {};
+        const active = decodeFirestoreVal(f.active);
+        if (active === false) return { status: 'disabled' };
+        return {
+          status: 'ok',
+          source: 'Cloud',
+          data: {
+            code: decodeFirestoreVal(f.code) || code,
+            label: String(decodeFirestoreVal(f.label) || ''),
+            schoolName: String(decodeFirestoreVal(f.schoolName) || ''),
+            lastSyncedAt: String(decodeFirestoreVal(f.lastSyncedAt) || ''),
+            students: parseJsonArr(decodeFirestoreVal(f.studentsJson)),
+            records: parseJsonArr(decodeFirestoreVal(f.recordsJson)),
+          },
+        };
+      },
+
+      async loadCode(code, { silent = false } = {}) {
+        const btn = document.getElementById('submitBtn');
+        const label = document.getElementById('uiSubmitLabel');
+        if (!silent) {
+          this.clearError();
+          btn.disabled = true;
+          label.textContent = this.t('loading');
+        }
+        try {
+          let result = await this.fetchFromWorker(code).catch(() => ({ fallback: true }));
+          if (result.fallback) {
+            result = await this.fetchFromFirestoreFallback(code);
+          }
+          if (result.status === 'invalid') {
+            if (!silent) this.showError(this.t('invalidFormat'));
+            return;
+          }
+          if (result.status === 'not_found') {
+            this.disconnect();
+            this.showError(this.t('notFound'));
+            return;
+          }
+          if (result.status === 'disabled') {
+            this.disconnect();
+            this.showError(this.t('disabled'));
+            return;
+          }
+          if (result.status !== 'ok') {
+            if (!silent) this.showError(this.t('networkError'));
+            return;
+          }
+
+          this.code = code;
+          this.data = result.data;
+          try { localStorage.setItem(STORAGE_CODE, code); } catch {}
+          document.getElementById('entryView').classList.add('hidden');
+          document.getElementById('dashView').classList.remove('hidden');
+
+          const parts = [];
+          if (this.data.label) parts.push(this.data.label);
+          if (this.data.schoolName) parts.push(this.data.schoolName);
+          parts.push(code);
+          document.getElementById('uiSubtitle').textContent = parts.join(' · ');
+
+          const badge = document.getElementById('uiSourceBadge');
+          if (badge) {
+            badge.textContent = result.source || '';
+            badge.classList.toggle('hidden', !result.source);
+          }
+          this.renderDashboard();
+          this.startPolling();
+        } catch {
+          if (!silent) this.showError(this.t('networkError'));
+        } finally {
+          if (!silent) {
+            btn.disabled = false;
+            label.textContent = this.t('submit');
+          }
+        }
+      },
+
+      setChild(ck) {
+        this.selectedChildKey = ck || '';
+        this.renderDashboard();
+      },
+
+      setFilter(f) {
+        this.statusFilter = f || 'all';
+        this.renderDashboard();
+      },
+
+      fmtDate(dStr) {
+        const p = String(dStr || '').split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : (dStr || '—');
+      },
+
+      fmtTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        const loc = this.lang === 'ar' ? 'ar-DZ' : (this.lang === 'en' ? 'en-GB' : 'fr-FR');
+        return d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+      },
+
+      fmtSync(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        const loc = this.lang === 'ar' ? 'ar-DZ' : (this.lang === 'en' ? 'en-GB' : 'fr-FR');
+        return d.toLocaleString(loc, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      },
+
+      renderDashboard() {
+        if (!this.data) return;
+        const students = this.data.students || [];
+        const allRecords = this.data.records || [];
+
+        document.getElementById('uiLastSync').textContent = `${this.t('lastSync')}: ${this.fmtSync(this.data.lastSyncedAt)}`;
+
+        const childrenArea = document.getElementById('childrenArea');
+        if (students.length > 1) {
+          childrenArea.innerHTML = `
+            <div class="child-tabs">
+              <button type="button" class="chip ${!this.selectedChildKey ? 'active' : ''}" onclick="ParentApp.setChild('')">
+                ${esc(this.t('allChildren'))} (${students.length})
+              </button>
+              ${students.map((s) => {
+                const ck = makeChildKey(s.className, s.studentName);
+                return `<button type="button" class="chip ${this.selectedChildKey === ck ? 'active' : ''}" onclick="ParentApp.setChild('${esc(ck)}')" dir="auto">${esc(s.studentName)} <span style="opacity:.75;font-size:10.5px;">· ${esc(s.className)}</span></button>`;
+              }).join('')}
+            </div>`;
+        } else if (students.length === 1) {
+          const s = students[0];
+          const init = clean(s.studentName).slice(0, 1).toUpperCase() || 'E';
+          childrenArea.innerHTML = `
+            <div class="child-banner">
+              <div class="child-avatar">${esc(init)}</div>
+              <div style="min-width:0">
+                <div style="font-size:14.5px;font-weight:900;" dir="auto">${esc(s.studentName)}</div>
+                <div style="font-size:11.5px;font-weight:800;color:var(--accent);" dir="auto">${esc(s.className)}</div>
+              </div>
+            </div>`;
+        } else {
+          childrenArea.innerHTML = '';
+        }
+
+        const scoped = allRecords.filter((r) => {
+          if (!this.selectedChildKey) return true;
+          return makeChildKey(r.className, r.studentName) === this.selectedChildKey;
+        });
+
+        let present = 0, absent = 0, justified = 0, unjustified = 0;
+        for (const r of scoped) {
+          if (r.status === 'absent') {
+            absent++;
+            if (r.justificationStatus === 'justified') justified++;
+            else unjustified++;
+          } else {
+            present++;
+          }
+        }
+        const total = present + absent;
+        const presRate = total > 0 ? Math.round((present / total) * 1000) / 10 : 0;
+        const absRate = total > 0 ? Math.round((absent / total) * 1000) / 10 : 0;
+
+        document.getElementById('kpiArea').innerHTML = `
+          <div class="kpi ok">
+            <div class="kpi-label">${esc(this.t('kpiPresence'))}</div>
+            <div class="kpi-val">${presRate}%</div>
+            <div class="kpi-sub">${present}/${total}</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">${esc(this.t('kpiAbsences'))}</div>
+            <div class="kpi-val">${absent}</div>
+            <div class="kpi-sub">${absRate}%</div>
+          </div>
+          <div class="kpi teal">
+            <div class="kpi-label">${esc(this.t('kpiJustified'))}</div>
+            <div class="kpi-val">${justified}</div>
+          </div>
+          <div class="kpi warn">
+            <div class="kpi-label">${esc(this.t('kpiUnjustified'))}</div>
+            <div class="kpi-val">${unjustified}</div>
+          </div>
+        `;
+
+        const filters = [
+          ['all', this.t('filterAll'), total],
+          ['unjustified', this.t('filterUnjustified'), unjustified],
+          ['justified', this.t('filterJustified'), justified],
+          ['absent', this.t('filterAbsent'), absent],
+          ['present', this.t('filterPresent'), present],
+        ];
+        document.getElementById('filterArea').innerHTML = filters.map(([k, lbl, cnt]) =>
+          `<button type="button" class="chip chip-round ${this.statusFilter === k ? 'active' : ''}" onclick="ParentApp.setFilter('${k}')">${esc(lbl)} <span style="opacity:.7">${cnt}</span></button>`
+        ).join('');
+
+        const filtered = scoped.filter((r) => {
+          if (this.statusFilter === 'present') return r.status === 'present';
+          if (this.statusFilter === 'absent') return r.status === 'absent';
+          if (this.statusFilter === 'justified') return r.status === 'absent' && r.justificationStatus === 'justified';
+          if (this.statusFilter === 'unjustified') return r.status === 'absent' && r.justificationStatus !== 'justified';
+          return true;
+        });
+
+        const recEl = document.getElementById('recordsArea');
+        if (filtered.length === 0) {
+          recEl.innerHTML = `<div class="empty">${esc(this.t('noRecords'))}</div>`;
+          return;
+        }
+        recEl.innerHTML = filtered.map((r) => {
+          const isAbs = r.status === 'absent';
+          const isJust = isAbs && r.justificationStatus === 'justified';
+          const cls = !isAbs ? 'present' : (isJust ? 'justified' : 'unjustified');
+          const badgeText = !isAbs ? this.t('presentSingle') : (isJust ? this.t('absentJustified') : this.t('absentUnjustified'));
+          const timeStr = this.fmtTime(r.takenAt);
+          return `
+            <div class="record ${cls}">
+              <div class="rec-left">
+                <div class="rec-title-row">
+                  ${(students.length > 1 || !this.selectedChildKey)
+                    ? `<span class="rec-student" dir="auto">${esc(r.studentName)}</span><span class="pill-class" dir="auto">${esc(r.className)}</span>`
+                    : ''}
+                  ${r.teachingSubject ? `<span class="pill-subj">${esc(r.teachingSubject)}</span>` : ''}
+                </div>
+                <div class="rec-meta">
+                  <span>${esc(this.fmtDate(r.date))}</span>
+                  ${timeStr ? `<span>· ${esc(timeStr)}</span>` : ''}
+                  ${r.teacherName ? `<span dir="auto">· ${esc(r.teacherName)}</span>` : ''}
+                </div>
+                ${isAbs && r.note ? `<div class="rec-note" dir="auto">${esc(r.note)}</div>` : ''}
+              </div>
+              <span class="status-badge ${cls}">${esc(badgeText)}</span>
+            </div>`;
+        }).join('');
+      },
+    };
+
+    ParentApp.init();
+  </script>
+</body>
+</html>
