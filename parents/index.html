@@ -3,60 +3,109 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#F8F6F0" id="themeColorMeta">
-  <meta name="description" content="Registre de suivi des présences et justifications d'absence pour les parents d'élèves.">
+  <meta name="theme-color" content="#F3F1EC" id="themeColorMeta">
+  <meta name="description" content="Dossier compact de suivi des présences et justifications d'absence pour les parents d'élèves.">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Registre Parents">
+  <meta name="apple-mobile-web-app-title" content="Parents">
   <title>Suivi des présences · Espace Parents</title>
   <link rel="icon" type="image/png" href="/icon-192.png">
   <link rel="apple-touch-icon" href="/icon-512.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/sans.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/serif-display.css">
   <style>
     :root {
       color-scheme: light;
-      --canvas: #F8F6F0;
-      --surface: #FFFEFA;
-      --ink: #202820;
-      --secondary: #586158;
-      --rule: #D8DAD0;
-      --rule-soft: #E6E7DF;
-      --accent: #146044;
-      --accent-hover: #0F4B35;
+      --bg: #F3F1EC;
+      --surface: #FFFFFF;
+      --surface-inset: #F7F5F0;
+      --surface-hover: #F1EFE9;
+      --ink: #171D19;
+      --ink-secondary: #556058;
+      --ink-muted: #6F7B72;
+      --border: #E2DFD6;
+      --border-soft: #EDEAE2;
+      --accent: #0E6245;
+      --accent-hover: #0A4D36;
+      --accent-soft: #E6F2EC;
       --on-accent: #FFFFFF;
-      --present: #166044;
-      --justified: #86500B;
-      --unjustified: #A12F29;
-      --error-bg: #FBF1F0;
-      --error-border: #DEC0BC;
-      --focus: #126449;
-      --font-latin: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
-      --font-arabic: "Noto Sans Arabic", Tahoma, "Segoe UI", Arial, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --present: #0E6245;
+      --present-soft: #E6F2EC;
+      --justified: #8F5407;
+      --justified-soft: #FAF1DF;
+      --unjustified: #A82C26;
+      --unjustified-soft: #FCECEB;
+      --error-border: #E5B9B6;
+      --focus: #0E6245;
+      --shadow-card: 0 1px 2px rgba(23, 29, 25, 0.04), 0 4px 14px rgba(23, 29, 25, 0.03);
+      --font-latin: system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Thmanyah Sans", sans-serif;
+      --font-ar-sans: "Thmanyah Sans", Tahoma, "Segoe UI", sans-serif;
+      --font-ar-display: "Thmanyah Serif Display", "Thmanyah Sans", serif;
       --font-body: var(--font-latin);
+      --font-display: var(--font-latin);
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       --ease-press: cubic-bezier(0.2, 0, 0, 1);
       --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --r-card: 16px;
+      --r-md: 10px;
+      --r-sm: 8px;
     }
 
     html.dark {
       color-scheme: dark;
-      --canvas: #151A17;
-      --surface: #1D241F;
-      --ink: #F3F2E9;
-      --secondary: #B5BFB5;
-      --rule: #3B463E;
-      --rule-soft: #2A332C;
-      --accent: #91D6AD;
-      --accent-hover: #A6E0BE;
-      --on-accent: #102B1C;
-      --present: #91D6AD;
-      --justified: #F1C47E;
-      --unjustified: #FFA69C;
-      --error-bg: #2A1B1A;
-      --error-border: #6A3B36;
-      --focus: #A2E3BD;
+      --bg: #0D120F;
+      --surface: #151C18;
+      --surface-inset: #101613;
+      --surface-hover: #1B241F;
+      --ink: #F2F4EF;
+      --ink-secondary: #A6B2A9;
+      --ink-muted: #829086;
+      --border: #253029;
+      --border-soft: #1E2722;
+      --accent: #68D39E;
+      --accent-hover: #7EDCAE;
+      --accent-soft: rgba(104, 211, 158, 0.13);
+      --on-accent: #0B2217;
+      --present: #68D39E;
+      --present-soft: rgba(104, 211, 158, 0.13);
+      --justified: #F2C06B;
+      --justified-soft: rgba(242, 192, 107, 0.14);
+      --unjustified: #FF8E85;
+      --unjustified-soft: rgba(255, 142, 133, 0.14);
+      --error-border: #633430;
+      --focus: #7EDCAE;
+      --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 6px 20px rgba(0, 0, 0, 0.24);
     }
 
+    /* Always use Thmanyah for Arabic UI and embedded Arabic content */
     html[lang="ar"] {
-      --font-body: var(--font-arabic);
+      --font-body: var(--font-ar-sans);
+      --font-display: var(--font-ar-display);
+    }
+
+    .ar-sans {
+      font-family: var(--font-ar-sans);
+      letter-spacing: 0;
+    }
+
+    .ar-display {
+      font-family: var(--font-ar-display);
+      letter-spacing: 0;
+    }
+
+    /* Keep dir="auto" Arabic strings aligned with the active UI reading edge */
+    html[dir="ltr"] .student-name,
+    html[dir="ltr"] .record-primary,
+    html[dir="ltr"] .record-note,
+    html[dir="ltr"] .class-pill {
+      text-align: left;
+    }
+
+    html[dir="rtl"] .student-name,
+    html[dir="rtl"] .record-primary,
+    html[dir="rtl"] .record-note,
+    html[dir="rtl"] .class-pill {
+      text-align: right;
     }
 
     *, *::before, *::after {
@@ -64,30 +113,30 @@
     }
 
     ::selection {
-      background: color-mix(in srgb, var(--accent) 22%, transparent);
+      background: color-mix(in srgb, var(--accent) 24%, transparent);
       color: var(--ink);
     }
 
     html {
-      background: var(--canvas);
+      background: var(--bg);
       color: var(--ink);
       font-family: var(--font-body);
-      font-size: 16px;
+      font-size: 15px;
       -webkit-text-size-adjust: 100%;
     }
 
     body {
       margin: 0;
       min-height: 100dvh;
-      background: var(--canvas);
+      background: var(--bg);
       color: var(--ink);
-      line-height: 1.5;
+      line-height: 1.45;
       -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
 
     html[lang="ar"] body {
-      line-height: 1.7;
+      line-height: 1.6;
       letter-spacing: 0;
     }
 
@@ -99,7 +148,7 @@
 
     :focus-visible {
       outline: 2px solid var(--focus);
-      outline-offset: 3px;
+      outline-offset: 2px;
     }
 
     .sr-only {
@@ -127,88 +176,147 @@
       unicode-bidi: isolate;
     }
 
-    /* Slim editorial masthead (no card box) */
-    .masthead {
-      width: 100%;
-      border-bottom: 1px solid var(--rule);
-      background: var(--canvas);
+    /* Compact sticky topbar (52px) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
       padding-top: env(safe-area-inset-top);
     }
 
-    .masthead-inner {
-      max-width: 880px;
+    .topbar-inner {
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 0 20px;
-      min-height: 60px;
+      padding: 0 12px;
+      height: 52px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 8px;
     }
 
-    @media (min-width: 720px) {
-      .masthead-inner {
-        padding: 0 32px;
+    @media (min-width: 640px) {
+      .topbar-inner {
+        padding: 0 20px;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .topbar-inner {
+        padding: 0 10px;
+        gap: 6px;
+      }
+      .brand {
+        gap: 6px;
+      }
+      .brand-icon-wrap {
+        width: 26px;
+        height: 26px;
+      }
+      .brand-name {
+        font-size: 13px;
+      }
+      .topbar-actions {
+        gap: 3px;
+      }
+      .lang-pill {
+        padding: 1.5px;
+      }
+      .lang-btn {
+        padding: 0 5px;
+        min-width: 24px;
+        font-size: 11px;
+      }
+      .lang-btn[data-lang="ar"] {
+        padding: 0 6px;
+        font-size: 11.5px;
+      }
+      .icon-btn {
+        width: 31px;
+        height: 31px;
       }
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
       text-decoration: none;
       color: var(--ink);
     }
 
-    .brand-mark {
-      width: 24px;
-      height: 24px;
+    .brand-icon-wrap {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
       color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
     .brand-name {
+      font-family: var(--font-display);
       font-size: 14px;
-      font-weight: 650;
-      letter-spacing: -0.01em;
+      font-weight: 700;
+      letter-spacing: -0.015em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
     html[lang="ar"] .brand-name {
+      font-size: 15px;
       letter-spacing: 0;
     }
 
-    .masthead-controls {
+    .topbar-actions {
       display: flex;
       align-items: center;
       gap: 4px;
       flex-shrink: 0;
     }
 
-    .lang-nav {
-      display: flex;
+    .lang-pill {
+      display: inline-flex;
       align-items: center;
-      gap: 2px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 1px;
     }
 
     .lang-btn {
-      min-width: 40px;
-      min-height: 44px;
-      padding: 0 8px;
+      height: 28px;
+      min-width: 28px;
+      padding: 0 7px;
       border: 0;
+      border-radius: 6px;
       background: transparent;
-      color: var(--secondary);
-      font-size: 13px;
-      font-weight: 500;
+      color: var(--ink-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
       cursor: pointer;
-      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: color 100ms var(--ease-press);
+      position: relative;
+      transition: color 100ms var(--ease-press), background-color 100ms var(--ease-press);
+    }
+
+    .lang-btn[data-lang="ar"] {
+      font-family: var(--font-ar-sans);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 0 8px;
     }
 
     .lang-btn:hover {
@@ -216,266 +324,280 @@
     }
 
     .lang-btn[aria-pressed="true"] {
-      color: var(--ink);
-      font-weight: 650;
-      text-decoration: underline;
-      text-decoration-thickness: 2px;
-      text-underline-offset: 6px;
-      text-decoration-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
     }
 
-    .ctrl-sep {
-      width: 1px;
-      height: 18px;
-      background: var(--rule);
-      margin: 0 4px;
-      flex-shrink: 0;
+    /* Expand tap area without bloating visual height */
+    .lang-btn::before,
+    .icon-btn::before {
+      content: "";
+      position: absolute;
+      inset: -6px -2px;
     }
 
     .icon-btn {
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0 10px;
-      border: 0;
-      background: transparent;
-      color: var(--secondary);
-      border-radius: 8px;
+      position: relative;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--ink-secondary);
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      font-size: 13px;
-      font-weight: 500;
-      transition: color 100ms var(--ease-press), transform 100ms var(--ease-press);
+      flex-shrink: 0;
+      transition: color 100ms var(--ease-press), border-color 100ms var(--ease-press), transform 100ms var(--ease-press);
     }
 
     .icon-btn:hover {
       color: var(--ink);
+      border-color: var(--ink-muted);
     }
 
     .icon-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.95);
     }
 
-    @media (max-width: 480px) {
-      .masthead-inner {
-        padding: 0 12px;
-        gap: 6px;
-      }
-      .brand {
-        gap: 6px;
-      }
-      .brand-mark {
-        width: 20px;
-        height: 20px;
-      }
-      .brand-name {
-        font-size: 12.5px;
-      }
-      .masthead-controls {
-        gap: 0;
-      }
-      .lang-btn {
-        min-width: 28px;
-        padding: 0 4px;
-        font-size: 12px;
-      }
-      .ctrl-sep {
-        display: none;
-      }
-      .icon-btn {
-        min-width: 34px;
-        padding: 0 4px;
-      }
+    .icon-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
     }
 
     .icon {
-      width: 20px;
-      height: 20px;
-      flex-shrink: 0;
+      width: 17px;
+      height: 17px;
       display: block;
+      flex-shrink: 0;
     }
 
     .icon-sm {
-      width: 18px;
-      height: 18px;
+      width: 14px;
+      height: 14px;
     }
 
-    /* Pull-to-refresh strip */
+    .icon-xs {
+      width: 13px;
+      height: 13px;
+    }
+
+    /* Pull-to-refresh bar */
     .ptr-bar {
-      max-width: 880px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 0 20px;
       overflow: hidden;
       height: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      font-size: 13px;
+      gap: 6px;
+      font-size: 12px;
       font-weight: 500;
-      color: var(--secondary);
+      color: var(--ink-secondary);
     }
 
     .ptr-bar.visible {
-      height: 44px;
+      height: 38px;
     }
 
-    /* Entry screen: full-height warm canvas, NO enclosing login card */
+    /* ============================================
+       ENTRY VIEW: Compact Student Access Pass Card
+       ============================================ */
     .entry-shell {
-      min-height: calc(100dvh - 61px - env(safe-area-inset-top));
+      min-height: calc(100dvh - 53px - env(safe-area-inset-top));
       display: flex;
-      flex-direction: column;
-      justify-content: center;
       align-items: center;
-      padding: 24px 24px 12vh;
+      justify-content: center;
+      padding: 20px 16px max(24px, env(safe-area-inset-bottom));
     }
 
-    @media (min-width: 720px) {
-      .entry-shell {
-        padding: 40px 48px 14vh;
-      }
-    }
-
-    .entry-col {
+    .entry-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 392px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px 20px;
+      box-shadow: var(--shadow-card);
       animation: settleIn 180ms var(--ease-out);
     }
 
-    .entry-school {
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--secondary);
-      margin: 0 0 12px;
+    @media (min-width: 480px) {
+      .entry-card {
+        padding: 28px 26px 22px;
+      }
+    }
+
+    .entry-badge-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .entry-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .entry-format-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink-secondary);
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
+      padding: 4px 8px;
+      border-radius: 6px;
+      direction: ltr;
+      unicode-bidi: isolate;
     }
 
     .entry-title {
-      font-size: 32px;
-      line-height: 1.15;
-      font-weight: 650;
-      letter-spacing: -0.025em;
-      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: 24px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 6px;
       color: var(--ink);
-      text-wrap: balance;
     }
 
     html[lang="ar"] .entry-title {
-      font-size: 30px;
+      font-size: 26px;
       line-height: 1.35;
       letter-spacing: 0;
     }
 
     .entry-desc {
-      font-size: 16px;
-      color: var(--secondary);
-      margin: 0 0 28px;
-      max-width: 40ch;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+      margin: 0 0 18px;
     }
 
     .field-group {
       display: flex;
       flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
       gap: 8px;
     }
 
     .field-label {
-      font-size: 14px;
-      font-weight: 650;
+      font-size: 12.5px;
+      font-weight: 600;
       color: var(--ink);
+    }
+
+    .char-counter {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
     }
 
     .code-input {
       width: 100%;
-      height: 56px;
-      padding: 0 16px;
-      border-radius: 8px;
-      border: 1px solid var(--rule);
-      background: var(--surface);
+      height: 50px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-inset);
       color: var(--ink);
       caret-color: var(--accent);
       font-family: var(--font-mono);
-      font-size: 22px;
-      font-weight: 500;
-      letter-spacing: 0.14em;
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
       text-align: center;
       direction: ltr;
       unicode-bidi: isolate;
-      transition: border-color 120ms var(--ease-press);
+      transition: border-color 120ms var(--ease-press), background-color 120ms var(--ease-press);
     }
 
     .code-input::placeholder {
-      color: color-mix(in srgb, var(--secondary) 62%, transparent);
-      letter-spacing: 0.14em;
+      color: color-mix(in srgb, var(--ink-muted) 55%, transparent);
+      letter-spacing: 0.16em;
     }
 
     .code-input:hover {
-      border-color: var(--secondary);
+      border-color: var(--ink-muted);
     }
 
     .code-input:focus {
+      background: var(--surface);
       border-color: var(--accent);
     }
 
-    .code-input:focus-visible {
-      outline-offset: 2px;
-    }
-
-    .code-input[aria-invalid="true"] {
-      border-color: var(--unjustified);
-    }
-
+    .code-input[aria-invalid="true"],
     .code-input[aria-invalid="true"]:focus,
     .code-input[aria-invalid="true"]:focus-visible {
       border-color: var(--unjustified);
       outline-color: var(--unjustified);
+      background: var(--unjustified-soft);
     }
 
     .field-hint {
-      font-size: 13px;
-      color: var(--secondary);
+      font-size: 12px;
+      color: var(--ink-muted);
       margin: 0;
     }
 
     .field-error {
-      margin: 4px 0 0;
-      padding: 10px 12px;
-      border-radius: 8px;
+      margin: 2px 0 0;
+      padding: 8px 10px;
+      border-radius: 10px;
       border: 1px solid var(--error-border);
-      background: var(--error-bg);
+      background: var(--unjustified-soft);
       color: var(--unjustified);
-      font-size: 14px;
+      font-size: 12.5px;
       font-weight: 500;
       display: flex;
       align-items: flex-start;
-      gap: 8px;
-      line-height: 1.45;
+      gap: 7px;
+      line-height: 1.4;
     }
 
     .field-error .icon {
-      margin-top: 1px;
+      margin-top: 2px;
     }
 
     .remember-row {
-      margin-top: 14px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 10px;
-      min-height: 44px;
+      gap: 9px;
+      min-height: 36px;
+      margin: 10px 0 14px;
+      font-size: 13px;
+      color: var(--ink-secondary);
       cursor: pointer;
-      font-size: 14px;
-      color: var(--secondary);
       user-select: none;
     }
 
-    .remember-row input {
-      width: 18px;
-      height: 18px;
+    .remember-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin: 0;
       accent-color: var(--accent);
       cursor: pointer;
       flex-shrink: 0;
@@ -483,15 +605,14 @@
 
     .primary-btn {
       width: 100%;
-      height: 52px;
-      margin-top: 16px;
-      padding: 0 20px;
+      height: 46px;
+      padding: 0 18px;
       border: 0;
-      border-radius: 8px;
+      border-radius: 12px;
       background: var(--accent);
       color: var(--on-accent);
-      font-size: 16px;
-      font-weight: 650;
+      font-size: 14.5px;
+      font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
@@ -505,384 +626,658 @@
     }
 
     .primary-btn:active {
-      transform: scale(0.97);
+      transform: scale(0.98);
     }
 
     .primary-btn:disabled {
-      opacity: 0.6;
+      opacity: 0.65;
       cursor: not-allowed;
       transform: none;
     }
 
     .entry-footer {
-      margin-top: 28px;
-      padding-top: 16px;
-      border-top: 1px solid var(--rule-soft);
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-      color: var(--secondary);
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
     }
 
     .entry-footer a {
       color: var(--accent);
-      font-weight: 650;
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 4px;
-      min-height: 44px;
+      font-weight: 600;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
 
-    /* Register view (880px calm continuous reading column, flat rules) */
+    .entry-footer a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* =====================================================
+       REGISTER VIEW: Compact Student Dossier + Session Feed
+       ===================================================== */
     .register-shell {
-      max-width: 880px;
+      max-width: 1040px;
       margin: 0 auto;
-      padding: 24px 20px max(56px, env(safe-area-inset-bottom));
+      padding: 12px 12px max(32px, env(safe-area-inset-bottom));
       animation: settleIn 180ms var(--ease-out);
     }
 
-    @media (min-width: 720px) {
+    @media (min-width: 640px) {
       .register-shell {
-        padding: 36px 32px 64px;
+        padding: 18px 20px max(40px, env(safe-area-inset-bottom));
       }
     }
 
-    .child-block {
-      padding-bottom: 24px;
-      border-bottom: 1px solid var(--rule);
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (min-width: 820px) {
+      .workspace-grid {
+        grid-template-columns: 310px minmax(0, 1fr);
+        gap: 18px;
+      }
+    }
+
+    .dossier-rail {
       display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 16px;
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .child-identity {
+    @media (min-width: 820px) {
+      .dossier-rail {
+        position: sticky;
+        top: 68px;
+      }
+    }
+
+    /* Student Dossier Card */
+    .dossier-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    @media (min-width: 820px) {
+      .dossier-card {
+        padding: 18px;
+        gap: 14px;
+      }
+    }
+
+    .identity-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
       min-width: 0;
-      flex: 1 1 280px;
     }
 
-    .child-name {
-      font-size: 28px;
-      line-height: 1.2;
-      font-weight: 650;
-      letter-spacing: -0.02em;
+    .avatar-chip {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .identity-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .student-name {
+      font-family: var(--font-display);
+      font-size: 19px;
+      line-height: 1.25;
+      font-weight: 700;
       margin: 0;
       color: var(--ink);
       overflow-wrap: anywhere;
     }
 
-    @media (min-width: 720px) {
-      .child-name {
-        font-size: 32px;
-      }
-    }
-
-    html[lang="ar"] .child-name {
+    .student-name.ar-display {
+      font-size: 20px;
       line-height: 1.38;
-      letter-spacing: 0;
     }
 
-    .child-meta {
-      margin: 6px 0 0;
-      font-size: 14px;
-      color: var(--secondary);
+    .student-meta-row {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px 12px;
+      gap: 5px;
+      margin-top: 2px;
     }
 
-    .meta-code {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      direction: ltr;
-      unicode-bidi: isolate;
-      color: var(--secondary);
-    }
-
-    .child-select-wrap {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 220px;
+    .class-pill {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
       max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .child-select-label {
-      font-size: 12px;
-      font-weight: 650;
-      color: var(--secondary);
-    }
-
-    .select-box {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      width: 100%;
-    }
-
-    .child-select {
-      appearance: none;
-      -webkit-appearance: none;
-      width: 100%;
-      min-height: 44px;
-      padding-inline-start: 14px;
-      padding-inline-end: 38px;
-      border-radius: 8px;
-      border: 1px solid var(--rule);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-
-    .child-select:hover {
-      border-color: var(--secondary);
-    }
-
-    .select-chevron {
-      position: absolute;
-      inset-inline-end: 12px;
-      pointer-events: none;
-      color: var(--secondary);
-      width: 16px;
-      height: 16px;
-    }
-
-    /* Ledger summary strip (flat hairline row, no colored KPI card boxes) */
-    .summary-strip {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      border-bottom: 1px solid var(--rule);
-    }
-
-    @media (min-width: 600px) {
-      .summary-strip {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .summary-item {
-      padding: 16px 0;
-      padding-inline-end: 16px;
+    /* Multi-child compact switcher chips */
+    .children-switcher {
       display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .summary-item-label {
-      font-size: 13px;
-      color: var(--secondary);
-      font-weight: 500;
-    }
-
-    .summary-item-val {
-      font-size: 22px;
-      font-weight: 650;
-      font-variant-numeric: tabular-nums lining-nums;
-      color: var(--ink);
-      line-height: 1.25;
-    }
-
-    .summary-item-val.present { color: var(--present); }
-    .summary-item-val.justified { color: var(--justified); }
-    .summary-item-val.unjustified { color: var(--unjustified); }
-
-    /* History header + refresh */
-    .history-head {
-      padding: 28px 0 12px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .history-title {
-      font-size: 22px;
-      font-weight: 650;
-      letter-spacing: -0.015em;
-      margin: 0;
-    }
-
-    html[lang="ar"] .history-title {
-      letter-spacing: 0;
-    }
-
-    .refresh-cluster {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .sync-time {
-      font-size: 13px;
-      color: var(--secondary);
-      font-variant-numeric: tabular-nums lining-nums;
-    }
-
-    .refresh-btn {
-      min-height: 44px;
-      padding: 0 14px;
-      border-radius: 8px;
-      border: 1px solid var(--rule);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      transition: border-color 100ms var(--ease-press), transform 100ms var(--ease-press);
-    }
-
-    .refresh-btn:hover {
-      border-color: var(--secondary);
-    }
-
-    .refresh-btn:active {
-      transform: scale(0.97);
-    }
-
-    .refresh-btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    /* Offline / stale banner */
-    .status-notice {
-      margin: 0 0 16px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      border: 1px solid var(--rule);
-      background: var(--surface);
-      color: var(--secondary);
-      font-size: 14px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .status-notice-msg {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .text-action {
-      border: 0;
-      background: transparent;
-      color: var(--accent);
-      font-size: 14px;
-      font-weight: 650;
-      cursor: pointer;
-      min-height: 44px;
-      padding: 0 6px;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-
-    /* Plain underline filter tabs (0ms peer switch, no sliding pill) */
-    .tabs-bar {
-      display: flex;
-      align-items: center;
-      gap: 20px;
-      border-bottom: 1px solid var(--rule);
+      gap: 6px;
       overflow-x: auto;
       overflow-y: hidden;
       scrollbar-width: none;
-      -webkit-overflow-scrolling: touch;
+      padding-bottom: 1px;
     }
 
-    .tabs-bar::-webkit-scrollbar {
+    .children-switcher::-webkit-scrollbar {
       display: none;
     }
 
-    .tab-btn {
-      position: relative;
-      min-height: 44px;
-      padding: 10px 2px 12px;
-      border: 0;
-      background: transparent;
-      color: var(--secondary);
-      font-size: 14px;
+    @media (min-width: 820px) {
+      .children-switcher {
+        flex-direction: column;
+        overflow-x: visible;
+      }
+    }
+
+    .child-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      color: var(--ink-secondary);
+      border-radius: 10px;
+      padding: 7px 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
       font-weight: 500;
       white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 100ms var(--ease-press), background-color 100ms var(--ease-press), color 100ms var(--ease-press);
+    }
+
+    .child-chip:hover {
+      border-color: var(--ink-muted);
+      color: var(--ink);
+    }
+
+    .child-chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .child-chip-rate {
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.9;
+    }
+
+    /* Compact segmented attendance rate meter */
+    .rate-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rate-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .rate-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .rate-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .rate-track {
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background: var(--border-soft);
+      overflow: hidden;
+      display: flex;
+      gap: 1px;
+    }
+
+    .rate-seg {
+      height: 100%;
+      min-width: 0;
+      transition: width 220ms var(--ease-out);
+    }
+
+    .rate-seg.present { background: var(--present); }
+    .rate-seg.justified { background: var(--justified); }
+    .rate-seg.unjustified { background: var(--unjustified); }
+
+    /* Compact 4-column interactive KPI strip on mobile, 2x2 on desktop rail */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (min-width: 820px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+    }
+
+    .kpi-btn {
+      border: 1px solid var(--border-soft);
+      background: var(--surface-inset);
+      border-radius: var(--r-md);
+      padding: 8px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+      text-align: start;
+      min-width: 0;
+      transition: border-color 100ms var(--ease-press), background-color 100ms var(--ease-press), transform 100ms var(--ease-press);
+    }
+
+    @media (min-width: 820px) {
+      .kpi-btn {
+        padding: 10px 12px;
+      }
+    }
+
+    .kpi-btn:hover {
+      border-color: var(--border);
+      background: var(--surface-hover);
+    }
+
+    .kpi-btn:active {
+      transform: scale(0.97);
+    }
+
+    .kpi-btn[aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--accent) 50%, transparent);
+      background: var(--accent-soft);
+    }
+
+    .kpi-btn[data-kpi="justified"][aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--justified) 50%, transparent);
+      background: var(--justified-soft);
+    }
+
+    .kpi-btn[data-kpi="unjustified"][aria-pressed="true"] {
+      border-color: color-mix(in srgb, var(--unjustified) 50%, transparent);
+      background: var(--unjustified-soft);
+    }
+
+    .kpi-val {
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    @media (min-width: 820px) {
+      .kpi-val {
+        font-size: 22px;
+      }
+    }
+
+    .kpi-val.present { color: var(--present); }
+    .kpi-val.justified { color: var(--justified); }
+    .kpi-val.unjustified { color: var(--unjustified); }
+
+    .kpi-lbl {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    @media (min-width: 820px) {
+      .kpi-lbl {
+        font-size: 11.5px;
+      }
+    }
+
+    /* Desktop rail family card */
+    .family-card-desktop {
+      display: none;
+    }
+
+    @media (min-width: 820px) {
+      .family-card-desktop {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--r-card);
+        padding: 13px 16px;
+        font-size: 12.5px;
+        color: var(--ink-secondary);
+      }
+    }
+
+    .family-meta-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .code-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--ink);
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
+      padding: 2px 7px;
+      border-radius: 6px;
+      direction: ltr;
+      unicode-bidi: isolate;
+      flex-shrink: 0;
+    }
+
+    .link-action {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      align-self: flex-start;
+    }
+
+    .link-action:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Right column: Feed */
+    .feed-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .feed-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      min-width: 0;
+      flex: 1;
+      padding: 1px 0;
+    }
+
+    .filter-pills::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pill-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border-radius: 999px;
+      height: 32px;
+      padding: 0 11px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 100ms var(--ease-press), background-color 100ms var(--ease-press), color 100ms var(--ease-press);
+    }
+
+    .pill-tab:hover {
+      color: var(--ink);
+      border-color: var(--ink-muted);
+    }
+
+    .pill-tab[aria-selected="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+
+    @media (max-width: 460px) {
+      .filter-pills {
+        gap: 3px;
+      }
+      .pill-tab {
+        height: 29px;
+        padding: 0 6.5px;
+        font-size: 10.5px;
+        gap: 3px;
+      }
+      .pill-count {
+        font-size: 9.5px;
+      }
+      .feed-toolbar {
+        gap: 5px;
+      }
+    }
+
+    .pill-count {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.78;
+    }
+
+    .sync-cluster {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .sync-time {
+      font-size: 11px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      display: none;
+    }
+
+    @media (min-width: 440px) {
+      .sync-time {
+        display: inline;
+      }
+    }
+
+    .refresh-btn {
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
+      position: relative;
+      transition: color 100ms var(--ease-press), border-color 100ms var(--ease-press), transform 100ms var(--ease-press);
     }
 
-    .tab-btn::after {
+    .refresh-btn::before {
       content: "";
       position: absolute;
-      inset-inline: 0;
-      bottom: 0;
-      height: 2px;
+      inset: -6px -2px;
+    }
+
+    .refresh-btn:hover {
+      color: var(--ink);
+      border-color: var(--ink-muted);
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.96);
+    }
+
+    .refresh-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    @media (max-width: 520px) {
+      .refresh-label {
+        display: none;
+      }
+      .refresh-btn {
+        width: 32px;
+        padding: 0;
+        justify-content: center;
+      }
+    }
+
+    /* Offline notice */
+    .offline-banner {
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--error-border);
+      background: var(--justified-soft);
+      color: var(--justified);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .offline-msg {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .offline-retry {
+      border: 0;
       background: transparent;
-    }
-
-    .tab-btn:hover {
-      color: var(--ink);
-    }
-
-    .tab-btn[aria-selected="true"] {
-      color: var(--ink);
-      font-weight: 650;
-    }
-
-    .tab-btn[aria-selected="true"]::after {
-      background: var(--accent);
-    }
-
-    @media (max-width: 480px) {
-      .tabs-bar {
-        gap: 10px;
-      }
-      .tab-btn {
-        font-size: 12.5px;
-        padding-inline: 1px;
-        gap: 4px;
-      }
-    }
-
-    .tab-count {
+      color: inherit;
+      font-weight: 700;
       font-size: 12px;
-      color: var(--secondary);
-      font-variant-numeric: tabular-nums lining-nums;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+      padding: 4px;
     }
 
-    .tab-btn[aria-selected="true"] .tab-count {
-      color: var(--accent);
+    /* Month-grouped Session Ledger Card */
+    .ledger-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
 
-    /* Month-grouped attendance register */
-    .month-group {
-      margin-top: 24px;
+    .month-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
     }
 
-    .month-heading {
-      font-size: 14px;
-      font-weight: 650;
-      color: var(--secondary);
+    .month-head {
+      padding: 8px 14px;
+      background: var(--surface-inset);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .month-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      text-transform: capitalize;
       margin: 0;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--rule);
+    }
+
+    .month-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .record-list {
@@ -892,142 +1287,268 @@
     }
 
     .record-row {
-      min-height: 68px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--rule-soft);
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      grid-template-areas:
-        "date status"
-        "note note";
-      gap: 6px 16px;
-      align-items: start;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: background-color 100ms var(--ease-press);
     }
 
-    @media (min-width: 680px) {
-      .record-row {
-        grid-template-columns: 160px 210px minmax(0, 1fr);
-        grid-template-areas: "date status note";
-        align-items: baseline;
-        gap: 8px 20px;
-      }
+    .record-row:last-child {
+      border-bottom: 0;
     }
 
-    .rec-date-col {
-      grid-area: date;
+    .record-row:hover {
+      background: var(--surface-hover);
+    }
+
+    /* Compact Calendar Date Tile */
+    .date-tile {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
       display: flex;
       flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      line-height: 1;
       gap: 2px;
     }
 
-    .rec-date {
-      font-size: 16px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums lining-nums;
+    .date-tile.justified {
+      background: var(--justified-soft);
+      border-color: color-mix(in srgb, var(--justified) 26%, transparent);
+    }
+
+    .date-tile.unjustified {
+      background: var(--unjustified-soft);
+      border-color: color-mix(in srgb, var(--unjustified) 26%, transparent);
+    }
+
+    .date-day {
+      font-size: 15px;
+      font-weight: 700;
       color: var(--ink);
-    }
-
-    .rec-sub {
-      font-size: 12px;
-      color: var(--secondary);
       font-variant-numeric: tabular-nums lining-nums;
     }
 
-    .rec-status-col {
-      grid-area: status;
-      display: inline-flex;
-      align-items: center;
+    .date-mon {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      letter-spacing: 0.03em;
+    }
+
+    html[lang="ar"] .date-mon {
+      font-family: var(--font-ar-sans);
+      font-size: 8.5px;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+
+    .record-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-top: 1px;
+    }
+
+    .record-top-line {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
       gap: 8px;
-      font-size: 14px;
-      font-weight: 650;
+    }
+
+    .record-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .record-primary {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      line-height: 1.3;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .rec-status-col.present { color: var(--present); }
-    .rec-status-col.justified { color: var(--justified); }
-    .rec-status-col.unjustified { color: var(--unjustified); }
-
-    .rec-detail-col {
-      grid-area: note;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      min-width: 0;
+    .record-primary.ar-sans {
+      line-height: 1.48;
+      font-weight: 500;
     }
 
-    .rec-context {
-      font-size: 14px;
-      color: var(--ink);
+    .record-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
-      gap: 4px 10px;
+      align-items: center;
+      gap: 3px 6px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
     }
 
-    .rec-context-muted {
-      font-size: 13px;
-      color: var(--secondary);
+    /* Compact Status Pill */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.1;
     }
 
-    .rec-note {
-      font-size: 14px;
-      line-height: 1.5;
-      color: var(--secondary);
-      margin: 0;
-      max-width: 65ch;
+    html[lang="ar"] .status-pill {
+      font-family: var(--font-ar-sans);
+      font-weight: 600;
+      padding: 4px 9px;
+    }
+
+    .status-pill.present {
+      color: var(--present);
+      background: var(--present-soft);
+    }
+
+    .status-pill.justified {
+      color: var(--justified);
+      background: var(--justified-soft);
+    }
+
+    .status-pill.unjustified {
+      color: var(--unjustified);
+      background: var(--unjustified-soft);
+    }
+
+    /* Justification Note Bar */
+    .record-note {
+      margin: 4px 0 0;
+      padding: 6px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      background: var(--surface-inset);
+      border: 1px solid var(--border-soft);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
       overflow-wrap: anywhere;
     }
 
-    /* Empty / loading states (static, honest, calm) */
-    .state-block {
-      padding: 40px 0;
-      border-bottom: 1px solid var(--rule-soft);
-      text-align: start;
-      color: var(--secondary);
-      font-size: 15px;
-      width: 100%;
+    .record-note.justified {
+      background: var(--justified-soft);
+      border-color: color-mix(in srgb, var(--justified) 24%, transparent);
+      color: var(--justified);
     }
 
-    .state-block p {
-      margin: 0 0 6px;
-      max-width: 56ch;
+    .record-note.unjustified {
+      background: var(--unjustified-soft);
+      border-color: color-mix(in srgb, var(--unjustified) 24%, transparent);
+      color: var(--unjustified);
+    }
+
+    .record-note .icon {
+      margin-top: 2px;
+    }
+
+    /* Empty & loading states inside card */
+    .empty-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-card);
+      padding: 28px 18px;
+      text-align: center;
+      color: var(--ink-secondary);
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .empty-icon-wrap {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--surface-inset);
+      color: var(--ink-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .placeholder-row {
-      min-height: 68px;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--rule-soft);
-      display: grid;
-      grid-template-columns: 140px 1fr;
-      gap: 16px;
-      align-items: center;
-    }
-
-    .placeholder-bar {
-      height: 14px;
-      border-radius: 4px;
-      background: var(--rule-soft);
-    }
-
-    .register-footer {
-      margin-top: 32px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-soft);
       display: flex;
-      flex-wrap: wrap;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .placeholder-row:last-child {
+      border-bottom: 0;
+    }
+
+    .ph-tile {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--border-soft);
+      flex-shrink: 0;
+    }
+
+    .ph-lines {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ph-bar {
+      height: 11px;
+      border-radius: 4px;
+      background: var(--border-soft);
+    }
+
+    /* Mobile footer */
+    .mobile-footer {
+      margin-top: 4px;
+      padding: 10px 4px 0;
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      font-size: 13px;
-      color: var(--secondary);
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
     }
 
-    .register-footer a {
-      color: var(--accent);
-      font-weight: 500;
-      text-decoration: underline;
-      text-underline-offset: 4px;
-      min-height: 44px;
+    @media (min-width: 820px) {
+      .mobile-footer {
+        display: none;
+      }
+    }
+
+    .footer-id {
       display: inline-flex;
       align-items: center;
+      gap: 7px;
+      min-width: 0;
     }
 
     .spin {
@@ -1042,11 +1563,11 @@
     @keyframes settleIn {
       from {
         opacity: 0;
-        transform: translateY(6px) scale(0.988);
+        transform: translateY(6px);
       }
       to {
         opacity: 1;
-        transform: translateY(0) scale(1);
+        transform: translateY(0);
       }
     }
 
@@ -1060,76 +1581,91 @@
   </style>
 </head>
 <body>
-  <!-- Consistent 20px / 1.75px-stroke SVG icon library -->
+  <!-- Inline SVG sprite -->
   <svg xmlns="http://www.w3.org/2000/svg" class="sr-only" aria-hidden="true">
-    <symbol id="ic-register" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="4" y="3" width="16" height="18" rx="2"/>
-      <line x1="8" y1="8" x2="16" y2="8"/>
-      <line x1="8" y1="12.5" x2="13" y2="12.5"/>
-      <line x1="8" y1="17" x2="14.5" y2="17"/>
+    <symbol id="ic-register" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="3" width="16" height="18" rx="3"/>
+      <line x1="8" y1="8.5" x2="16" y2="8.5"/>
+      <line x1="8" y1="12.5" x2="13.5" y2="12.5"/>
+      <circle cx="15.5" cy="15.5" r="1.5" fill="currentColor" stroke="none"/>
     </symbol>
-    <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="ic-present" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="20 6 9 17 4 12"/>
+    </symbol>
+    <symbol id="ic-justified" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <line x1="12" y1="11" x2="12" y2="16"/>
+      <circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ic-unjustified" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="9"/>
+      <line x1="12" y1="7.5" x2="12" y2="13"/>
+      <circle cx="12" cy="16.3" r="0.9" fill="currentColor" stroke="none"/>
+    </symbol>
+    <symbol id="ic-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/>
+      <polyline points="14 3 14 8 19 8"/>
+      <line x1="9" y1="13" x2="15" y2="13"/>
+      <line x1="9" y1="16.5" x2="13" y2="16.5"/>
+    </symbol>
+    <symbol id="ic-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <circle cx="12" cy="12" r="4"/>
-      <path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      <line x1="12" y1="2.5" x2="12" y2="4.5"/>
+      <line x1="12" y1="19.5" x2="12" y2="21.5"/>
+      <line x1="4.9" y1="4.9" x2="6.3" y2="6.3"/>
+      <line x1="17.7" y1="17.7" x2="19.1" y2="19.1"/>
+      <line x1="2.5" y1="12" x2="4.5" y2="12"/>
+      <line x1="19.5" y1="12" x2="21.5" y2="12"/>
+      <line x1="4.9" y1="19.1" x2="6.3" y2="17.7"/>
+      <line x1="17.7" y1="6.3" x2="19.1" y2="4.9"/>
     </symbol>
-    <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"/>
+    <symbol id="ic-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/>
     </symbol>
-    <symbol id="ic-present" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="9"/>
-      <path d="m8.5 12.5 2.4 2.4 4.8-5.2"/>
-    </symbol>
-    <symbol id="ic-justified" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/>
-      <path d="M14 3v5h5"/>
-      <path d="m9 14.5 2 2 4-4.2"/>
-    </symbol>
-    <symbol id="ic-unjustified" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-      <circle cx="12" cy="12" r="9"/>
-      <line x1="12" y1="8" x2="12" y2="12.5"/>
-      <line x1="12" y1="16" x2="12.01" y2="16"/>
-    </symbol>
-    <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="ic-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <path d="M20 12a8 8 0 1 1-2.34-5.66L20 8.5"/>
       <polyline points="20 3.5 20 8.5 15 8.5"/>
     </symbol>
-    <symbol id="ic-signout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M14 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8"/>
-      <polyline points="17 8 21 12 17 16"/>
-      <line x1="9" y1="12" x2="21" y2="12"/>
+    <symbol id="ic-signout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/>
+      <polyline points="16.5 8 20.5 12 16.5 16"/>
+      <line x1="9.5" y1="12" x2="20.5" y2="12"/>
     </symbol>
-    <symbol id="ic-chevron-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-      <polyline points="6 9 12 15 18 9"/>
-    </symbol>
-    <symbol id="ic-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="ic-offline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
       <path d="M2 2l20 20"/>
       <path d="M8.5 16.5a5 5 0 0 1 7 0"/>
       <path d="M5 12.8a10 10 0 0 1 5.2-2.6"/>
       <path d="M14.2 10.2A10 10 0 0 1 19 12.8"/>
       <line x1="12" y1="20" x2="12.01" y2="20"/>
     </symbol>
+    <symbol id="ic-empty" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="4" y="5" width="16" height="16" rx="2.5"/>
+      <line x1="8" y1="3" x2="8" y2="7"/>
+      <line x1="16" y1="3" x2="16" y2="7"/>
+      <line x1="4" y1="10" x2="20" y2="10"/>
+    </symbol>
   </svg>
 
-  <header class="masthead">
-    <div class="masthead-inner">
+  <header class="topbar">
+    <div class="topbar-inner">
       <a href="/parents" class="brand" id="brandLink" aria-label="Espace Parents">
-        <svg class="brand-mark" aria-hidden="true"><use href="#ic-register"/></svg>
+        <span class="brand-icon-wrap" aria-hidden="true">
+          <svg class="icon" aria-hidden="true"><use href="#ic-register"/></svg>
+        </span>
         <span class="brand-name" id="uiBrand">Espace Parents</span>
       </a>
 
-      <div class="masthead-controls">
-        <div class="lang-nav" role="group" id="langGroup" aria-label="Langue">
+      <div class="topbar-actions">
+        <div class="lang-pill" role="group" id="langGroup" aria-label="Langue">
           <button type="button" class="lang-btn" data-lang="fr" aria-pressed="true" onclick="ParentApp.setLang('fr')">FR</button>
           <button type="button" class="lang-btn" data-lang="en" aria-pressed="false" onclick="ParentApp.setLang('en')">EN</button>
           <button type="button" class="lang-btn" data-lang="ar" aria-pressed="false" onclick="ParentApp.setLang('ar')">العربية</button>
         </div>
-        <span class="ctrl-sep" aria-hidden="true"></span>
         <button type="button" class="icon-btn" id="themeBtn" onclick="ParentApp.toggleTheme()" aria-label="Thème">
           <svg class="icon" aria-hidden="true"><use id="themeIconUse" href="#ic-moon"/></svg>
         </button>
         <button type="button" class="icon-btn hidden" id="signOutBtn" onclick="ParentApp.disconnect()" aria-label="Changer de code">
           <svg class="icon" aria-hidden="true"><use href="#ic-signout"/></svg>
-          <span class="sr-only" id="uiSignOutSr">Changer de code</span>
         </button>
       </div>
     </div>
@@ -1141,16 +1677,25 @@
   </div>
 
   <main id="mainContent">
-    <!-- ENTRY VIEW: Quiet, unboxed 400px column on warm paper canvas -->
+    <!-- ENTRY VIEW: Compact Student Access Pass Card -->
     <section id="entryView" class="entry-shell" aria-labelledby="entryTitle">
-      <div class="entry-col">
-        <p class="entry-school" id="uiSchoolSignature">Registre scolaire officiel</p>
+      <div class="entry-card">
+        <div class="entry-badge-row">
+          <span class="entry-emblem" aria-hidden="true">
+            <svg class="icon" aria-hidden="true"><use href="#ic-register"/></svg>
+          </span>
+          <span class="entry-format-pill">AAAA · 000000</span>
+        </div>
+
         <h1 id="entryTitle" class="entry-title">Suivi des présences</h1>
-        <p class="entry-desc" id="uiEntryDesc">Saisissez votre code familial remis par l'administration pour consulter l'assiduité de vos enfants.</p>
+        <p id="uiEntryDesc" class="entry-desc">Saisissez votre code familial pour accéder au dossier de vos enfants.</p>
 
         <form id="codeForm" novalidate onsubmit="event.preventDefault(); ParentApp.submit();">
           <div class="field-group">
-            <label for="codeInput" class="field-label" id="uiCodeLabel">Code d'accès parent</label>
+            <div class="field-label-row">
+              <label for="codeInput" class="field-label" id="uiCodeLabel">Code d'accès parent</label>
+              <span id="charCounter" class="char-counter" aria-hidden="true">0/10</span>
+            </div>
             <input
               id="codeInput"
               name="parentCode"
@@ -1166,7 +1711,7 @@
               class="code-input"
               oninput="ParentApp.handleCodeInput(this)"
             >
-            <p id="codeHint" class="field-hint">4 lettres majuscules suivies de 6 chiffres (ex. WUWN032600).</p>
+            <p id="codeHint" class="field-hint">4 lettres majuscules suivies de 6 chiffres.</p>
             <div id="codeError" class="field-error hidden" role="alert" aria-live="assertive">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-unjustified"/></svg>
               <span id="codeErrorText"></span>
@@ -1179,65 +1724,93 @@
           </label>
 
           <button type="submit" id="submitBtn" class="primary-btn">
-            <span id="uiSubmitBtn">Consulter le registre</span>
+            <span id="uiSubmitBtn">Consulter le dossier</span>
           </button>
         </form>
 
         <footer class="entry-footer">
-          <span id="uiPrivacyNote">Accès limité aux élèves attribués.</span>
+          <span id="uiPrivacyNote">Élèves attribués uniquement</span>
           <a href="/" id="uiTeacherLink">Espace enseignants</a>
         </footer>
       </div>
     </section>
 
-    <!-- REGISTER VIEW: Centered 880px flat Swiss school register -->
+    <!-- REGISTER VIEW: Compact Dossier + Month-grouped Session Cards -->
     <section id="registerView" class="register-shell hidden" aria-live="polite">
-      <div class="child-block">
-        <div class="child-identity">
-          <h1 id="activeChildName" class="child-name">—</h1>
-          <p class="child-meta" id="activeChildMeta"></p>
-        </div>
+      <div class="workspace-grid">
+        <!-- Student Dossier Rail (compact card on mobile, sticky sidebar on desktop) -->
+        <aside class="dossier-rail" aria-label="Dossier élève">
+          <div class="dossier-card">
+            <div class="identity-row">
+              <span id="avatarChip" class="avatar-chip" aria-hidden="true">—</span>
+              <div class="identity-text">
+                <h1 id="activeChildName" class="student-name">—</h1>
+                <div id="activeChildMeta" class="student-meta-row"></div>
+              </div>
+            </div>
 
-        <div id="childSwitcherWrap" class="child-select-wrap hidden">
-          <label for="childSelect" class="child-select-label" id="uiChildSelectLabel">Élève affiché</label>
-          <div class="select-box">
-            <select id="childSelect" class="child-select" onchange="ParentApp.setChild(this.value)"></select>
-            <svg class="select-chevron" aria-hidden="true"><use href="#ic-chevron-down"/></svg>
+            <div id="childrenSwitcher" class="children-switcher hidden" role="group" aria-label="Élèves"></div>
+
+            <div class="rate-box">
+              <div class="rate-head">
+                <span class="rate-label" id="uiRateLabel">Taux de présence</span>
+                <span class="rate-value" id="uiRateValue">—</span>
+              </div>
+              <div class="rate-track" id="rateTrack" aria-hidden="true"></div>
+            </div>
+
+            <div id="kpiGrid" class="kpi-grid" role="group" aria-label="Statistiques"></div>
           </div>
+
+          <div class="family-card-desktop">
+            <div class="family-meta-line">
+              <span id="desktopFamilyName" dir="auto"></span>
+              <span id="desktopCodeBadge" class="code-badge"></span>
+            </div>
+            <button type="button" class="link-action" onclick="ParentApp.disconnect()">
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#ic-signout"/></svg>
+              <span id="uiDesktopSignOut">Changer de code</span>
+            </button>
+          </div>
+        </aside>
+
+        <!-- Compact Attendance Feed -->
+        <div class="feed-col">
+          <div class="feed-toolbar">
+            <div id="filterPills" class="filter-pills" role="tablist" aria-label="Filtrer par statut"></div>
+            <div class="sync-cluster">
+              <span class="sync-time" id="uiSyncTime"></span>
+              <button type="button" id="refreshBtn" class="refresh-btn" onclick="ParentApp.refresh()" aria-label="Actualiser">
+                <svg class="icon icon-sm" id="refreshIcon" aria-hidden="true"><use href="#ic-refresh"/></svg>
+                <span class="refresh-label" id="uiRefreshLabel">Actualiser</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="offlineBanner" class="offline-banner hidden" role="status">
+            <span class="offline-msg">
+              <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-offline"/></svg>
+              <span id="offlineText"></span>
+            </span>
+            <button type="button" class="offline-retry" onclick="ParentApp.refresh()" id="uiRetryBtn">Réessayer</button>
+          </div>
+
+          <div id="liveAnnounce" class="sr-only" aria-live="polite"></div>
+
+          <div id="registerBody" class="ledger-stack"></div>
+
+          <footer class="mobile-footer">
+            <span class="footer-id">
+              <span id="mobileFamilyName" dir="auto"></span>
+              <span id="mobileCodeBadge" class="code-badge"></span>
+            </span>
+            <button type="button" class="link-action" onclick="ParentApp.disconnect()">
+              <svg class="icon icon-xs" aria-hidden="true"><use href="#ic-signout"/></svg>
+              <span id="uiMobileSignOut">Changer de code</span>
+            </button>
+          </footer>
         </div>
       </div>
-
-      <div id="summaryStrip" class="summary-strip" aria-label="Résumé des présences"></div>
-
-      <div class="history-head">
-        <h2 class="history-title" id="uiHistoryTitle">Historique des présences</h2>
-        <div class="refresh-cluster">
-          <span class="sync-time" id="uiSyncTime"></span>
-          <button type="button" id="refreshBtn" class="refresh-btn" onclick="ParentApp.refresh()">
-            <svg class="icon icon-sm" id="refreshIcon" aria-hidden="true"><use href="#ic-refresh"/></svg>
-            <span id="uiRefreshLabel">Actualiser</span>
-          </button>
-        </div>
-      </div>
-
-      <div id="offlineBanner" class="status-notice hidden" role="status">
-        <span class="status-notice-msg">
-          <svg class="icon icon-sm" aria-hidden="true"><use href="#ic-offline"/></svg>
-          <span id="offlineText"></span>
-        </span>
-        <button type="button" class="text-action" onclick="ParentApp.refresh()" id="uiRetryBtn">Réessayer</button>
-      </div>
-
-      <div id="filterTabs" class="tabs-bar" role="tablist" aria-label="Filtrer par statut"></div>
-
-      <div id="liveAnnounce" class="sr-only" aria-live="polite"></div>
-
-      <div id="registerBody"></div>
-
-      <footer class="register-footer">
-        <span id="uiFooterFamily"></span>
-        <button type="button" class="text-action" onclick="ParentApp.disconnect()" id="uiFooterSignOut">Changer de code</button>
-      </footer>
     </section>
   </main>
 
@@ -1245,6 +1818,7 @@
     const WORKER_BASE = 'https://attendance-ai-proxy.younes-ouffa.workers.dev';
     const FIRESTORE_BASE = 'https://firestore.googleapis.com/v1/projects/attendance-ripaire/databases/(default)/documents/parent_codes';
     const CODE_REGEX = /^[A-Z]{4}\d{6}$/;
+    const ARABIC_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
     const STORAGE_CODE = 'att_parent_portal_code';
     const STORAGE_LANG = 'att_parent_portal_lang';
     const STORAGE_THEME = 'att_parent_portal_theme';
@@ -1252,155 +1826,170 @@
     const I18N = {
       fr: {
         brand: 'Espace Parents',
-        schoolFallback: 'Registre scolaire officiel',
         entryTitle: 'Suivi des présences',
-        entryDesc: 'Saisissez votre code familial remis par l\'administration pour consulter l\'assiduité de vos enfants.',
+        entryDesc: 'Saisissez votre code familial pour accéder au dossier de vos enfants.',
         codeLabel: 'Code d\'accès parent',
-        codeHint: '4 lettres majuscules suivies de 6 chiffres (ex. WUWN032600).',
+        codeHint: '4 lettres majuscules suivies de 6 chiffres.',
         remember: 'Mémoriser ce code sur cet appareil',
-        submit: 'Consulter le registre',
-        loading: 'Vérification en cours…',
-        privacyNote: 'Accès limité aux élèves attribués.',
+        submit: 'Consulter le dossier',
+        loading: 'Vérification…',
+        privacyNote: 'Élèves attribués uniquement',
         teacherLink: 'Espace enseignants',
         signOut: 'Changer de code',
-        childSelectLabel: 'Élève affiché',
-        allChildren: 'Tous les enfants',
-        sumTotal: 'Séances',
-        sumPresent: 'Présences',
-        sumJustified: 'Justifiées',
-        sumUnjustified: 'Non justifiées',
-        historyTitle: 'Historique des présences',
+        allChildren: 'Tous',
+        rateLabel: 'Taux de présence',
+        kpiTotal: 'Séances',
+        kpiPresent: 'Présents',
+        kpiJustified: 'Justifiées',
+        kpiUnjustified: 'Non just.',
+        tabAll: 'Tout',
+        tabPresent: 'Présents',
+        tabJustified: 'Justifiées',
+        tabUnjustified: 'Non just.',
+        sessionsCount: '{count} séances',
+        sessionOne: '1 séance',
+        studentsCount: '{count} élèves',
         refresh: 'Actualiser',
         refreshing: 'Actualisation…',
-        refreshed: 'Registre mis à jour.',
-        pullRelease: 'Relâchez pour actualiser',
-        pullHint: 'Tirez pour actualiser',
-        lastSync: 'Mis à jour',
-        offlineMsg: 'Connexion interrompue. Derniers enregistrements affichés.',
+        refreshed: 'Dossier mis à jour.',
+        pullRelease: 'Relâcher pour actualiser',
+        pullHint: 'Tirer pour actualiser',
+        offlineMsg: 'Hors ligne · dernières données affichées.',
         retry: 'Réessayer',
-        tabAll: 'Tout',
-        tabUnjustified: 'Non justifiées',
-        tabJustified: 'Justifiées',
-        tabPresent: 'Présences',
-        statusPresent: 'Présent',
-        statusJustified: 'Absence justifiée',
-        statusUnjustified: 'Absence non justifiée',
-        errFormat: 'Format incorrect. Saisissez 4 lettres majuscules suivies de 6 chiffres (ex. WUWN032600).',
-        errNotFound: 'Code introuvable. Vérifiez les caractères saisis ou contactez l\'administration.',
+        chipPresent: 'Présent',
+        chipJustified: 'Justifiée',
+        chipUnjustified: 'Non just.',
+        statusPresentFull: 'Présent',
+        statusJustifiedFull: 'Absence justifiée',
+        statusUnjustifiedFull: 'Absence non justifiée',
+        defaultSession: 'Séance de cours',
+        errFormat: 'Format invalide : 4 lettres majuscules puis 6 chiffres (ex. WUWN032600).',
+        errNotFound: 'Code introuvable. Vérifiez la saisie ou contactez l\'administration.',
         errDisabled: 'Ce code a été désactivé par l\'administration.',
-        errNetwork: 'Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.',
+        errNetwork: 'Impossible de joindre le serveur. Vérifiez votre connexion.',
         emptyAll: 'Aucune séance enregistrée pour le moment.',
-        emptyPresent: 'Aucune présence enregistrée pour ce filtre.',
+        emptyPresent: 'Aucune présence pour ce filtre.',
         emptyJustified: 'Aucune absence justifiée.',
         emptyUnjustified: 'Aucune absence non justifiée.',
-        themeLight: 'Passer au mode clair',
-        themeDark: 'Passer au mode sombre',
+        themeLight: 'Passer en mode clair',
+        themeDark: 'Passer en mode sombre',
         langLabel: 'Langue',
         filterLabel: 'Filtrer par statut',
-        summaryLabel: 'Résumé des présences',
-        studentsCount: '{count} élève(s)',
-        loadingRows: 'Chargement du registre…',
+        dossierLabel: 'Dossier élève',
+        childrenLabel: 'Élèves',
+        statsLabel: 'Statistiques de présence',
+        loadingRows: 'Chargement du dossier…',
       },
       en: {
         brand: 'Parent Portal',
-        schoolFallback: 'Official school register',
-        entryTitle: 'Attendance register',
-        entryDesc: 'Enter the family code issued by the school administration to view your children\'s attendance.',
+        entryTitle: 'Attendance dossier',
+        entryDesc: 'Enter your family code to open your children\'s attendance record.',
         codeLabel: 'Parent access code',
-        codeHint: '4 uppercase letters followed by 6 digits (e.g. WUWN032600).',
+        codeHint: '4 uppercase letters followed by 6 digits.',
         remember: 'Remember this code on this device',
-        submit: 'Open register',
-        loading: 'Checking code…',
-        privacyNote: 'Limited strictly to assigned students.',
+        submit: 'Open dossier',
+        loading: 'Checking…',
+        privacyNote: 'Assigned students only',
         teacherLink: 'Teacher portal',
         signOut: 'Change code',
-        childSelectLabel: 'Showing',
-        allChildren: 'All children',
-        sumTotal: 'Sessions',
-        sumPresent: 'Present',
-        sumJustified: 'Justified',
-        sumUnjustified: 'Unjustified',
-        historyTitle: 'Attendance history',
+        allChildren: 'All',
+        rateLabel: 'Attendance rate',
+        kpiTotal: 'Sessions',
+        kpiPresent: 'Present',
+        kpiJustified: 'Justified',
+        kpiUnjustified: 'Unjust.',
+        tabAll: 'All',
+        tabPresent: 'Present',
+        tabJustified: 'Justified',
+        tabUnjustified: 'Unjust.',
+        sessionsCount: '{count} sessions',
+        sessionOne: '1 session',
+        studentsCount: '{count} students',
         refresh: 'Refresh',
         refreshing: 'Refreshing…',
-        refreshed: 'Register updated.',
+        refreshed: 'Dossier updated.',
         pullRelease: 'Release to refresh',
         pullHint: 'Pull to refresh',
-        lastSync: 'Updated',
-        offlineMsg: 'Offline. Showing the most recently loaded records.',
+        offlineMsg: 'Offline · showing last loaded records.',
         retry: 'Retry',
-        tabAll: 'All',
-        tabUnjustified: 'Unjustified',
-        tabJustified: 'Justified',
-        tabPresent: 'Present',
-        statusPresent: 'Present',
-        statusJustified: 'Justified absence',
-        statusUnjustified: 'Unjustified absence',
-        errFormat: 'Invalid format. Enter 4 uppercase letters followed by 6 digits (e.g. WUWN032600).',
-        errNotFound: 'Code not found. Check the characters or contact the school administration.',
-        errDisabled: 'This access code has been disabled by the administration.',
-        errNetwork: 'Could not reach the server. Check your connection and try again.',
+        chipPresent: 'Present',
+        chipJustified: 'Justified',
+        chipUnjustified: 'Unjust.',
+        statusPresentFull: 'Present',
+        statusJustifiedFull: 'Justified absence',
+        statusUnjustifiedFull: 'Unjustified absence',
+        defaultSession: 'Class session',
+        errFormat: 'Invalid format: 4 uppercase letters followed by 6 digits (e.g. WUWN032600).',
+        errNotFound: 'Code not found. Check your entry or contact the school.',
+        errDisabled: 'This code has been disabled by the administration.',
+        errNetwork: 'Could not reach the server. Check your connection.',
         emptyAll: 'No attendance sessions recorded yet.',
-        emptyPresent: 'No present sessions for this selection.',
+        emptyPresent: 'No present sessions for this filter.',
         emptyJustified: 'No justified absences.',
         emptyUnjustified: 'No unjustified absences.',
         themeLight: 'Switch to light theme',
         themeDark: 'Switch to dark theme',
         langLabel: 'Language',
         filterLabel: 'Filter by status',
-        summaryLabel: 'Attendance summary',
-        studentsCount: '{count} student(s)',
-        loadingRows: 'Loading register…',
+        dossierLabel: 'Student dossier',
+        childrenLabel: 'Students',
+        statsLabel: 'Attendance statistics',
+        loadingRows: 'Loading dossier…',
       },
       ar: {
         brand: 'فضاء الأولياء',
-        schoolFallback: 'سجل الحضور المدرسي الرسمي',
         entryTitle: 'سجل الحضور والغياب',
-        entryDesc: 'أدخل رمز العائلة المسلم من الإدارة للاطلاع على مواظبة أبنائك وحالة التبريرات.',
+        entryDesc: 'أدخل رمز العائلة المسلم من الإدارة للاطلاع على مواظبة أبنائك وتبريراتهم.',
         codeLabel: 'رمز الولوج الخاص بالولي',
-        codeHint: '4 أحرف إنجليزية كبيرة متبوعة بـ 6 أرقام (مثال: WUWN032600).',
+        codeHint: '4 أحرف إنجليزية كبيرة متبوعة بـ 6 أرقام.',
         remember: 'حفظ هذا الرمز على هذا الجهاز',
         submit: 'فتح السجل',
-        loading: 'جارٍ التحقق من الرمز…',
-        privacyNote: 'الاطلاع مقتصر على التلاميذ المسندين فقط.',
+        loading: 'جارٍ التحقق…',
+        privacyNote: 'الأبناء المسندون فقط',
         teacherLink: 'بوابة الأساتذة',
         signOut: 'تغيير الرمز',
-        childSelectLabel: 'التلميذ المعروض',
-        allChildren: 'جميع الأبناء',
-        sumTotal: 'الحصص',
-        sumPresent: 'الحضور',
-        sumJustified: 'مبررة',
-        sumUnjustified: 'غير مبررة',
-        historyTitle: 'سجل الحضور',
+        allChildren: 'الكل',
+        rateLabel: 'نسبة الحضور',
+        kpiTotal: 'الحصص',
+        kpiPresent: 'الحضور',
+        kpiJustified: 'مبرر',
+        kpiUnjustified: 'غير مبرر',
+        tabAll: 'الكل',
+        tabPresent: 'الحضور',
+        tabJustified: 'مبرر',
+        tabUnjustified: 'غير مبرر',
+        sessionsCount: '{count} حصص',
+        sessionOne: 'حصة واحدة',
+        studentsCount: '{count} تلاميذ',
         refresh: 'تحديث',
         refreshing: 'جارٍ التحديث…',
         refreshed: 'تم تحديث السجل.',
         pullRelease: 'أفلت للتحديث',
         pullHint: 'اسحب للتحديث',
-        lastSync: 'آخر تحديث',
-        offlineMsg: 'انقطع الاتصال. يتم عرض آخر البيانات المحمّلة.',
-        retry: 'إعادة المحاولة',
-        tabAll: 'الكل',
-        tabUnjustified: 'غير مبررة',
-        tabJustified: 'مبررة',
-        tabPresent: 'الحضور',
-        statusPresent: 'حاضر',
-        statusJustified: 'غياب مبرر',
-        statusUnjustified: 'غياب غير مبرر',
-        errFormat: 'صيغة غير صحيحة. أدخل 4 أحرف إنجليزية كبيرة متبوعة بـ 6 أرقام (مثال: WUWN032600).',
-        errNotFound: 'الرمز غير موجود. تحقق من الأحرف والأرقام أو راجع إدارة المؤسسة.',
+        offlineMsg: 'غير متصل · عرض آخر البيانات المحمّلة.',
+        retry: 'إعادة',
+        chipPresent: 'حاضر',
+        chipJustified: 'مبرر',
+        chipUnjustified: 'غير مبرر',
+        statusPresentFull: 'حاضر',
+        statusJustifiedFull: 'غياب مبرر',
+        statusUnjustifiedFull: 'غياب غير مبرر',
+        defaultSession: 'حصة دراسية',
+        errFormat: 'صيغة غير صحيحة: 4 أحرف إنجليزية كبيرة ثم 6 أرقام (مثال: WUWN032600).',
+        errNotFound: 'الرمز غير موجود. تحقق من الكتابة أو راجع الإدارة.',
         errDisabled: 'تم تعطيل هذا الرمز من طرف الإدارة.',
-        errNetwork: 'تعذر الاتصال بالخادم. تحقق من الشبكة وأعد المحاولة.',
+        errNetwork: 'تعذر الاتصال بالخادم. تحقق من الشبكة.',
         emptyAll: 'لا توجد حصص مسجلة بعد.',
         emptyPresent: 'لا توجد حصص حضور مطابقة.',
         emptyJustified: 'لا توجد غيابات مبررة.',
         emptyUnjustified: 'لا توجد غيابات غير مبررة.',
-        themeLight: 'التبديل إلى الوضع الفاتح',
-        themeDark: 'التبديل إلى الوضع الداكن',
+        themeLight: 'التبديل للوضع الفاتح',
+        themeDark: 'التبديل للوضع الداكن',
         langLabel: 'اللغة',
         filterLabel: 'تصفية حسب الحالة',
-        summaryLabel: 'ملخص الحضور',
-        studentsCount: '{count} تلميذ',
+        dossierLabel: 'ملف التلميذ',
+        childrenLabel: 'الأبناء',
+        statsLabel: 'إحصاءات الحضور',
         loadingRows: 'جارٍ تحميل السجل…',
       },
     };
@@ -1414,6 +2003,14 @@
         .replace(/'/g, '&#39;');
     }
 
+    function hasArabic(str) {
+      return ARABIC_RE.test(String(str || ''));
+    }
+
+    function arClass(str, display = false) {
+      return hasArabic(str) ? (display ? 'ar-display' : 'ar-sans') : '';
+    }
+
     function normalizeCode(raw) {
       return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
     }
@@ -1424,6 +2021,17 @@
 
     function makeChildKey(cls, stu) {
       return `${clean(cls).toLowerCase().replace(/\s+/g, '_')}::${clean(stu).toLowerCase().replace(/\s+/g, '_')}`;
+    }
+
+    function makeInitial(name) {
+      const s = clean(name);
+      if (!s) return '—';
+      if (hasArabic(s)) {
+        return Array.from(s)[0] || 'أ';
+      }
+      const parts = s.split(' ').filter(Boolean);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return s.slice(0, 2).toUpperCase();
     }
 
     function decodeFirestoreVal(v) {
@@ -1513,9 +2121,16 @@
 
         const initial = CODE_REGEX.test(urlCode) ? urlCode : (CODE_REGEX.test(savedCode) ? savedCode : '');
         if (initial) {
-          document.getElementById('codeInput').value = initial;
+          const input = document.getElementById('codeInput');
+          input.value = initial;
+          this.updateCharCounter(initial.length);
           this.loadCode(initial, { silent: false, isInitial: true });
         }
+      },
+
+      updateCharCounter(len) {
+        const el = document.getElementById('charCounter');
+        if (el) el.textContent = `${len}/10`;
       },
 
       handleCodeInput(el) {
@@ -1527,6 +2142,7 @@
             try { el.setSelectionRange(Math.min(start, cleaned.length), Math.min(start, cleaned.length)); } catch {}
           }
         }
+        this.updateCharCounter(cleaned.length);
         if (el.getAttribute('aria-invalid') === 'true') {
           this.clearError();
         }
@@ -1553,7 +2169,7 @@
         const meta = document.getElementById('themeColorMeta');
         if (use) use.setAttribute('href', isDark ? '#ic-sun' : '#ic-moon');
         if (btn) btn.setAttribute('aria-label', isDark ? this.t('themeLight') : this.t('themeDark'));
-        if (meta) meta.setAttribute('content', isDark ? '#151A17' : '#F8F6F0');
+        if (meta) meta.setAttribute('content', isDark ? '#0D120F' : '#F3F1EC');
       },
 
       applyI18n() {
@@ -1561,10 +2177,13 @@
         document.documentElement.dir = this.lang === 'ar' ? 'rtl' : 'ltr';
         document.title = `${this.t('entryTitle')} · ${this.t('brand')}`;
         document.getElementById('langGroup')?.setAttribute('aria-label', this.t('langLabel'));
-        document.getElementById('brandLink')?.setAttribute('aria-label', this.data?.schoolName || this.t('brand'));
-        document.getElementById('filterTabs')?.setAttribute('aria-label', this.t('filterLabel'));
-        document.getElementById('summaryStrip')?.setAttribute('aria-label', this.t('summaryLabel'));
+        document.getElementById('brandLink')?.setAttribute('aria-label', this.t('brand'));
+        document.getElementById('filterPills')?.setAttribute('aria-label', this.t('filterLabel'));
+        document.getElementById('kpiGrid')?.setAttribute('aria-label', this.t('statsLabel'));
+        document.getElementById('childrenSwitcher')?.setAttribute('aria-label', this.t('childrenLabel'));
+        document.querySelector('.dossier-rail')?.setAttribute('aria-label', this.t('dossierLabel'));
         document.getElementById('signOutBtn')?.setAttribute('aria-label', this.t('signOut'));
+        document.getElementById('refreshBtn')?.setAttribute('aria-label', this.t('refresh'));
 
         document.querySelectorAll('.lang-btn').forEach((b) => {
           b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === this.lang));
@@ -1572,7 +2191,6 @@
 
         const textMap = {
           uiBrand: 'brand',
-          uiSchoolSignature: this.data?.schoolName ? null : 'schoolFallback',
           entryTitle: 'entryTitle',
           uiEntryDesc: 'entryDesc',
           uiCodeLabel: 'codeLabel',
@@ -1581,22 +2199,27 @@
           uiSubmitBtn: 'submit',
           uiPrivacyNote: 'privacyNote',
           uiTeacherLink: 'teacherLink',
-          uiSignOutSr: 'signOut',
-          uiChildSelectLabel: 'childSelectLabel',
-          uiHistoryTitle: 'historyTitle',
+          uiRateLabel: 'rateLabel',
           uiRefreshLabel: 'refresh',
           uiRetryBtn: 'retry',
-          uiFooterSignOut: 'signOut',
+          uiDesktopSignOut: 'signOut',
+          uiMobileSignOut: 'signOut',
         };
         for (const [id, key] of Object.entries(textMap)) {
           const el = document.getElementById(id);
-          if (el && key) el.textContent = this.t(key);
+          if (el) el.textContent = this.t(key);
         }
         this.applyThemeUI();
         this.updateOfflineBanner();
+        if (this.errorKey) {
+          const errTxt = document.getElementById('codeErrorText');
+          if (errTxt) errTxt.textContent = this.t(this.errorKey);
+        }
       },
 
       showError(msg) {
+        const dict = I18N[this.lang] || I18N.fr;
+        this.errorKey = Object.keys(dict).find((k) => k.startsWith('err') && dict[k] === msg) || null;
         const input = document.getElementById('codeInput');
         const box = document.getElementById('codeError');
         const txt = document.getElementById('codeErrorText');
@@ -1606,6 +2229,7 @@
       },
 
       clearError() {
+        this.errorKey = null;
         const input = document.getElementById('codeInput');
         const box = document.getElementById('codeError');
         const txt = document.getElementById('codeErrorText');
@@ -1652,11 +2276,10 @@
         } catch {}
         const input = document.getElementById('codeInput');
         if (input) input.value = '';
+        this.updateCharCounter(0);
         document.getElementById('registerView').classList.add('hidden');
         document.getElementById('entryView').classList.remove('hidden');
         document.getElementById('signOutBtn').classList.add('hidden');
-        document.getElementById('uiBrand').textContent = this.t('brand');
-        document.getElementById('brandLink')?.setAttribute('aria-label', this.t('brand'));
         this.clearError();
         if (input) input.focus();
       },
@@ -1665,6 +2288,7 @@
         const input = document.getElementById('codeInput');
         const code = normalizeCode(input.value);
         input.value = code;
+        this.updateCharCounter(code.length);
         if (!CODE_REGEX.test(code)) {
           this.showError(this.t('errFormat'));
           input.focus();
@@ -1731,11 +2355,16 @@
         const el = document.getElementById('registerBody');
         if (!el) return;
         el.innerHTML = `<p class="sr-only">${esc(this.t('loadingRows'))}</p>` +
+          `<div class="month-card" aria-hidden="true">` +
           [1, 2, 3, 4].map(() => `
-            <div class="placeholder-row" aria-hidden="true">
-              <div class="placeholder-bar" style="width:72%"></div>
-              <div class="placeholder-bar" style="width:46%"></div>
-            </div>`).join('');
+            <div class="placeholder-row">
+              <div class="ph-tile"></div>
+              <div class="ph-lines">
+                <div class="ph-bar" style="width:58%"></div>
+                <div class="ph-bar" style="width:36%"></div>
+              </div>
+            </div>`).join('') +
+          `</div>`;
       },
 
       async loadCode(code, { silent = false, manualRefresh = false, isInitial = false } = {}) {
@@ -1770,18 +2399,21 @@
           if (res.status === 'invalid') {
             this.disconnect();
             document.getElementById('codeInput').value = code;
+            this.updateCharCounter(code.length);
             this.showError(this.t('errFormat'));
             return;
           }
           if (res.status === 'not_found') {
             this.disconnect();
             document.getElementById('codeInput').value = code;
+            this.updateCharCounter(code.length);
             this.showError(this.t('errNotFound'));
             return;
           }
           if (res.status === 'disabled') {
             this.disconnect();
             document.getElementById('codeInput').value = code;
+            this.updateCharCounter(code.length);
             this.showError(this.t('errDisabled'));
             return;
           }
@@ -1793,6 +2425,7 @@
               document.getElementById('registerView').classList.add('hidden');
               document.getElementById('entryView').classList.remove('hidden');
               document.getElementById('codeInput').value = code;
+              this.updateCharCounter(code.length);
               this.showError(this.t('errNetwork'));
             }
             return;
@@ -1827,6 +2460,7 @@
             document.getElementById('registerView').classList.add('hidden');
             document.getElementById('entryView').classList.remove('hidden');
             document.getElementById('codeInput').value = code;
+            this.updateCharCounter(code.length);
             this.showError(this.t('errNetwork'));
           }
         } finally {
@@ -1858,12 +2492,29 @@
         this.renderRegister();
       },
 
-      formatDateParts(dateStr, isoTs) {
+      summarize(records) {
+        let present = 0, justified = 0, unjustified = 0;
+        for (const r of records) {
+          if (r.status === 'absent') {
+            if (r.justificationStatus === 'justified') justified++;
+            else unjustified++;
+          } else {
+            present++;
+          }
+        }
+        const total = present + justified + unjustified;
+        const rate = total > 0 ? Math.round((present / total) * 100) : null;
+        return { total, present, justified, unjustified, rate };
+      },
+
+      formatTileParts(dateStr, isoTs) {
         const parts = String(dateStr || '').split('-');
-        if (parts.length !== 3) return { date: dateStr || '—', sub: '' };
+        if (parts.length !== 3) return { day: '—', mon: '', sub: '' };
         const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-        if (Number.isNaN(d.getTime())) return { date: dateStr, sub: '' };
-        const dateFmt = new Intl.DateTimeFormat(this.locale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+        if (Number.isNaN(d.getTime())) return { day: dateStr, mon: '', sub: '' };
+        const day = String(d.getDate()).padStart(2, '0');
+        const monRaw = new Intl.DateTimeFormat(this.locale(), { month: 'short' }).format(d).replace(/\.$/, '');
+        const mon = this.lang === 'ar' ? monRaw : monRaw.slice(0, 3).toUpperCase();
         const weekday = new Intl.DateTimeFormat(this.locale(), { weekday: 'short' }).format(d);
         let timeStr = '';
         if (isoTs) {
@@ -1872,7 +2523,7 @@
             timeStr = new Intl.DateTimeFormat(this.locale(), { hour: '2-digit', minute: '2-digit' }).format(td);
           }
         }
-        return { date: dateFmt, sub: timeStr ? `${weekday} · ${timeStr}` : weekday };
+        return { day, mon, sub: timeStr ? `${weekday} · ${timeStr}` : weekday };
       },
 
       formatMonthHeading(yyyyMm) {
@@ -1887,7 +2538,7 @@
         if (!iso) return '';
         const d = new Date(iso);
         if (Number.isNaN(d.getTime())) return '';
-        return `${this.t('lastSync')}: ${new Intl.DateTimeFormat(this.locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(d)}`;
+        return new Intl.DateTimeFormat(this.locale(), { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }).format(d);
       },
 
       renderRegister() {
@@ -1895,43 +2546,59 @@
         const students = this.data.students || [];
         const allRecords = this.data.records || [];
 
-        const brand = document.getElementById('uiBrand');
-        const brandLabel = this.data.schoolName || this.t('brand');
-        if (brand) brand.textContent = brandLabel;
-        document.getElementById('brandLink')?.setAttribute('aria-label', brandLabel);
-
-        // Child identity header + conditional switcher
-        const switcherWrap = document.getElementById('childSwitcherWrap');
-        const selectEl = document.getElementById('childSelect');
+        const avatarEl = document.getElementById('avatarChip');
         const nameEl = document.getElementById('activeChildName');
         const metaEl = document.getElementById('activeChildMeta');
+        const switcherEl = document.getElementById('childrenSwitcher');
+
+        const activeStudent = students.find((s) => makeChildKey(s.className, s.studentName) === this.selectedChildKey);
 
         if (students.length > 1) {
-          switcherWrap.classList.remove('hidden');
-          selectEl.innerHTML = `<option value="">${esc(this.t('allChildren'))} (${students.length})</option>` +
-            students.map((s) => {
-              const ck = makeChildKey(s.className, s.studentName);
-              return `<option value="${esc(ck)}" ${this.selectedChildKey === ck ? 'selected' : ''}>${esc(s.studentName)} — ${esc(s.className)}</option>`;
-            }).join('');
-          const activeStudent = students.find((s) => makeChildKey(s.className, s.studentName) === this.selectedChildKey);
-          if (activeStudent) {
-            nameEl.textContent = activeStudent.studentName;
-            metaEl.innerHTML = `<span dir="auto">${esc(activeStudent.className)}</span>` +
-              (this.data.schoolName ? `<span aria-hidden="true">·</span><span dir="auto">${esc(this.data.schoolName)}</span>` : '');
-          } else {
-            nameEl.textContent = this.data.label || this.t('allChildren');
-            metaEl.innerHTML = `<span>${esc(this.t('studentsCount', { count: students.length }))}</span>` +
-              (this.data.schoolName ? `<span aria-hidden="true">·</span><span dir="auto">${esc(this.data.schoolName)}</span>` : '');
-          }
-        } else if (students.length === 1) {
-          switcherWrap.classList.add('hidden');
-          nameEl.textContent = students[0].studentName;
-          metaEl.innerHTML = `<span dir="auto">${esc(students[0].className)}</span>` +
-            (this.data.schoolName ? `<span aria-hidden="true">·</span><span dir="auto">${esc(this.data.schoolName)}</span>` : '');
+          switcherEl.classList.remove('hidden');
+          const allSum = this.summarize(allRecords);
+          const allBtn = `<button type="button" class="child-chip" aria-pressed="${!this.selectedChildKey}" onclick="ParentApp.setChild('')">
+            <span>${esc(this.t('allChildren'))} (${students.length})</span>
+            ${allSum.rate !== null ? `<span class="child-chip-rate">${allSum.rate}%</span>` : ''}
+          </button>`;
+          const stuBtns = students.map((s) => {
+            const ck = makeChildKey(s.className, s.studentName);
+            const sum = this.summarize(allRecords.filter((r) => makeChildKey(r.className, r.studentName) === ck));
+            return `<button type="button" class="child-chip ${arClass(s.studentName)}" dir="auto" aria-pressed="${this.selectedChildKey === ck}" onclick="ParentApp.setChild('${esc(ck)}')">
+              <span>${esc(s.studentName)}</span>
+              ${sum.rate !== null ? `<span class="child-chip-rate">${sum.rate}%</span>` : ''}
+            </button>`;
+          }).join('');
+          switcherEl.innerHTML = allBtn + stuBtns;
         } else {
-          switcherWrap.classList.add('hidden');
-          nameEl.textContent = this.data.label || this.t('brand');
-          metaEl.textContent = this.data.schoolName || '';
+          switcherEl.classList.add('hidden');
+          switcherEl.innerHTML = '';
+        }
+
+        if (activeStudent) {
+          avatarEl.textContent = makeInitial(activeStudent.studentName);
+          avatarEl.className = `avatar-chip ${arClass(activeStudent.studentName, true)}`;
+          nameEl.textContent = activeStudent.studentName;
+          nameEl.className = `student-name ${arClass(activeStudent.studentName, true)}`;
+          nameEl.setAttribute('dir', 'auto');
+          metaEl.innerHTML = `<span class="class-pill ${arClass(activeStudent.className)}" dir="auto">${esc(activeStudent.className)}</span>`;
+        } else if (students.length === 1) {
+          const s = students[0];
+          avatarEl.textContent = makeInitial(s.studentName);
+          avatarEl.className = `avatar-chip ${arClass(s.studentName, true)}`;
+          nameEl.textContent = s.studentName;
+          nameEl.className = `student-name ${arClass(s.studentName, true)}`;
+          nameEl.setAttribute('dir', 'auto');
+          metaEl.innerHTML = `<span class="class-pill ${arClass(s.className)}" dir="auto">${esc(s.className)}</span>`;
+        } else {
+          const lbl = this.data.label || this.t('brand');
+          avatarEl.textContent = makeInitial(lbl);
+          avatarEl.className = `avatar-chip ${arClass(lbl, true)}`;
+          nameEl.textContent = lbl;
+          nameEl.className = `student-name ${arClass(lbl, true)}`;
+          nameEl.setAttribute('dir', 'auto');
+          metaEl.innerHTML = students.length > 1
+            ? `<span class="class-pill">${esc(this.t('studentsCount', { count: students.length }))}</span>`
+            : '';
         }
 
         const scoped = allRecords.filter((r) => {
@@ -1939,48 +2606,63 @@
           return makeChildKey(r.className, r.studentName) === this.selectedChildKey;
         });
 
-        let present = 0, justified = 0, unjustified = 0;
-        for (const r of scoped) {
-          if (r.status === 'absent') {
-            if (r.justificationStatus === 'justified') justified++;
-            else unjustified++;
-          } else {
-            present++;
-          }
-        }
-        const total = present + justified + unjustified;
+        const sum = this.summarize(scoped);
 
-        document.getElementById('summaryStrip').innerHTML = `
-          <div class="summary-item">
-            <span class="summary-item-label">${esc(this.t('sumTotal'))}</span>
-            <span class="summary-item-val">${total}</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-item-label">${esc(this.t('sumPresent'))}</span>
-            <span class="summary-item-val present">${present}</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-item-label">${esc(this.t('sumJustified'))}</span>
-            <span class="summary-item-val justified">${justified}</span>
-          </div>
-          <div class="summary-item">
-            <span class="summary-item-label">${esc(this.t('sumUnjustified'))}</span>
-            <span class="summary-item-val unjustified">${unjustified}</span>
-          </div>
-        `;
+        // Attendance rate bar (100% real data)
+        document.getElementById('uiRateValue').textContent = sum.rate !== null ? `${sum.rate}%` : '—';
+        const track = document.getElementById('rateTrack');
+        if (sum.total > 0) {
+          const pW = (sum.present / sum.total) * 100;
+          const jW = (sum.justified / sum.total) * 100;
+          const uW = (sum.unjustified / sum.total) * 100;
+          track.innerHTML =
+            (pW > 0 ? `<div class="rate-seg present" style="width:${pW}%"></div>` : '') +
+            (jW > 0 ? `<div class="rate-seg justified" style="width:${jW}%"></div>` : '') +
+            (uW > 0 ? `<div class="rate-seg unjustified" style="width:${uW}%"></div>` : '');
+        } else {
+          track.innerHTML = '';
+        }
+
+        // Interactive 4-cell KPI grid
+        const kpis = [
+          ['all', 'kpiTotal', sum.total, ''],
+          ['present', 'kpiPresent', sum.present, 'present'],
+          ['justified', 'kpiJustified', sum.justified, 'justified'],
+          ['unjustified', 'kpiUnjustified', sum.unjustified, 'unjustified'],
+        ];
+        document.getElementById('kpiGrid').innerHTML = kpis.map(([key, lblKey, val, cls]) => `
+          <button type="button" class="kpi-btn" data-kpi="${key}" aria-pressed="${this.statusFilter === key}" onclick="ParentApp.setFilter('${key}')">
+            <span class="kpi-val ${cls}">${val}</span>
+            <span class="kpi-lbl">${esc(this.t(lblKey))}</span>
+          </button>`).join('');
+
+        // Filter pills
+        const tabs = [
+          ['all', this.t('tabAll'), sum.total],
+          ['present', this.t('tabPresent'), sum.present],
+          ['justified', this.t('tabJustified'), sum.justified],
+          ['unjustified', this.t('tabUnjustified'), sum.unjustified],
+        ];
+        document.getElementById('filterPills').innerHTML = tabs.map(([key, lbl, cnt]) =>
+          `<button type="button" role="tab" class="pill-tab" aria-selected="${this.statusFilter === key}" onclick="ParentApp.setFilter('${key}')">${esc(lbl)} <span class="pill-count">${cnt}</span></button>`
+        ).join('');
 
         document.getElementById('uiSyncTime').textContent = this.formatSyncTime(this.data.lastSyncedAt);
         this.updateOfflineBanner();
 
-        const tabs = [
-          ['all', this.t('tabAll'), total],
-          ['present', this.t('tabPresent'), present],
-          ['justified', this.t('tabJustified'), justified],
-          ['unjustified', this.t('tabUnjustified'), unjustified],
-        ];
-        document.getElementById('filterTabs').innerHTML = tabs.map(([key, lbl, cnt]) =>
-          `<button type="button" role="tab" class="tab-btn" aria-selected="${this.statusFilter === key}" onclick="ParentApp.setFilter('${key}')">${esc(lbl)} <span class="tab-count">${cnt}</span></button>`
-        ).join('');
+        // Family identity footer (desktop rail + mobile bottom)
+        const famName = this.data.label || '';
+        ['desktopFamilyName', 'mobileFamilyName'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.textContent = famName;
+            el.className = arClass(famName);
+          }
+        });
+        ['desktopCodeBadge', 'mobileCodeBadge'].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = this.code;
+        });
 
         const filtered = scoped.filter((r) => {
           if (this.statusFilter === 'present') return r.status !== 'absent';
@@ -1994,12 +2676,6 @@
           return String(b.takenAt || '').localeCompare(String(a.takenAt || ''));
         });
 
-        const footerFam = document.getElementById('uiFooterFamily');
-        if (footerFam) {
-          footerFam.innerHTML = (this.data.label ? `<span dir="auto">${esc(this.data.label)}</span> · ` : '') +
-            `<span class="meta-code">${esc(this.code)}</span>`;
-        }
-
         const body = document.getElementById('registerBody');
         if (filtered.length === 0) {
           const emptyKey = this.statusFilter === 'present'
@@ -2007,7 +2683,10 @@
             : (this.statusFilter === 'justified'
               ? 'emptyJustified'
               : (this.statusFilter === 'unjustified' ? 'emptyUnjustified' : 'emptyAll'));
-          body.innerHTML = `<div class="state-block"><p>${esc(this.t(emptyKey))}</p></div>`;
+          body.innerHTML = `<div class="empty-card">
+            <span class="empty-icon-wrap">${svgIcon('empty', 'icon')}</span>
+            <span>${esc(this.t(emptyKey))}</span>
+          </div>`;
           return;
         }
 
@@ -2022,39 +2701,68 @@
         const showChildInRow = students.length > 1 && !this.selectedChildKey;
         let html = '';
         for (const [ym, rows] of groups.entries()) {
-          const heading = ym === 'other' ? this.t('historyTitle') : this.formatMonthHeading(ym);
-          html += `<section class="month-group"><h3 class="month-heading">${esc(heading)}</h3><ul class="record-list">`;
+          const heading = ym === 'other' ? this.t('entryTitle') : this.formatMonthHeading(ym);
+          const countLbl = rows.length === 1
+            ? this.t('sessionOne')
+            : this.t('sessionsCount', { count: rows.length });
+          html += `<section class="month-card">
+            <div class="month-head">
+              <h2 class="month-title ${arClass(heading)}">${esc(heading)}</h2>
+              <span class="month-count">${esc(countLbl)}</span>
+            </div>
+            <ul class="record-list">`;
+
           for (const r of rows) {
             const isAbs = r.status === 'absent';
             const isJust = isAbs && r.justificationStatus === 'justified';
             const stKey = !isAbs ? 'present' : (isJust ? 'justified' : 'unjustified');
-            const stLabel = !isAbs ? this.t('statusPresent') : (isJust ? this.t('statusJustified') : this.t('statusUnjustified'));
-            const dp = this.formatDateParts(r.date, r.takenAt);
-            const contextParts = [];
-            if (showChildInRow) contextParts.push(`<strong dir="auto">${esc(r.studentName)}</strong>`);
-            if (r.teachingSubject) contextParts.push(`<span dir="auto">${esc(r.teachingSubject)}</span>`);
-            if (r.teacherName) contextParts.push(`<span class="rec-context-muted" dir="auto">${esc(r.teacherName)}</span>`);
-            if (showChildInRow && r.className) contextParts.push(`<span class="rec-context-muted" dir="auto">${esc(r.className)}</span>`);
-            const noteHtml = isAbs && clean(r.note)
-              ? `<p class="rec-note" dir="auto">${esc(r.note)}</p>`
+            const chipLbl = !isAbs ? this.t('chipPresent') : (isJust ? this.t('chipJustified') : this.t('chipUnjustified'));
+            const fullLbl = !isAbs ? this.t('statusPresentFull') : (isJust ? this.t('statusJustifiedFull') : this.t('statusUnjustifiedFull'));
+            const tp = this.formatTileParts(r.date, r.takenAt);
+
+            let primaryText = '';
+            const subParts = [];
+            if (showChildInRow) {
+              primaryText = clean(r.studentName) || this.t('defaultSession');
+              if (clean(r.teachingSubject)) subParts.push(`<span class="${arClass(r.teachingSubject)}" dir="auto">${esc(r.teachingSubject)}</span>`);
+              if (clean(r.teacherName)) subParts.push(`<span class="${arClass(r.teacherName)}" dir="auto">${esc(r.teacherName)}</span>`);
+            } else if (clean(r.teachingSubject)) {
+              primaryText = clean(r.teachingSubject);
+              if (clean(r.teacherName)) subParts.push(`<span class="${arClass(r.teacherName)}" dir="auto">${esc(r.teacherName)}</span>`);
+            } else if (clean(r.teacherName)) {
+              primaryText = clean(r.teacherName);
+            } else {
+              primaryText = this.t('defaultSession');
+            }
+            if (tp.sub) subParts.push(`<span>${esc(tp.sub)}</span>`);
+
+            const noteText = isAbs ? clean(r.note) : '';
+            const noteHtml = noteText
+              ? `<div class="record-note ${stKey} ${arClass(noteText)}" dir="auto">${svgIcon('note', 'icon icon-xs')}<span>${esc(noteText)}</span></div>`
               : '';
+
             html += `
               <li class="record-row">
-                <div class="rec-date-col">
-                  <span class="rec-date">${esc(dp.date)}</span>
-                  ${dp.sub ? `<span class="rec-sub">${esc(dp.sub)}</span>` : ''}
+                <div class="date-tile ${stKey}" aria-hidden="true">
+                  <span class="date-day">${esc(tp.day)}</span>
+                  <span class="date-mon">${esc(tp.mon)}</span>
                 </div>
-                <div class="rec-status-col ${stKey}">
-                  ${svgIcon(stKey, 'icon')}
-                  <span>${esc(stLabel)}</span>
-                </div>
-                <div class="rec-detail-col">
-                  ${contextParts.length ? `<div class="rec-context">${contextParts.join('')}</div>` : ''}
+                <div class="record-main">
+                  <div class="record-top-line">
+                    <div class="record-info">
+                      <div class="record-primary ${arClass(primaryText)}" dir="auto">${esc(primaryText)}</div>
+                      <div class="record-sub">${subParts.join('<span aria-hidden="true">·</span>')}</div>
+                    </div>
+                    <span class="status-pill ${stKey}" aria-label="${esc(fullLbl)}">
+                      ${svgIcon(stKey, 'icon icon-xs')}
+                      <span>${esc(chipLbl)}</span>
+                    </span>
+                  </div>
                   ${noteHtml}
                 </div>
               </li>`;
           }
-          html += '</ul></section>';
+          html += `</ul></section>`;
         }
         body.innerHTML = html;
       },
