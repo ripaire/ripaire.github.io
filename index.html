@@ -6170,8 +6170,8 @@
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ code }),
           });
-          if (wResp.ok) {
-            const wData = await wResp.json();
+          const wData = await wResp.json().catch(() => ({}));
+          if (wResp.ok && wData && wData.ok === true) {
             this.applySnapshot(code, {
               code: wData.code || code,
               label: wData.label || '',
@@ -6183,22 +6183,19 @@
             });
             return;
           }
-          if (wResp.status === 403) {
+          if (wResp.status === 403 && wData && wData.error === 'disabled') {
             this.saveCode('');
             this.showEntry(AttI18n.t('parentCodeDisabledError'));
             return;
           }
-          if (wResp.status === 400) {
+          if (wResp.status === 400 && wData && wData.error === 'invalid_format') {
             this.showEntry(AttI18n.t('parentInvalidCodeFormatError'));
             return;
           }
-          if (wResp.status === 404) {
-            const errJson = await wResp.json().catch(() => ({}));
-            if (!errJson || errJson.detail !== 'Not found') {
-              this.saveCode('');
-              this.showEntry(AttI18n.t('parentCodeNotFoundError'));
-              return;
-            }
+          if (wResp.status === 404 && wData && wData.error === 'not_found') {
+            this.saveCode('');
+            this.showEntry(AttI18n.t('parentCodeNotFoundError'));
+            return;
           }
         } catch {}
 
