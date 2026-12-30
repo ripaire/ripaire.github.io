@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lycée El Moussalaha — Suivi de Présence &amp; Mérite</title>
+<meta name="description" content="Lycée El Moussalaha à El Attaf, Algérie. Accédez à votre espace enseignants, administration ou parents pour suivre la présence et les points de mérite des élèves.">
+<meta name="theme-color" content="#103f33">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/index.css">
+<style>
+:root{
+  --forest:#103f33;
+  --deep:#0c342b;
+  --green:#19634c;
+  --leaf:#28755b;
+  --ink:#163c32;
+  --muted:#52675f;
+  --paper:#faf9f4;
+  --white:#fffefa;
+  --sage:#e5eee5;
+  --mint:#dcece0;
+  --sand:#f5eddb;
+  --gold:#a16c24;
+  --honey:#e6bc71;
+  --line:#dce4da;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --out:cubic-bezier(.23,1,.32,1);
+  --travel:cubic-bezier(.77,0,.175,1);
+  --gutter:clamp(1.25rem,5vw,4.75rem);
+  --section:clamp(4.5rem,8vw,7.5rem);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:6.5rem;scrollbar-color:#7c9a89 var(--paper);scrollbar-width:thin}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 var(--sans);-webkit-font-smoothing:antialiased;caret-color:var(--green)}
+::selection{background:#e8c98c;color:var(--deep)}
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:var(--paper)}
+::-webkit-scrollbar-thumb{background:#7c9a89;border:2px solid var(--paper);border-radius:8px}
+a{color:inherit;text-decoration:none}
+button{color:inherit;font:inherit;cursor:pointer}
+a,button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid #ad7528;outline-offset:5px;border-radius:5px}
+h1,h2,h3,p,figure,ul,ol{margin:0}
+h1,h2,h3{font-family:var(--serif);font-weight:400;line-height:1.1;letter-spacing:-.035em;text-wrap:balance}
+h2{font-size:clamp(2.35rem,4.4vw,4rem)}
+h3{font-size:clamp(1.65rem,2.4vw,2.1rem)}
+p{max-width:70ch;text-wrap:pretty}
+ul,ol{padding:0;list-style:none}
+svg{display:block;flex:none}
+[lang="ar"]{font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;letter-spacing:normal;font-weight:400}
+.wrap{width:min(100% - var(--gutter)*2,75rem);margin-inline:auto}
+.icon{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.svg-library{position:absolute;width:0;height:0;overflow:hidden}
+.skip{position:fixed;z-index:100;top:.75rem;left:1rem;background:var(--forest);color:white;padding:.9rem 1.4rem;transform:translateY(-160%);border-radius:.5rem;transition:transform .2s var(--out)}
+.skip:focus{transform:translateY(0)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.8rem;min-height:3.35rem;padding:.85rem 1.3rem;border:1px solid transparent;border-radius:.72rem;background:var(--forest);color:#fff;font-size:.94rem;font-weight:600;line-height:1.3;letter-spacing:-.01em;transition:background-color .18s var(--out),color .18s var(--out),border-color .18s var(--out),transform .12s var(--out),opacity .12s var(--out)}
+.btn .icon{width:1.22rem;height:1.22rem;stroke-width:1.8}
+.btn .arrow{transition:transform .2s var(--out)}
+.btn-outline{background:transparent;color:var(--forest);border-color:#9bb2a4}
+.btn-gold{background:#ecc782;color:var(--deep)}
+.btn-light{background:#fffdf6;color:var(--forest)}
+.btn:active,.menu-toggle:active,.motion-control:active{transform:scale(.97);opacity:.83}
+.actions{display:flex;gap:.75rem;flex-wrap:wrap}
+.actions .btn{flex:1 1 13rem}
+@media(hover:hover) and (pointer:fine){
+  .btn:hover{background:#1c5946}
+  .btn-outline:hover{background:#e7efe6;border-color:var(--leaf);color:var(--forest)}
+  .btn-gold:hover{background:#f5d69c}
+  .btn-light:hover{background:#e5efe4}
+  .btn:hover .arrow,.portal:hover .arrow{transform:translateX(3px)}
+}
+/* En-tête */
+.site-header{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid #e3e7dd}
+.header-inner{min-height:4.7rem;display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.brand{display:inline-flex;align-items:center;gap:.65rem;flex:none}
+.crest{width:2.55rem;height:3.05rem}
+.brand-copy{display:grid;align-content:center;gap:.12rem}
+.school-name{font:600 clamp(1rem,3.8vw,1.26rem)/1.2 var(--serif);letter-spacing:-.025em;white-space:nowrap}
+.brand-ar{font-size:1.05rem;line-height:1.25;color:var(--green);text-align:left}
+.main-nav{display:none}
+.nav-link{display:inline-flex;align-items:center;position:relative;min-height:2.8rem;font-size:.92rem;font-weight:500;white-space:nowrap}
+.nav-link:after{content:"";position:absolute;bottom:.36rem;left:0;right:0;height:1.5px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .2s var(--out)}
+.nav-link:focus-visible:after{transform:scaleX(1)}
+.header-tools{display:flex;align-items:center;gap:.5rem}
+.header-cta{min-height:2.8rem;padding:.7rem .95rem;font-size:.875rem;gap:.5rem}
+.header-cta .icon{width:1rem;height:1rem}
+.header-long{display:none}
+.menu-toggle,.motion-control{display:inline-grid;place-items:center;min-width:2.75rem;min-height:2.75rem;border:0;background:transparent;border-radius:50%;transition:background .15s var(--out),transform .12s var(--out),opacity .12s var(--out)}
+.menu-toggle{display:none}
+.enhanced .menu-toggle{display:inline-grid}
+.menu-toggle .icon{width:1.4rem;height:1.4rem}
+.menu-toggle .close-icon,.menu-toggle[aria-expanded="true"] .menu-icon{display:none}
+.menu-toggle[aria-expanded="true"] .close-icon{display:block}
+.mobile-nav{position:absolute;top:100%;left:0;right:0;background:var(--paper);border-block:1px solid var(--line);padding:.75rem var(--gutter) 1.1rem;box-shadow:0 16px 24px -16px #163c3233}
+.mobile-nav:not([hidden]){display:grid;gap:.5rem;animation:open-nav .22s var(--out)}
+.mobile-nav .nav-link{justify-content:space-between;min-height:3rem}
+.mobile-nav .icon{width:1.1rem;height:1.1rem}
+@keyframes open-nav{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover){
+  .nav-link:hover:after{transform:scaleX(1)}
+  .menu-toggle:hover,.motion-control:hover{background:#dfeadf}
+}
+@media(max-width:379px){
+  .header-inner{gap:.35rem}
+  .header-tools{gap:.5rem}
+  .header-cta{padding:.65rem .75rem}
+  .header-cta .icon{display:none}
+  .brand{gap:.42rem}
+  .crest{width:2.15rem;height:2.75rem}
+}
+@media(min-width:600px){
+  .header-inner{min-height:5.25rem}
+  .header-long{display:inline}
+  .header-short{display:none}
+  .crest{width:2.9rem;height:3.3rem}
+  .brand{gap:.8rem}
+  .brand-ar{font-size:1.12rem}
+  .header-cta{padding:.8rem 1.15rem}
+}
+@media(min-width:1000px){
+  .main-nav{display:flex;align-items:center;gap:clamp(1.5rem,3.1vw,3rem)}
+  .enhanced .menu-toggle,.mobile-nav:not([hidden]){display:none}
+  .header-inner{min-height:5.65rem}
+}
+/* Accueil */
+.hero{position:relative;isolation:isolate;overflow:hidden}
+.hero-inner{display:grid;align-items:center;gap:2.35rem;padding-block:clamp(3rem,6.3vw,6rem) clamp(3.3rem,6.4vw,6rem)}
+.hero-copy{position:relative;z-index:2}
+.hero-ar{display:flex;align-items:center;width:fit-content;gap:1rem;margin-bottom:1.1rem;color:#986421;font-size:clamp(2rem,4vw,3.1rem);line-height:1.25}
+.hero-ar:before{content:"";width:clamp(1.7rem,3.6vw,3.1rem);height:1px;background:#c69f62}
+.hero h1{font-size:clamp(2.72rem,8.7vw,5.25rem);line-height:1.065;letter-spacing:-.04em}
+.hero h1 em{display:block;color:var(--green);font-weight:400}
+.hero-text{margin-top:1.4rem;color:var(--muted);max-width:32rem;font-size:clamp(1rem,1.4vw,1.14rem);line-height:1.72}
+.hero .actions{margin-top:1.9rem}
+.hero .btn{padding-inline:1.1rem}
+@media(min-width:500px){
+  .actions .btn{flex:0 1 auto}
+}
+@media(min-width:680px) and (max-width:959px){
+  .hero-inner{justify-items:center;text-align:center}
+  .hero-ar,.hero-text{margin-inline:auto}
+  .hero-ar:after{content:"";width:2.5rem;height:1px;background:#c69f62}
+  .hero .actions{justify-content:center}
+  .hero h1{font-size:clamp(3.8rem,8.5vw,5rem)}
+}
+@media(min-width:960px){
+  .hero-inner{grid-template-columns:1.02fr 1fr;gap:2.2%}
+  .hero h1{font-size:clamp(3.35rem,5.45vw,4.95rem)}
+  .hero .actions{gap:.7rem}
+  .hero .btn{padding-inline:1.15rem}
+}
+@media(min-width:1200px){
+  .hero-inner{padding-block:5.1rem 5.3rem}
+  .hero .actions{margin-top:2.15rem}
+  .hero .btn{padding-inline:1.4rem}
+}
+/* Une feuille d'appel et le téléphone qui reçoit sa mise à jour */
+.demo{width:min(100%,36.5rem);margin-inline:auto;position:relative;isolation:isolate}
+.stage{width:100%;aspect-ratio:1.19;position:relative;container-type:inline-size}
+.scene-art{position:absolute;width:121%;height:119%;top:-9%;left:-9%;z-index:-1;overflow:visible}
+.register{position:absolute;left:3.6%;top:9.1%;width:73.5%;background:#fff;border-radius:3.2cqw;overflow:hidden;box-shadow:0 5cqw 8cqw -3cqw #143d3233,0 1.1cqw 2.7cqw -.9cqw #143d321a;transform:rotate(-2.2deg);border:1px solid #dfe7df}
+.register-head{display:flex;align-items:center;justify-content:space-between;background:var(--forest);color:white;padding:3.3cqw 4cqw 3.2cqw}
+.register-title{display:flex;gap:2cqw;align-items:center;font-size:max(13px,3.25cqw);font-weight:600;letter-spacing:-.025em}
+.register-head .icon{width:4.1cqw;height:4.1cqw;color:#e5c688}
+.class-name{font-size:max(12px,2.35cqw);font-weight:600;color:#fff4db;line-height:1.5;padding:.55cqw 1.8cqw;border:1px solid #628578;border-radius:1.3cqw}
+.register-body{padding:1cqw 3.8cqw 1.4cqw}
+.register-labels{display:grid;grid-template-columns:47% auto;align-items:center;min-height:6.8cqw;color:#64776f;font-size:max(12px,2.15cqw);font-weight:500}
+.student{display:grid;grid-template-columns:47% 1fr;align-items:center;min-height:10.15cqw;border-top:1px solid #e9eee9}
+.student-name{display:flex;align-items:center;gap:1.8cqw;font-size:max(12px,2.75cqw);font-weight:550;letter-spacing:-.02em;color:#1b3d34}
+.avatar{display:grid;place-items:center;width:6cqw;height:6cqw;border-radius:50%;flex:none;font-size:max(12px,2.45cqw);font-weight:600;background:#e2eee3;color:#2d654e}
+.avatar.sand{background:#f6ead3;color:#895a21}
+.avatar.rose{background:#f4e3df;color:#8a5042}
+.avatar.sage{background:#e0edea;color:#31665e}
+.status-place{display:flex;align-items:center;gap:2.2cqw;position:relative}
+.status{display:inline-flex;align-items:center;gap:1cqw;line-height:1.4;color:#216547;font-size:max(12px,2.35cqw);font-weight:550;white-space:nowrap}
+.status .icon{width:3.7cqw;height:3.7cqw;min-width:14px;min-height:14px;background:#e3f2e7;border-radius:50%;padding:.55cqw;stroke-width:2.5}
+.status.late{color:#925c19}
+.status.late .icon{background:#fcf0d7;stroke-width:2}
+.reward{width:4.7cqw;height:4.7cqw;color:#be8128;fill:#ecc16b;stroke:currentColor;stroke-width:1.35;stroke-linejoin:round;transform-origin:50% 70%}
+.phone{position:absolute;z-index:3;top:36%;right:1.8%;width:33.8%;height:63%;border:1.12cqw solid #173f35;border-radius:5.2cqw;background:#fffefa;box-shadow:0 3.5cqw 5.5cqw -1.5cqw #12382e38,0 .6cqw 1.5cqw -.45cqw #12382e1c;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;transform:rotate(3deg)}
+.phone:before{content:"";width:9cqw;height:1.15cqw;border-radius:2cqw;background:#173f35;position:absolute;top:1.45cqw}
+.phone:after{content:"";width:9cqw;height:.65cqw;background:#abc0b4;position:absolute;bottom:1.5cqw;border-radius:1cqw}
+.phone-title{font-size:max(12px,2.25cqw);font-weight:600;color:var(--forest);margin-top:4.2cqw;line-height:1.3}
+.phone-avatar{display:grid;place-items:center;width:10.3cqw;height:10.3cqw;margin-top:3cqw;border-radius:50%;background:#e2eee3;color:#32694f}
+.phone-avatar .icon{width:6.4cqw;height:6.4cqw;stroke-width:1.45}
+.phone-name{font:600 max(16px,4.1cqw)/1.2 var(--serif);letter-spacing:-.03em;margin-top:1cqw}
+.phone-presence{display:flex;align-items:center;gap:.7cqw;color:#226044;font-size:max(12px,2.5cqw);line-height:1.3;font-weight:600;margin-top:1.5cqw}
+.phone-presence .icon{width:3.5cqw;height:3.5cqw;stroke-width:2.2}
+.phone-merit{display:flex;align-items:center;justify-content:center;gap:.7cqw;background:#f8eed8;color:#81531a;font-size:max(12px,2.2cqw);font-weight:600;line-height:1.35;margin-top:3.4cqw;padding:1.8cqw .8cqw;width:88%;border-radius:1.5cqw;white-space:nowrap}
+.phone-merit .reward{width:3.5cqw;height:3.5cqw}
+.sync-path{position:absolute;left:74%;top:19%;width:16%;height:19%;overflow:visible;z-index:2}
+.sync-dot{position:absolute;left:74%;top:19%;width:2.3cqw;height:2.3cqw;border-radius:50%;background:#388360;border:.4cqw solid #f7fbf3;z-index:2;opacity:0}
+.demo figcaption{display:flex;align-items:center;justify-content:center;gap:.45rem;color:var(--muted);font-size:.83rem;line-height:1.5;text-align:center;min-height:2.75rem;margin-top:.7rem}
+.motion-control{display:none;color:var(--green);flex:none}
+.motion-control .icon{width:1.05rem;height:1.05rem}
+.motion-control .play,.demo.is-paused .motion-control .pause{display:none}
+.demo.is-paused .motion-control .play{display:block}
+@media(max-width:479px){
+  .register{width:76%;left:1.5%}
+  .register-body{padding-inline:2.7cqw}
+  .student,.register-labels{grid-template-columns:43% 1fr}
+  .status-place{gap:1cqw}
+  .phone{right:.1%;width:34.5%;height:65%;top:35%}
+  .phone-merit{width:96%;margin-top:2.4cqw;padding-inline:.3cqw;gap:.3cqw}
+  .phone-merit .reward{display:none}
+  .phone-title{margin-top:4.6cqw}
+  .phone-avatar{margin-top:2.2cqw}
+  .demo figcaption{font-size:.78rem}
+}
+@media(min-width:960px){
+  .demo{transform:translateX(1%)}
+}
+/* Les marques précèdent le mérite, puis la transmission aux parents. */
+@media(prefers-reduced-motion:no-preference){
+  .demo.animated .motion-control{display:inline-grid}
+  .demo.animated .status,.demo.animated .register .reward,.demo.animated .phone-update,.demo.animated .sync-dot{
+    animation-duration:6s;animation-iteration-count:infinite;animation-fill-mode:both;animation-timing-function:var(--ease)
+  }
+  .demo.animated .status{animation-name:mark-presence;animation-delay:var(--delay)}
+  .demo.animated .register .reward{animation-name:award-merit}
+  .demo.animated .sync-dot{animation-name:transmit;animation-timing-function:linear}
+  .demo.animated .phone-update{animation-name:receive-attendance}
+  .demo.animated .phone-merit{animation-name:receive-merit}
+  .demo.animated.is-paused .stage *,.demo.animated.offscreen .stage *{animation-play-state:paused!important}
+  @keyframes mark-presence{
+    0%,6%{opacity:0;transform:translateY(-.8cqw) scale(.96)}
+    12%,76%{opacity:1;transform:translateY(0) scale(1)}
+    79%,100%{opacity:0;transform:translateY(0) scale(1)}
+  }
+  @keyframes award-merit{
+    0%,26%{opacity:0;transform:translateY(-3.2cqw) rotate(-17deg) scale(.95)}
+    26%{animation-timing-function:cubic-bezier(.34,1.4,.64,1)}
+    35%,89%{opacity:1;transform:translateY(0) rotate(0) scale(1)}
+    92%,100%{opacity:0;transform:translateY(0) rotate(0) scale(1)}
+  }
+  @keyframes transmit{
+    0%,37%{opacity:0;transform:translate(-1cqw,-1cqw)}
+    39%{opacity:1;transform:translate(1cqw,-1cqw)}
+    44%{opacity:1;transform:translate(8cqw,-1cqw)}
+    47%{opacity:1;transform:translate(12cqw,.1cqw)}
+    50%{opacity:1;transform:translate(14.2cqw,3cqw)}
+    53%{opacity:1;transform:translate(14.8cqw,7cqw)}
+    57%{opacity:1;transform:translate(14.8cqw,13cqw)}
+    59%,100%{opacity:0;transform:translate(14.8cqw,15cqw)}
+  }
+  @keyframes receive-attendance{
+    0%,56%{opacity:0;transform:translateY(1cqw) scale(.97)}
+    62%,91%{opacity:1;transform:translateY(0) scale(1)}
+    94%,100%{opacity:0;transform:translateY(0) scale(1)}
+  }
+  @keyframes receive-merit{
+    0%,60%{opacity:0;transform:translateY(1cqw) scale(.97)}
+    67%,91%{opacity:1;transform:translateY(0) scale(1)}
+    94%,100%{opacity:0;transform:translateY(0) scale(1)}
+  }
+}
+/* Portails */
+.portals{background:var(--white);border-block:1px solid #e6e9df;padding-block:clamp(3.75rem,6vw,5.5rem) var(--section)}
+.centered{text-align:center}
+.title-ornament{display:flex;justify-content:center;align-items:center;gap:1.1rem}
+.title-ornament:before,.title-ornament:after{content:"";height:1px;width:clamp(1.5rem,5vw,4.5rem);background:#d8bf93}
+.portal-list{display:grid;gap:1.15rem;margin-top:clamp(2rem,3.7vw,3.25rem)}
+.portal{display:block;border-radius:1.35rem}
+.portal-surface{position:relative;isolation:isolate;overflow:hidden;height:100%;display:flex;flex-direction:column;align-items:flex-start;padding:clamp(1.5rem,2.7vw,2.35rem);border-radius:inherit;background:#e9f1e8;transition:transform .25s var(--ease),opacity .12s var(--out)}
+.portal-symbol{width:3.1rem;height:3.1rem;stroke-width:1.35;color:#28654e;margin-bottom:1.75rem}
+.portal h3{margin-bottom:.8rem}
+.portal p{font-size:.97rem;color:#415f51;line-height:1.65;margin-bottom:2rem}
+.portal .btn{margin-top:auto;width:100%;justify-content:space-between;padding-inline:1.15rem}
+.portal.admin .portal-surface{background:#f5f2e9}
+.portal.admin .portal-symbol{color:#89602c}
+.portal.admin p{color:#5d5e50}
+.portal.admin .btn{border-color:#a9b5a5}
+.portal.parents .portal-surface{background:var(--forest);color:#fffdf5}
+.portal.parents .portal-symbol{color:#e9c585}
+.portal.parents p{color:#d8e6db}
+.portal-pattern{position:absolute;z-index:-1;right:-2rem;top:-2rem;width:12rem;height:12rem;opacity:.14}
+.portal:active .portal-surface{transform:scale(.985);opacity:.87}
+@media(hover:hover) and (pointer:fine){
+  .portal:hover .portal-surface{transform:translateY(-3px)}
+  .portal:hover .btn{background:#22604b}
+  .portal.admin:hover .btn{background:#e5ebdf;border-color:#789788}
+  .portal.parents:hover .btn{background:#f4d69f}
+  .portal:active .portal-surface{transform:scale(.985)}
+}
+@media(max-width:719px){
+  .portal.parents{order:-1}
+  .portal.parents .portal-surface{padding-block:2rem}
+}
+@media(min-width:720px){
+  .portal-list{grid-template-columns:1fr 1fr 1.08fr;gap:clamp(.85rem,1.7vw,1.5rem)}
+  .portal-surface{padding:clamp(1.2rem,2.5vw,2.15rem)}
+  .portal h3{font-size:clamp(1.5rem,2.6vw,2.1rem)}
+  .portal .btn{font-size:.88rem;padding-inline:.9rem;gap:.4rem}
+}
+@media(min-width:1050px){
+  .portal .btn{font-size:.95rem;padding-inline:1.2rem}
+}
+/* Les usages du quotidien */
+.features{padding-block:var(--section)}
+.feature-lead{display:grid;gap:2.5rem;align-items:center}
+.feature-copy h2{max-width:12em}
+.feature-copy p{margin-top:1.35rem;font-size:1.08rem;line-height:1.75;color:var(--muted);max-width:32rem}
+.feature-copy strong{font-weight:600;color:var(--forest)}
+.paper-demo{display:grid;place-items:center;position:relative;background:#e9efe5;border-radius:1.6rem;overflow:hidden;aspect-ratio:1.6}
+.paper-demo>svg{width:100%;height:100%}
+.feature-list{display:grid;column-gap:clamp(3rem,8vw,7.5rem);margin-top:clamp(2.5rem,5.3vw,4.75rem)}
+.feature-item{display:flex;align-items:flex-start;gap:1.2rem;padding-block:1.65rem;border-top:1px solid #d5dfd4}
+.feature-item>.icon{width:1.85rem;height:1.85rem;margin-top:.2rem;color:var(--green);stroke-width:1.55}
+.feature-item h3{font-size:clamp(1.45rem,2vw,1.7rem);letter-spacing:-.025em}
+.feature-item p{margin-top:.55rem;color:var(--muted);font-size:.97rem;line-height:1.65}
+@media(min-width:760px){
+  .feature-lead{grid-template-columns:1fr 1fr;gap:6%}
+  .feature-list{grid-template-columns:1fr 1fr}
+  .feature-item{padding-block:2rem}
+  .feature-item:nth-last-child(-n+2){border-bottom:1px solid #d5dfd4}
+}
+/* Du cahier de classe à la famille */
+.how{background:var(--white);padding-block:var(--section);border-top:1px solid #e5e9df}
+.steps{display:grid;gap:2.25rem;margin-top:clamp(2.75rem,5vw,4.5rem)}
+.step{display:grid;grid-template-columns:3.65rem auto;gap:1.1rem;position:relative}
+.step-icon{display:grid;place-items:center;width:3.65rem;height:3.65rem;border-radius:50%;background:#e7f0e5;color:var(--green);position:relative}
+.step-icon .icon{width:1.9rem;height:1.9rem;stroke-width:1.55}
+.step:nth-child(2) .step-icon{background:var(--sand);color:#8f5e20}
+.step:nth-child(3) .step-icon{background:var(--forest);color:#fbf2da}
+.step:not(:last-child):before{content:"";position:absolute;top:4.2rem;bottom:-1.7rem;left:1.8rem;border-left:1.5px dashed #aec4b2}
+.step h3{font-size:clamp(1.42rem,2.2vw,1.85rem);margin-block:.1rem .7rem;letter-spacing:-.025em}
+.step p{color:var(--muted);font-size:.97rem;line-height:1.7}
+@media(min-width:760px){
+  .steps{grid-template-columns:repeat(3,1fr);gap:clamp(1.75rem,4vw,4rem)}
+  .step{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.35rem}
+  .step-icon{width:4.6rem;height:4.6rem}
+  .step-icon .icon{width:2.2rem;height:2.2rem}
+  .step:not(:last-child):before{top:2.3rem;bottom:auto;left:calc(50% + 3.3rem);width:calc(100% + clamp(1.75rem,4vw,4rem) - 6.6rem);border-left:0;border-top:1.5px dashed #a9bfad}
+  .step p{max-width:30ch;margin-inline:auto}
+}
+/* Un mot aux parents */
+.parent-note{background:#f4ebd8;position:relative;overflow:hidden;isolation:isolate}
+.parent-inner{display:grid;gap:1.4rem;padding-block:clamp(3.3rem,6vw,5rem);align-items:center}
+.parent-inner h2{font-size:clamp(2.15rem,3.8vw,3.4rem)}
+.parent-inner p{color:#525844;font-size:clamp(1rem,1.4vw,1.12rem);line-height:1.8}
+.note-art{position:absolute;z-index:-1;right:-7rem;bottom:-8rem;width:23rem;height:23rem;color:#b2833d;opacity:.13}
+@media(min-width:800px){
+  .parent-inner{grid-template-columns:.9fr 1.1fr;gap:8%}
+  .parent-inner h2{max-width:13em}
+}
+/* Dernier accès et signature */
+.final-cta{background:var(--forest);color:#fffdf5;position:relative;isolation:isolate;overflow:hidden}
+.final-inner{padding-block:clamp(4rem,7vw,6rem);text-align:center;position:relative}
+.final-inner h2{max-width:17em;margin-inline:auto}
+.final-inner .actions{margin-top:2rem;justify-content:center}
+.final-inner .btn-outline{color:#fffef8;border-color:#81a596}
+.final-art{position:absolute;z-index:-1;top:50%;width:28rem;height:28rem;color:#b4d2b9;opacity:.1;transform:translateY(-50%)}
+.final-art.left{left:-17rem}
+.final-art.right{right:-17rem}
+.site-footer{background:var(--deep);color:#f5f4e9}
+.footer-inner{padding-block:2.8rem 1.7rem}
+.footer-main{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1.7rem 3rem}
+.footer-brand .school-name{font-size:1.23rem}
+.footer-brand .brand-ar{color:#e2c486;font-size:1.25rem;margin-top:.25rem}
+.footer-brand p{color:#c3d7cc;margin-top:.55rem;font-size:.9rem}
+.footer-links{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+.footer-links a{min-height:2.75rem;display:flex;align-items:center;font-size:.91rem;color:#e3eee6;transition:color .15s var(--out)}
+.footer-bottom{border-top:1px solid #34584b;margin-top:2rem;padding-top:1.4rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem 1rem;font-size:.82rem;color:#bdd1c6}
+.site-footer :focus-visible,.final-cta :focus-visible{outline-color:#f1ce88}
+@media(hover:hover){
+  .final-inner .btn-outline:hover{background:#285b4c;border-color:#b1ccbb}
+  .footer-links a:hover{color:#f1ce88}
+}
+@media(min-width:900px){
+  .final-art.left{left:-9rem}
+  .final-art.right{right:-9rem}
+}
+/* Les entrées ne sont appliquées qu'une fois le contenu visible. */
+@media(prefers-reduced-motion:no-preference){
+  .portal-list.entered .portal{animation:portal-settle .42s var(--ease) both;animation-delay:var(--wait)}
+  .steps.entered .step{animation:step-arrive .32s var(--out) both;animation-delay:var(--wait)}
+  .parent-note.entered .parent-inner{animation:note-reveal .48s var(--ease) both}
+  @keyframes portal-settle{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+  @keyframes step-arrive{from{opacity:0;transform:translateX(-9px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes note-reveal{from{opacity:.5;clip-path:inset(0 10% 0 0)}to{opacity:1;clip-path:inset(0)}}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-property:background-color,color,opacity,border-color!important;transition-duration:.12s!important}
+  .btn:active,.menu-toggle:active,.portal:active .portal-surface,.portal:hover .portal-surface,.btn:hover .arrow,.portal:hover .arrow{transform:none}
+  .nav-link:after{transform:none;opacity:0}
+  .nav-link:hover:after,.nav-link:focus-visible:after{opacity:1}
+  .motion-control{display:none!important}
+  .sync-dot{display:none}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<svg class="svg-library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v16m-6-6 6 6 6-6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 3.7 5.7 3.5 2 4.7v14c3.7-1.2 7-1 10 1.3 3-2.3 6.3-2.5 10-1.3v-14C18.3 3.5 15 3.7 12 6Zm0 0v14M5.5 8.5c1.2-.2 2.3 0 3.5.5m-3.5 3c1.2-.2 2.3 0 3.5.5"/></symbol>
+  <symbol id="i-register" viewBox="0 0 24 24"><path d="M8 5H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="m7 12 1.5 1.5L11 11m2.5 1.5H17M7 17h3m3.5 0H17"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.8 12.1 2.8 2.8 5.8-6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.5V12l3.5 2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 21v-1.5A6.5 6.5 0 0 1 11 13h2a6.5 6.5 0 0 1 6.5 6.5V21"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2.4 3.05 6.17 6.8.99-4.92 4.8 1.16 6.77L12 17.93l-6.09 3.2 1.16-6.77-4.92-4.8 6.8-.99L12 2.4Z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.1"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8Z" fill="currentColor"/></symbol>
+  <symbol id="i-teacher" viewBox="0 0 48 48"><path d="M19 7h23v26H26M7 14V7h5M4 39v-7a6 6 0 0 1 6-6h5a6 6 0 0 1 6 6v7M8 33v8m9-8v8"/><circle cx="12.5" cy="18" r="5"/><path d="m21 26 10-9m-6-4h10m-3 10h4M5 41h15"/></symbol>
+  <symbol id="i-admin" viewBox="0 0 48 48"><path d="M4 40h40M8 36V17h32v19M4 17 24 5l20 12ZM15 36V23m18 13V23M21 36V23h6v13"/><circle cx="24" cy="12.5" r="1.4"/></symbol>
+  <symbol id="i-family" viewBox="0 0 48 48"><circle cx="16" cy="14" r="7"/><circle cx="33.5" cy="21" r="5.5"/><path d="M4 40v-6a11 11 0 0 1 11-11h2a11 11 0 0 1 9.5 5.5M23 41v-3a9 9 0 0 1 9-9h3a9 9 0 0 1 9 9v3M10 40v-6m19 7v-4m9 4v-4"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 5v5h-5M4 19v-5h5M4.8 9A7.8 7.8 0 0 1 18 6l2 4M4 14l2 4a7.8 7.8 0 0 0 13.2-3"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3M2 12h20M8 7h8m-8 10h5"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4m-3 14h2"/></symbol>
+  <symbol id="i-phone-check" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="m8.5 11 2.5 2.5 4.5-5M11 19h2"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="7"/><path d="m7 15-1 7 6-3 6 3-1-7m-5-9 1.1 2.3 2.5.3-1.8 1.8.4 2.5-2.2-1.2-2.2 1.2.4-2.5-1.8-1.8 2.5-.3Z"/></symbol>
+  <symbol id="crest" viewBox="0 0 54 62">
+    <path d="M27 1C23 6 5 8 3 22v23c0 7 12 12 24 16 12-4 24-9 24-16V22C49 8 31 6 27 1Z" fill="#103f33"/>
+    <path d="M27 6C21 11 8 12 8 24v20c0 4 8 8 19 12 11-4 19-8 19-12V24C46 12 33 11 27 6Z" fill="none" stroke="#d6b473" stroke-width="1.1"/>
+    <path d="m27 11 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z" fill="#eac57d"/>
+    <path d="M27 33c-4-4-9-5-14-4v12c5-1 10 0 14 4 4-4 9-5 14-4V29c-5-1-10 0-14 4Zm0 0v12" fill="none" stroke="#fff9e9" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M17 33q4 0 7 2m-7 2q4 0 7 2m13-6q-4 0-7 2m7 2q-4 0-7 2" fill="none" stroke="#fff9e9" stroke-width="1.2" stroke-linecap="round"/>
+  </symbol>
+  <pattern id="zellige" width="88" height="88" patternUnits="userSpaceOnUse">
+    <g fill="none" stroke="currentColor" stroke-width="1" stroke-linejoin="round">
+      <path d="M44 0 57 13H75V31L88 44 75 57V75H57L44 88 31 75H13V57L0 44 13 31V13H31Z"/>
+      <path d="M44 15 52.5 35.5 73 44 52.5 52.5 44 73 35.5 52.5 15 44 35.5 35.5Z"/>
+      <path d="m13 13 22.5 22.5m17 17L75 75M75 13 52.5 35.5m-17 17L13 75M31 13l13 2 13-2m18 18-2 13 2 13M57 75l-13-2-13 2M13 57l2-13-2-13"/>
+      <path d="M0 0h13v13H0m88-13H75v13h13M0 88h13V75H0m88 13H75V75h13"/>
+    </g>
+  </pattern>
+  <symbol id="rosette" viewBox="0 0 240 240">
+    <g fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M120 4 154 38H202V86L236 120 202 154V202H154L120 236 86 202H38V154L4 120 38 86V38H86Z"/>
+      <path d="M120 22 149 51H189V91L218 120 189 149V189H149L120 218 91 189H51V149L22 120 51 91V51H91Z"/>
+      <path d="m120 38 24 58 58 24-58 24-24 58-24-58-58-24 58-24Z"/>
+      <path d="m62 62 58 24 58-24-24 58 24 58-58-24-58 24 24-58Z"/>
+      <path d="m120 4 0 82M4 120h82m68 0h82m-116 34v82M38 38l58 58m48 48 58 58M202 38l-58 58m-48 48-58 58"/>
+      <path d="M120 86 144 96 154 120 144 144 120 154 96 144 86 120 96 96Z"/>
+      <circle cx="120" cy="120" r="20"/>
+    </g>
+  </symbol>
+</defs>
+</svg>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <div class="brand">
+      <svg class="crest" aria-hidden="true"><use href="#crest"/></svg>
+      <div class="brand-copy">
+        <span class="school-name">Lycée El Moussalaha</span>
+        <span class="brand-ar" lang="ar" dir="rtl">ثانوية المصالحة</span>
+      </div>
+    </div>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a class="nav-link" href="#portails">Portails</a>
+      <a class="nav-link" href="#fonctionnalites">Fonctionnalités</a>
+      <a class="nav-link" href="#fonctionnement">Comment ça marche</a>
+    </nav>
+    <div class="header-tools">
+      <a class="btn header-cta" href="#portails" aria-label="Choisir mon espace">
+        <span class="header-long">Accéder à mon espace</span><span class="header-short">Espaces</span>
+        <svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>
+      </a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Ouvrir le menu">
+        <svg class="icon menu-icon" aria-hidden="true"><use href="#i-menu"/></svg>
+        <svg class="icon close-icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <nav class="mobile-nav" id="mobile-nav" aria-label="Navigation mobile" hidden>
+      <a class="nav-link" href="#portails">Portails<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+      <a class="nav-link" href="#fonctionnalites">Fonctionnalités<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+      <a class="nav-link" href="#fonctionnement">Comment ça marche<svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></a>
+    </nav>
+  </div>
+</header>
+
+<main id="contenu">
+  <section class="hero" aria-labelledby="titre-accueil">
+    <div class="wrap hero-inner">
+      <div class="hero-copy">
+        <div class="hero-ar"><span lang="ar" dir="rtl">ثانوية المصالحة</span></div>
+        <h1 id="titre-accueil">La présence suivie,<em>le mérite reconnu.</em></h1>
+        <p class="hero-text">Au lycée El Moussalaha à El Attaf, enseignants et parents suivent ensemble la présence des élèves et valorisent leurs efforts au quotidien.</p>
+        <div class="actions">
+          <a class="btn" href="https://elmoussalaha.com/presence">
+            Espace Enseignants
+            <svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+          <a class="btn btn-outline" href="https://elmoussalaha.com/parents">
+            Espace Parents
+            <svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <figure class="demo" id="demo">
+        <div class="stage" role="img" aria-label="Exemple fictif d’un appel en classe de 1AS 2. L’enseignant indique les présences et un retard, puis attribue un point de mérite à Lina. Sa présence et son point apparaissent sur le téléphone de ses parents.">
+          <svg class="scene-art" viewBox="0 0 700 580" aria-hidden="true">
+            <defs>
+              <radialGradient id="pattern-fade">
+                <stop offset="35%" stop-color="white"/>
+                <stop offset="100%" stop-color="white" stop-opacity="0"/>
+              </radialGradient>
+              <mask id="scene-fade"><rect width="700" height="580" fill="url(#pattern-fade)"/></mask>
+            </defs>
+            <path d="M121 522V257C121 144 214 66 347 30 480 66 573 144 573 257v265Z" fill="#e1ece0"/>
+            <path d="M107 522V257C107 132 207 52 347 15 487 52 587 132 587 257v265" fill="none" stroke="#aec7b3" stroke-width="1.2"/>
+            <g mask="url(#scene-fade)" color="#75977c" opacity=".25">
+              <rect width="700" height="580" fill="url(#zellige)"/>
+            </g>
+            <path d="M107 523h480" stroke="#b7cdb9" stroke-width="1.2"/>
+            <g transform="translate(592 98)" fill="none" stroke="#b68b49" stroke-width="1.6" stroke-linejoin="round">
+              <path d="M0-16 4-4 16 0 4 4 0 16-4 4-16 0-4-4Z"/>
+            </g>
+            <path d="M616 143v16m-8-8h16" fill="none" stroke="#b68b49" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+
+          <div class="register" aria-hidden="true">
+            <div class="register-head">
+              <div class="register-title"><svg class="icon"><use href="#i-register"/></svg>Feuille d’appel</div>
+              <span class="class-name">1AS 2</span>
+            </div>
+            <div class="register-body">
+              <div class="register-labels"><span>Élève</span><span>Présence</span></div>
+              <div class="student">
+                <div class="student-name"><span class="avatar">L</span>Lina</div>
+                <div class="status-place">
+                  <span class="status" style="--delay:0s"><svg class="icon"><use href="#i-check"/></svg>Présente</span>
+                  <svg class="reward" aria-hidden="true"><use href="#i-star"/></svg>
+                </div>
+              </div>
+              <div class="student">
+                <div class="student-name"><span class="avatar sand">Y</span>Yacine</div>
+                <div class="status-place"><span class="status" style="--delay:.18s"><svg class="icon"><use href="#i-check"/></svg>Présent</span></div>
+              </div>
+              <div class="student">
+                <div class="student-name"><span class="avatar rose">I</span>Inès</div>
+                <div class="status-place"><span class="status late" style="--delay:.36s"><svg class="icon"><use href="#i-clock"/></svg>Retard</span></div>
+              </div>
+              <div class="student">
+                <div class="student-name"><span class="avatar sage">A</span>Amine</div>
+                <div class="status-place"><span class="status" style="--delay:.54s"><svg class="icon"><use href="#i-check"/></svg>Présent</span></div>
+              </div>
+              <div class="student">
+                <div class="student-name"><span class="avatar">M</span>Meriem</div>
+                <div class="status-place"><span class="status" style="--delay:.72s"><svg class="icon"><use href="#i-check"/></svg>Présente</span></div>
+              </div>
+            </div>
+          </div>
+          <svg class="sync-path" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <path d="M0 0H48Q100 0 100 51V100" stroke="#639879" stroke-width="2" stroke-dasharray="5 6" stroke-linecap="round"/>
+          </svg>
+          <span class="sync-dot" aria-hidden="true"></span>
+          <div class="phone" aria-hidden="true">
+            <div class="phone-title">Espace Parents</div>
+            <div class="phone-avatar"><svg class="icon"><use href="#i-user"/></svg></div>
+            <div class="phone-name">Lina</div>
+            <div class="phone-presence phone-update"><svg class="icon"><use href="#i-check-circle"/></svg>Présente</div>
+            <div class="phone-merit phone-update"><svg class="reward"><use href="#i-star"/></svg>+1 point de mérite</div>
+          </div>
+        </div>
+        <figcaption>
+          <span>Exemple d’appel synchronisé avec l’espace parents.</span>
+          <button type="button" class="motion-control" aria-label="Mettre l’animation en pause" aria-pressed="false">
+            <svg class="icon pause" aria-hidden="true"><use href="#i-pause"/></svg>
+            <svg class="icon play" aria-hidden="true"><use href="#i-play"/></svg>
+          </button>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="portals" id="portails" aria-labelledby="titre-portails">
+    <div class="wrap">
+      <h2 class="centered title-ornament" id="titre-portails">Choisissez votre espace</h2>
+      <div class="portal-list" data-enter>
+        <a class="portal teachers" href="https://elmoussalaha.com/presence" aria-label="Accéder à l’espace Enseignants" style="--wait:0ms">
+          <div class="portal-surface">
+            <svg class="icon portal-symbol" aria-hidden="true"><use href="#i-teacher"/></svg>
+            <h3>Enseignants</h3>
+            <p>Gérez vos classes, faites l’appel ou scannez vos feuilles papier et attribuez des points de mérite.</p>
+            <span class="btn">Espace Enseignants<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="portal admin" href="https://elmoussalaha.com/presence" aria-label="Accéder à l’espace Administration" style="--wait:60ms">
+          <div class="portal-surface">
+            <svg class="icon portal-symbol" aria-hidden="true"><use href="#i-admin"/></svg>
+            <h3>Administration</h3>
+            <p>Consultez la présence dans toutes les classes, les statistiques et les rapports du lycée.</p>
+            <span class="btn btn-outline">Espace Administration<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="portal parents" href="https://elmoussalaha.com/parents" aria-label="Accéder à l’espace Parents" style="--wait:120ms">
+          <div class="portal-surface">
+            <svg class="portal-pattern" aria-hidden="true"><use href="#rosette"/></svg>
+            <svg class="icon portal-symbol" aria-hidden="true"><use href="#i-family"/></svg>
+            <h3>Parents</h3>
+            <p>Retrouvez les présences, les absences, les retards et les points de mérite de votre enfant.</p>
+            <span class="btn btn-gold">Espace Parents<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="fonctionnalites" aria-labelledby="titre-fonctions">
+    <div class="wrap">
+      <div class="feature-lead">
+        <div class="feature-copy">
+          <h2 id="titre-fonctions">L’appel en quelques secondes.</h2>
+          <p>Ouvrez votre classe, retrouvez la liste des élèves et indiquez pour chacun son statut : <strong>présent, absent ou en retard.</strong> Le suivi de la journée commence dès l’appel.</p>
+        </div>
+        <div class="paper-demo">
+          <svg viewBox="0 0 520 325" role="img" aria-label="Illustration de la numérisation d’une feuille d’appel papier en liste de présences sur téléphone.">
+            <defs>
+              <filter id="paper-shadow" x="-35%" y="-25%" width="180%" height="175%">
+                <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#163f31" flood-opacity=".12"/>
+              </filter>
+              <pattern id="paper-lines" width="164" height="29" patternUnits="userSpaceOnUse">
+                <path d="M0 28.5h164" stroke="#d3dfd5" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <g color="#73957a" opacity=".11">
+              <rect x="0" y="0" width="520" height="325" fill="url(#zellige)"/>
+            </g>
+            <g transform="rotate(-8 165 168)" filter="url(#paper-shadow)">
+              <rect x="67" y="43" width="202" height="246" rx="6" fill="#fffdf7"/>
+              <g fill="none" stroke-linecap="round">
+                <path d="M87 73h71" stroke="#245843" stroke-width="5"/>
+                <path d="M87 86h46" stroke="#adc2b2" stroke-width="3"/>
+                <path d="M90 105h156v158H90Zm91 0v158m32-158v158m-123-128h156m-156 31h156m-156 32h156m-156 32h156" stroke="#bfd0c3" stroke-width="1.2"/>
+                <path d="M101 120h43m-43 31h53m-53 31h35m-35 32h43m-43 32h53" stroke="#9eb4a8" stroke-width="4"/>
+                <path d="m190 119 5 5 10-13m-15 38 5 5 10-13m-15 70 5 5 10-13m-15 39 5 5 10-13" stroke="#34735a" stroke-width="2.7" stroke-linejoin="round"/>
+                <path d="m222 177 12 12m0-12-12 12" stroke="#ae7330" stroke-width="2.5"/>
+              </g>
+            </g>
+            <g transform="translate(252 161)" fill="#f3e5c5" stroke="#a47634" stroke-linecap="round" stroke-linejoin="round">
+              <circle r="26" stroke="none"/>
+              <path d="M-11 0h22M3-8l8 8-8 8" fill="none" stroke-width="2.4"/>
+            </g>
+            <g transform="rotate(5 360 162)" filter="url(#paper-shadow)">
+              <rect x="288" y="30" width="148" height="269" rx="25" fill="#174736"/>
+              <rect x="293" y="35" width="138" height="259" rx="20" fill="#fffefa"/>
+              <rect x="344" y="41" width="36" height="5" rx="2.5" fill="#174736"/>
+              <g color="#236449" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M310 85V68h17m70 0h17v17m-104 140v17h17m70 0h17v-17"/>
+              </g>
+              <g stroke="#c3d4c7" stroke-width="1">
+                <path d="M319 110h86M319 140h86M319 170h86M319 200h86"/>
+              </g>
+              <g fill="#e1efe4">
+                <circle cx="327" cy="94" r="8"/><circle cx="327" cy="124" r="8"/><circle cx="327" cy="154" r="8"/><circle cx="327" cy="184" r="8"/><circle cx="327" cy="214" r="8"/>
+              </g>
+              <g fill="none" stroke-linecap="round">
+                <path d="M341 94h32m-32 30h25m-25 30h34m-34 30h29m-29 30h33" stroke="#8ba99a" stroke-width="4"/>
+                <path d="m389 94 4 4 8-9m-12 35 4 4 8-9m-12 65 4 4 8-9m-12 35 4 4 8-9" stroke="#2d7654" stroke-width="2.5" stroke-linejoin="round"/>
+                <circle cx="395" cy="154" r="6.5" stroke="#b77c33" stroke-width="1.8"/>
+                <path d="M395 150v4l3 2" stroke="#b77c33" stroke-width="1.5"/>
+                <path d="M310 166h104" stroke="#448a67" stroke-width="2"/>
+                <path d="M345 282h34" stroke="#9db9a9" stroke-width="3"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <ul class="feature-list">
+        <li class="feature-item">
+          <svg class="icon" aria-hidden="true"><use href="#i-sync"/></svg>
+          <div>
+            <h3>Synchronisation en temps réel</h3>
+            <p>Les présences enregistrées en classe sont mises à jour sur les autres appareils, y compris dans l’espace parents.</p>
+          </div>
+        </li>
+        <li class="feature-item">
+          <svg class="icon" aria-hidden="true"><use href="#i-scan"/></svg>
+          <div>
+            <h3>Du papier au numérique</h3>
+            <p>Vous préférez faire l’appel sur papier ? Scannez votre feuille : l’intelligence artificielle en numérise le contenu.</p>
+          </div>
+        </li>
+        <li class="feature-item">
+          <svg class="icon" aria-hidden="true"><use href="#i-medal"/></svg>
+          <div>
+            <h3>Des efforts qui comptent</h3>
+            <p>Les enseignants attribuent des points de mérite pour encourager l’assiduité et le bon comportement des élèves.</p>
+          </div>
+        </li>
+        <li class="feature-item">
+          <svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>
+          <div>
+            <h3>À portée de téléphone</h3>
+            <p>Le service reste rapide sur les données mobiles. Installez-le sur votre écran d’accueil pour l’ouvrir comme une application.</p>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="how" id="fonctionnement" aria-labelledby="titre-fonctionnement">
+    <div class="wrap">
+      <h2 class="centered" id="titre-fonctionnement">De la classe à la maison</h2>
+      <ol class="steps" data-enter>
+        <li class="step" style="--wait:0ms">
+          <div class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-register"/></svg></div>
+          <div>
+            <h3>L’enseignant fait l’appel</h3>
+            <p>Il ouvre sa liste de classe et note les présences, les absences et les retards.</p>
+          </div>
+        </li>
+        <li class="step" style="--wait:60ms">
+          <div class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-sync"/></svg></div>
+          <div>
+            <h3>Tout se synchronise</h3>
+            <p>Les informations enregistrées sont transmises en temps réel aux espaces concernés.</p>
+          </div>
+        </li>
+        <li class="step" style="--wait:120ms">
+          <div class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-phone-check"/></svg></div>
+          <div>
+            <h3>Les parents suivent</h3>
+            <p>Depuis leur téléphone, ils consultent la présence et les points de mérite de leur enfant.</p>
+          </div>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <aside class="parent-note" aria-labelledby="titre-parents" data-enter>
+    <svg class="note-art" aria-hidden="true"><use href="#rosette"/></svg>
+    <div class="wrap parent-inner">
+      <h2 id="titre-parents">Parents, vous avez aussi les bonnes nouvelles.</h2>
+      <p>Le suivi ne se limite pas aux absences et aux retards. Dans votre espace, vous retrouvez aussi les points de mérite de votre enfant. Une occasion de saluer ses efforts et de l’encourager à la maison.</p>
+    </div>
+  </aside>
+
+  <section class="final-cta" aria-labelledby="titre-acces">
+    <svg class="final-art left" aria-hidden="true"><use href="#rosette"/></svg>
+    <svg class="final-art right" aria-hidden="true"><use href="#rosette"/></svg>
+    <div class="wrap final-inner">
+      <h2 id="titre-acces">Retrouvez votre espace du lycée.</h2>
+      <div class="actions">
+        <a class="btn btn-light" href="https://elmoussalaha.com/presence">Espace Enseignants<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-outline" href="https://elmoussalaha.com/parents">Espace Parents<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <div class="school-name">Lycée El Moussalaha</div>
+        <div class="brand-ar" lang="ar" dir="rtl">ثانوية المصالحة</div>
+        <p>El Attaf, Algérie</p>
+      </div>
+      <nav class="footer-links" aria-label="Accès aux portails">
+        <a href="https://elmoussalaha.com/presence">Enseignants</a>
+        <a href="https://elmoussalaha.com/presence">Administration</a>
+        <a href="https://elmoussalaha.com/parents">Parents</a>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Lycée El Moussalaha</span>
+      <span>Conçu par Younes, enseignant du lycée.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  const root=document.documentElement;
+  const toggle=document.querySelector('.menu-toggle');
+  const menu=document.getElementById('mobile-nav');
+  const header=document.querySelector('.site-header');
+  function setMenu(open){
+    menu.hidden=!open;
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu');
+  }
+  toggle.addEventListener('click',()=>setMenu(menu.hidden));
+  header.addEventListener('click',e=>{
+    if(e.target.closest('a'))setMenu(false);
+  });
+  document.addEventListener('click',e=>{
+    if(!menu.hidden&&!header.contains(e.target))setMenu(false);
+  });
+  document.addEventListener('focusin',e=>{
+    if(!menu.hidden&&!header.contains(e.target))setMenu(false);
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!menu.hidden){setMenu(false);toggle.focus();}
+  });
+  const wide=window.matchMedia('(min-width:1000px)');
+  const closeWide=()=>{if(wide.matches)setMenu(false)};
+  if(wide.addEventListener)wide.addEventListener('change',closeWide);
+  root.classList.add('enhanced');
+
+  const demo=document.getElementById('demo');
+  const control=demo.querySelector('.motion-control');
+  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  let visible=true;
+  let paused=false;
+  function updateScene(){
+    demo.classList.toggle('animated',!reduced.matches);
+    demo.classList.toggle('is-paused',paused);
+    demo.classList.toggle('offscreen',!visible||document.hidden);
+    control.setAttribute('aria-pressed',String(paused));
+    control.setAttribute('aria-label',paused?'Reprendre l’animation':'Mettre l’animation en pause');
+  }
+  control.addEventListener('click',()=>{
+    paused=!paused;
+    updateScene();
+  });
+  document.addEventListener('visibilitychange',updateScene);
+  if(reduced.addEventListener)reduced.addEventListener('change',updateScene);
+  else if(reduced.addListener)reduced.addListener(updateScene);
+  if('IntersectionObserver' in window){
+    const sceneObserver=new IntersectionObserver(entries=>{
+      visible=entries[0].isIntersecting;
+      updateScene();
+    },{threshold:0});
+    sceneObserver.observe(demo);
+    const entranceObserver=new IntersectionObserver((entries,observer)=>{
+      entries.forEach(entry=>{
+        if(entry.isIntersecting){
+          if(!reduced.matches)entry.target.classList.add('entered');
+          observer.unobserve(entry.target);
+        }
+      });
+    },{threshold:.1,rootMargin:'0px 0px -3% 0px'});
+    document.querySelectorAll('[data-enter]').forEach(el=>entranceObserver.observe(el));
+  }else{
+    const checkVisibility=()=>{
+      const box=demo.getBoundingClientRect();
+      visible=box.bottom>0&&box.top<window.innerHeight;
+      updateScene();
+    };
+    window.addEventListener('scroll',checkVisibility,{passive:true});
+    window.addEventListener('resize',checkVisibility,{passive:true});
+    checkVisibility();
+  }
+  updateScene();
+})();
+</script>
+</body>
+</html>
