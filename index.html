@@ -28,10 +28,13 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 
-  <!-- Google Fonts: IBM Plex Sans (Latin) & Cairo (Arabic) -->
+  <!-- Fonts: IBM Plex Sans (Latin) & Thmanyah (Arabic across entire app) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/sans.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/serif-display.css">
 
   <script>
     tailwind.config = {
@@ -39,8 +42,9 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['"IBM Plex Sans"', 'system-ui', 'sans-serif'],
-            arabic: ['Cairo', 'sans-serif'],
+            sans: ['"Thmanyah Arabic"', '"IBM Plex Sans"', 'system-ui', 'sans-serif'],
+            arabic: ['"Thmanyah Sans"', 'Tahoma', '"Segoe UI"', 'sans-serif'],
+            arabicDisplay: ['"Thmanyah Serif Display"', '"Thmanyah Sans"', 'serif'],
           }
         }
       }
@@ -48,6 +52,56 @@
   </script>
 
   <style>
+    /* Arabic-only @font-face aliases so embedded Arabic ALWAYS uses Thmanyah even in FR/EN mode */
+    @font-face {
+      font-family: "Thmanyah Arabic";
+      src: url("https://cdn.jsdelivr.net/gh/engdawood/thmanyah-font-web@4266a9d/fonts/thmanyah-sans/woff2/thmanyah-sans-Light.woff2") format("woff2");
+      font-weight: 300;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+    }
+    @font-face {
+      font-family: "Thmanyah Arabic";
+      src: url("https://cdn.jsdelivr.net/gh/engdawood/thmanyah-font-web@4266a9d/fonts/thmanyah-sans/woff2/thmanyah-sans-Regular.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+    }
+    @font-face {
+      font-family: "Thmanyah Arabic";
+      src: url("https://cdn.jsdelivr.net/gh/engdawood/thmanyah-font-web@4266a9d/fonts/thmanyah-sans/woff2/thmanyah-sans-Medium.woff2") format("woff2");
+      font-weight: 500;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+    }
+    @font-face {
+      font-family: "Thmanyah Arabic";
+      src: url("https://cdn.jsdelivr.net/gh/engdawood/thmanyah-font-web@4266a9d/fonts/thmanyah-sans/woff2/thmanyah-sans-Bold.woff2") format("woff2");
+      font-weight: 600 700;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+    }
+    @font-face {
+      font-family: "Thmanyah Arabic";
+      src: url("https://cdn.jsdelivr.net/gh/engdawood/thmanyah-font-web@4266a9d/fonts/thmanyah-sans/woff2/thmanyah-sans-Black.woff2") format("woff2");
+      font-weight: 800 900;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+    }
+    @font-face {
+      font-family: "Thmanyah Arabic Display";
+      src: url("https://cdn.jsdelivr.net/gh/engdawood/thmanyah-font-web@4266a9d/fonts/thmanyah-serif-display/woff2/thmanyah-serif-display-Bold.woff2") format("woff2");
+      font-weight: 600 900;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+    }
+
     *, *::before, *::after {
       box-sizing: border-box;
     }
@@ -63,10 +117,21 @@
       overflow-x: hidden !important;
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
-      font-family: 'IBM Plex Sans', system-ui, sans-serif;
+      font-family: "Thmanyah Arabic", "IBM Plex Sans", system-ui, sans-serif;
+    }
+    html[lang="ar"], html[lang="ar"] body {
+      font-family: "Thmanyah Sans", Tahoma, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+    html[lang="ar"] h1,
+    html[lang="ar"] h2,
+    html[lang="ar"] h3,
+    .font-ar-display {
+      font-family: "Thmanyah Arabic Display", "IBM Plex Sans", "Thmanyah Sans", system-ui, sans-serif;
+      letter-spacing: 0;
     }
     ::selection {
-      background-color: rgba(79, 70, 229, 0.18);
+      background-color: rgba(14, 98, 69, 0.2);
       color: inherit;
     }
     * {
@@ -77,7 +142,316 @@
       font-variant-numeric: tabular-nums;
     }
     .font-ar {
-      font-family: 'Cairo', sans-serif;
+      font-family: "Thmanyah Sans", Tahoma, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+    }
+
+    /* Compact Warm-Stone & Emerald Access Pass theme scoped to #authGateScreen (matches /parents) */
+    #authGateScreen {
+      --ag-bg: #F3F1EC;
+      --ag-surface: #FFFFFF;
+      --ag-inset: #F7F5F0;
+      --ag-ink: #171D19;
+      --ag-secondary: #556058;
+      --ag-muted: #6F7B72;
+      --ag-border: #E2DFD6;
+      --ag-border-soft: #EDEAE2;
+      --ag-accent: #0E6245;
+      --ag-accent-hover: #0A4D36;
+      --ag-accent-soft: #E6F2EC;
+      --ag-on-accent: #FFFFFF;
+      --ag-error-bg: #FCECEB;
+      --ag-error-ink: #A82C26;
+      --ag-error-border: #E5B9B6;
+      --ag-shadow: 0 1px 2px rgba(23, 29, 25, 0.04), 0 4px 14px rgba(23, 29, 25, 0.03);
+      background: var(--ag-bg) !important;
+      color: var(--ag-ink);
+    }
+    html.dark #authGateScreen {
+      --ag-bg: #0D120F;
+      --ag-surface: #151C18;
+      --ag-inset: #101613;
+      --ag-ink: #F2F4EF;
+      --ag-secondary: #A6B2A9;
+      --ag-muted: #829086;
+      --ag-border: #253029;
+      --ag-border-soft: #1E2722;
+      --ag-accent: #68D39E;
+      --ag-accent-hover: #7EDCAE;
+      --ag-accent-soft: rgba(104, 211, 158, 0.13);
+      --ag-on-accent: #0B2217;
+      --ag-error-bg: rgba(255, 142, 133, 0.14);
+      --ag-error-ink: #FF8E85;
+      --ag-error-border: #633430;
+      --ag-shadow: 0 1px 0 rgba(255, 255, 255, 0.02) inset, 0 6px 20px rgba(0, 0, 0, 0.24);
+    }
+    #authGateScreen .ag-topbar {
+      width: 100%;
+      border-bottom: 1px solid var(--ag-border);
+      background: color-mix(in srgb, var(--ag-bg) 90%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding-top: env(safe-area-inset-top);
+      flex-shrink: 0;
+    }
+    #authGateScreen .ag-topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 12px;
+      height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    #authGateScreen .ag-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      color: var(--ag-ink);
+    }
+    #authGateScreen .ag-brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--ag-accent-soft);
+      color: var(--ag-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 13px;
+    }
+    #authGateScreen .ag-brand-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    html[lang="ar"] #authGateScreen .ag-brand-name {
+      font-family: "Thmanyah Arabic Display", "IBM Plex Sans", "Thmanyah Sans", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.55;
+      padding-block: 2px;
+    }
+    #authGateScreen .ag-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    #authGateScreen .ag-lang-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--ag-surface);
+      border: 1px solid var(--ag-border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 1px;
+    }
+    #authGateScreen .ag-lang-pill button {
+      height: 28px;
+      min-width: 28px;
+      padding: 0 7px;
+      border: 0 !important;
+      border-radius: 6px;
+      background: transparent !important;
+      color: var(--ag-secondary) !important;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 100ms ease, background-color 100ms ease;
+    }
+    #authGateScreen .ag-lang-pill button[data-lang-btn="ar"] {
+      font-family: "Thmanyah Sans", sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    #authGateScreen .ag-lang-pill button.bg-indigo-600 {
+      background: var(--ag-accent-soft) !important;
+      color: var(--ag-accent) !important;
+      font-weight: 700;
+    }
+    #authGateScreen .ag-icon-btn {
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--ag-border);
+      border-radius: 9px;
+      background: var(--ag-surface);
+      color: var(--ag-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 100ms ease, border-color 100ms ease, transform 100ms ease;
+    }
+    #authGateScreen .ag-icon-btn:hover {
+      color: var(--ag-ink);
+      border-color: var(--ag-muted);
+    }
+    #authGateScreen .ag-icon-btn:active {
+      transform: scale(0.95);
+    }
+    #authGateScreen .ag-card {
+      width: 100%;
+      max-width: 404px;
+      background: var(--ag-surface);
+      border: 1px solid var(--ag-border);
+      border-radius: 20px;
+      box-shadow: var(--ag-shadow);
+      overflow: hidden;
+    }
+    #authGateScreen .ag-logo-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--ag-accent-soft);
+      color: var(--ag-accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    #authGateScreen .ag-ver-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ag-secondary);
+      background: var(--ag-inset);
+      border: 1px solid var(--ag-border-soft);
+      padding: 3px 8px;
+      border-radius: 6px;
+      direction: ltr;
+    }
+    #authGateScreen .ag-input {
+      background: var(--ag-inset) !important;
+      border: 1.5px solid var(--ag-border) !important;
+      color: var(--ag-ink) !important;
+      border-radius: 10px !important;
+      height: 42px !important;
+    }
+    #authGateScreen .ag-input:focus {
+      background: var(--ag-surface) !important;
+      border-color: var(--ag-accent) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--ag-accent) 22%, transparent) !important;
+    }
+    #authGateScreen .ag-google-btn {
+      width: 100%;
+      height: 46px;
+      border-radius: 12px;
+      background: var(--ag-surface);
+      border: 1.5px solid var(--ag-border);
+      color: var(--ag-ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: border-color 100ms ease, background-color 100ms ease, transform 100ms ease;
+    }
+    #authGateScreen .ag-google-btn:hover {
+      border-color: var(--ag-muted);
+      background: var(--ag-inset);
+    }
+    #authGateScreen .ag-google-btn:active {
+      transform: scale(0.98);
+    }
+    #authGateScreen .ag-primary-btn {
+      width: 100%;
+      height: 44px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--ag-accent) !important;
+      color: var(--ag-on-accent) !important;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 100ms ease, transform 100ms ease;
+    }
+    #authGateScreen .ag-primary-btn:hover {
+      background: var(--ag-accent-hover) !important;
+    }
+    #authGateScreen .ag-primary-btn:active {
+      transform: scale(0.98);
+    }
+    #authGateScreen .ag-parents-btn {
+      width: 100%;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--ag-accent-soft);
+      border: 1px solid color-mix(in srgb, var(--ag-accent) 26%, transparent);
+      color: var(--ag-accent);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 100ms ease, transform 100ms ease;
+    }
+    #authGateScreen .ag-parents-btn:hover {
+      background: color-mix(in srgb, var(--ag-accent) 18%, transparent);
+    }
+    #authGateScreen .ag-parents-btn:active {
+      transform: scale(0.98);
+    }
+    #authGateScreen .ag-seg-wrap {
+      background: var(--ag-inset);
+      border: 1px solid var(--ag-border-soft);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    #authGateScreen .ag-seg-wrap button {
+      border-radius: 7px !important;
+      color: var(--ag-secondary) !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    #authGateScreen .ag-seg-wrap button.ag-mode-active,
+    #authGateScreen .ag-seg-wrap button.text-indigo-600 {
+      background: var(--ag-surface) !important;
+      color: var(--ag-accent) !important;
+      border: 1px solid var(--ag-border-soft) !important;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
+    }
+    #authGateScreen .ag-muted { color: var(--ag-muted); }
+    #authGateScreen .ag-secondary { color: var(--ag-secondary); }
+    #authGateScreen .ag-ink { color: var(--ag-ink); }
+    #authGateScreen .ag-divider { border-color: var(--ag-border-soft); }
+    #authGateScreen .ag-accent-text { color: var(--ag-accent); }
+    #authGateScreen .ag-error-box {
+      background: var(--ag-error-bg);
+      border: 1px solid var(--ag-error-border);
+      color: var(--ag-error-ink);
+    }
+    #authGateScreen .ag-secondary-btn {
+      background: var(--ag-inset);
+      border: 1px solid var(--ag-border);
+      color: var(--ag-ink);
+      border-radius: 10px;
+    }
+    #authGateScreen .ag-secondary-btn:hover {
+      border-color: var(--ag-muted);
+    }
+    @media (max-width: 460px) {
+      #authGateScreen .ag-topbar-inner { padding: 0 10px; gap: 6px; }
+      #authGateScreen .ag-brand-name { font-size: 12.5px; }
+      #authGateScreen .ag-lang-pill button { padding: 0 5px; min-width: 24px; font-size: 11px; }
+      #authGateScreen .ag-icon-btn { width: 31px; height: 31px; }
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -212,284 +586,295 @@
     </div>
   </div>
 
-  <!-- MANDATORY AUTHENTICATION GATE (Blocks all app access until signed in) -->
-  <div id="authGateScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-slate-100 dark:bg-[#090d16] overflow-y-auto">
-    <div class="relative w-full max-w-md my-auto bg-white dark:bg-[#0f172a] rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden animate-pop">
-      <!-- Language & Theme Toggles on Login Gate -->
-      <div class="flex items-center justify-between px-5 pt-4">
-        <div class="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] font-extrabold">
-          <button type="button" onclick="AttI18n.setLang('fr')" data-lang-btn="fr" class="px-2 py-0.5 rounded-md transition-colors">FR</button>
-          <button type="button" onclick="AttI18n.setLang('en')" data-lang-btn="en" class="px-2 py-0.5 rounded-md transition-colors">EN</button>
-          <button type="button" onclick="AttI18n.setLang('ar')" data-lang-btn="ar" class="px-2 py-0.5 rounded-md transition-colors font-ar">AR</button>
+  <!-- MANDATORY AUTHENTICATION GATE (Unified warm-stone & emerald Access Pass matching /parents) -->
+  <div id="authGateScreen" class="fixed inset-0 z-50 flex flex-col overflow-y-auto">
+    <header class="ag-topbar">
+      <div class="ag-topbar-inner">
+        <div class="ag-brand">
+          <span class="ag-brand-mark" aria-hidden="true">
+            <i class="fa-solid fa-feather-pointed"></i>
+          </span>
+          <span class="ag-brand-name" data-i18n="appTitle">Attendance Tracker</span>
         </div>
-        <button type="button" onclick="setTheme(currentTheme === 'dark' ? 'light' : 'dark', false)" class="btn btn-sm btn-icon-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300" data-i18n-title="toggleThemeTitle" title="Changer le thème">
-          <i class="fa-solid fa-circle-half-stroke text-xs"></i>
-        </button>
-      </div>
 
-      <!-- Hero Header -->
-      <div class="px-6 pt-4 pb-5 text-center border-b border-slate-200/80 dark:border-slate-800 space-y-2.5">
-        <div id="authGateLogoBox" class="w-14 h-14 rounded-xl bg-indigo-600 text-white flex items-center justify-center mx-auto text-xl shadow-sm overflow-hidden">
-          <i class="fa-solid fa-feather-pointed"></i>
+        <div class="ag-controls">
+          <div class="ag-lang-pill" role="group" aria-label="Langue">
+            <button type="button" onclick="AttI18n.setLang('fr')" data-lang-btn="fr">FR</button>
+            <button type="button" onclick="AttI18n.setLang('en')" data-lang-btn="en">EN</button>
+            <button type="button" onclick="AttI18n.setLang('ar')" data-lang-btn="ar">العربية</button>
+          </div>
+          <button type="button" onclick="setTheme(currentTheme === 'dark' ? 'light' : 'dark', false)" class="ag-icon-btn" data-i18n-title="toggleThemeTitle" title="Changer le thème">
+            <i class="fa-solid fa-circle-half-stroke text-xs"></i>
+          </button>
         </div>
-        <div class="space-y-1">
-          <h1 id="authGateTitle" class="text-xl font-black text-slate-900 dark:text-white tracking-tight" data-i18n="appTitle">Attendance Tracker</h1>
-          <p class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5">
-            <span data-i18n="appSubtitle">Suivi de Présence &amp; Mérite</span>
-            <span class="px-1.5 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/70 text-[10px] font-bold num-tabular" id="authGateVersionBadge">v2.0.0</span>
+      </div>
+    </header>
+
+    <div class="flex-1 flex items-center justify-center p-4 sm:p-6">
+      <div class="ag-card my-auto animate-pop">
+        <!-- Compact Access Pass Header -->
+        <div class="px-6 pt-6 pb-4 border-b ag-divider space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div id="authGateLogoBox" class="ag-logo-box">
+              <i class="fa-solid fa-feather-pointed"></i>
+            </div>
+            <span class="ag-ver-pill num-tabular" id="authGateVersionBadge">v2.0.0</span>
+          </div>
+          <div class="space-y-1">
+            <h1 id="authGateTitle" class="text-[22px] leading-tight font-bold ag-ink font-ar-display" data-i18n="appTitle">Attendance Tracker</h1>
+            <p class="text-[12.5px] font-semibold ag-accent-text" data-i18n="appSubtitle">Suivi de Présence &amp; Mérite</p>
+          </div>
+          <p data-i18n="authHeroDesc" class="text-[13px] ag-secondary leading-relaxed">
+            Gérez vos classes, synchronisez vos données en temps réel et scannez vos feuilles papier par IA.
           </p>
         </div>
-        <p data-i18n="authHeroDesc" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto">
-          Gérez vos classes, synchronisez vos données en temps réel et scannez vos feuilles papier par IA.
-        </p>
-      </div>
 
-      <!-- Loading Session State (with built-in timeout recovery) -->
-      <div id="authGateLoading" class="p-8 text-center space-y-3">
-        <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-lg">
-          <i class="fa-solid fa-spinner fa-spin"></i>
-        </div>
-        <p class="text-xs font-bold text-slate-600 dark:text-slate-300" data-i18n="verifyingSession">Vérification de votre session...</p>
-        <div id="authLoadingRecoveryActions" class="hidden pt-2 flex items-center justify-center gap-2">
-          <button type="button" onclick="FirebaseSyncManager.retrySessionVerification()" class="btn btn-sm bg-indigo-600 hover:bg-indigo-700 text-white" data-i18n="retryBtn">Réessayer</button>
-          <button type="button" onclick="FirebaseSyncManager.forceResetToLogin()" class="btn btn-sm bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" data-i18n="switchAccount">Changer de compte</button>
-        </div>
-      </div>
-
-      <!-- Login Controls State -->
-      <div id="authGateControls" class="hidden p-6 space-y-4 text-xs">
-        <div id="authGateFileProtocolWarn" class="hidden p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed" data-i18n="fileProtocolWarn">
-          Ouverture locale (file://) détectée : la connexion Google nécessite http:// ou https://.
+        <!-- Loading Session State (with built-in timeout recovery) -->
+        <div id="authGateLoading" class="p-7 text-center space-y-3">
+          <div class="ag-logo-box mx-auto">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+          </div>
+          <p class="text-xs font-semibold ag-secondary" data-i18n="verifyingSession">Vérification de votre session...</p>
+          <div id="authLoadingRecoveryActions" class="hidden pt-2 flex items-center justify-center gap-2">
+            <button type="button" onclick="FirebaseSyncManager.retrySessionVerification()" class="btn btn-sm ag-primary-btn !w-auto !h-9 px-4" data-i18n="retryBtn">Réessayer</button>
+            <button type="button" onclick="FirebaseSyncManager.forceResetToLogin()" class="btn btn-sm ag-secondary-btn !h-9 px-4" data-i18n="switchAccount">Changer de compte</button>
+          </div>
         </div>
 
-        <button type="button" onclick="FirebaseSyncManager.signInWithGoogle()" class="btn w-full !h-11 !rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 shadow-xs text-[13px] font-bold transition-colors">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
-            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
-          </svg>
-          <span data-i18n="googleSignInBtn">Se connecter avec Google</span>
-        </button>
+        <!-- Login Controls State -->
+        <div id="authGateControls" class="hidden px-6 py-5 space-y-3.5 text-xs">
+          <div id="authGateFileProtocolWarn" class="hidden p-2.5 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200/70 dark:border-amber-800/60 text-[11px] text-amber-800 dark:text-amber-200 leading-relaxed" data-i18n="fileProtocolWarn">
+            Ouverture locale (file://) détectée : la connexion Google nécessite http:// ou https://.
+          </div>
 
-        <div id="fbAuthErrorBox" class="hidden p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-[11px] text-rose-700 dark:text-rose-300 font-semibold"></div>
-        <div id="fbAuthRecoveryActions" class="hidden pt-2.5 border-t border-amber-200/80 dark:border-amber-800/70 space-y-2 text-[11px]">
-          <p class="font-bold text-amber-800 dark:text-amber-200 leading-relaxed" data-i18n="reRegisterRecoveryHint">
-            Pour réactiver cet e-mail après suppression, réinitialisez le mot de passe ou connectez-vous avec Google :
-          </p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
-            <button type="button" onclick="FirebaseSyncManager.sendPasswordReset()" class="btn btn-sm !h-8 bg-amber-600 hover:bg-amber-700 text-white text-[11px]">
-              <i class="fa-solid fa-envelope-circle-check"></i>
-              <span data-i18n="sendResetLinkBtn">Lien de réinitialisation</span>
+          <button type="button" onclick="FirebaseSyncManager.signInWithGoogle()" class="ag-google-btn">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+            </svg>
+            <span data-i18n="googleSignInBtn">Se connecter avec Google</span>
+          </button>
+
+          <div id="fbAuthErrorBox" role="alert" class="hidden p-2.5 rounded-lg ag-error-box text-[11.5px] font-semibold"></div>
+          <div id="fbAuthRecoveryActions" class="hidden pt-2.5 border-t border-amber-200/80 dark:border-amber-800/70 space-y-2 text-[11px]">
+            <p class="font-bold text-amber-800 dark:text-amber-200 leading-relaxed" data-i18n="reRegisterRecoveryHint">
+              Pour réactiver cet e-mail après suppression, réinitialisez le mot de passe ou connectez-vous avec Google :
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+              <button type="button" onclick="FirebaseSyncManager.sendPasswordReset()" class="btn btn-sm !h-9 bg-amber-600 hover:bg-amber-700 text-white text-[11px]">
+                <i class="fa-solid fa-envelope-circle-check"></i>
+                <span data-i18n="sendResetLinkBtn">Lien de réinitialisation</span>
+              </button>
+              <button type="button" onclick="FirebaseSyncManager.signInWithGoogle()" class="btn btn-sm !h-9 ag-secondary-btn text-[11px]">
+                <i class="fa-brands fa-google ag-accent-text"></i>
+                <span data-i18n="continueWithGoogleBtn">Continuer avec Google</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Collapsible Email & Password Login / Signup -->
+          <details id="authEmailDetails" class="group border-t ag-divider pt-2">
+            <summary class="py-2 cursor-pointer list-none flex items-center justify-between text-[12px] font-semibold ag-secondary hover:opacity-90 transition-opacity select-none">
+              <span class="flex items-center gap-2">
+                <i class="fa-regular fa-envelope ag-accent-text"></i>
+                <span data-i18n="emailPasswordToggle">Connexion par e-mail et mot de passe</span>
+              </span>
+              <i class="fa-solid fa-chevron-down text-[10px] ag-muted transition-transform duration-200 group-open:rotate-180"></i>
+            </summary>
+
+            <div class="pt-2 space-y-3">
+              <div class="grid grid-cols-2 gap-1 ag-seg-wrap">
+                <button type="button" id="fbAuthModeBtn_login" onclick="setFirebaseAuthMode('login')" data-i18n="authLoginTab" class="btn btn-sm !h-8 ag-mode-active">Connexion</button>
+                <button type="button" id="fbAuthModeBtn_register" onclick="setFirebaseAuthMode('register')" data-i18n="authRegisterTab" class="btn btn-sm !h-8">Créer un compte</button>
+              </div>
+
+              <div id="authRegisterClosedBox" class="hidden py-3 text-center space-y-3 border-y border-amber-200/80 dark:border-amber-800/70">
+                <p class="text-xs font-bold text-amber-700 dark:text-amber-300" data-i18n="registrationClosedTitle">Inscriptions fermées</p>
+                <p class="text-[11px] ag-secondary leading-relaxed" data-i18n="registrationClosedBody">Les nouvelles inscriptions sont temporairement désactivées par l'administrateur. Contactez-le pour obtenir un accès :</p>
+                <div class="admin-social-links flex items-center justify-center gap-2 flex-wrap"></div>
+              </div>
+
+              <form id="fbAuthEmailForm" onsubmit="submitFirebaseEmailAuth(event)" class="space-y-3">
+                <div>
+                  <label for="fbAuthEmail" class="block text-[11.5px] font-semibold ag-ink mb-1" data-i18n="emailLabel">Adresse E-mail</label>
+                  <div class="relative">
+                    <i class="fa-regular fa-envelope absolute start-3 top-1/2 -translate-y-1/2 ag-muted text-xs pointer-events-none"></i>
+                    <input type="email" id="fbAuthEmail" required placeholder="enseignant@exemple.com" data-i18n-placeholder="emailPlaceholder" class="input-field ag-input !ps-9">
+                  </div>
+                </div>
+                <div>
+                  <label for="fbAuthPassword" class="block text-[11.5px] font-semibold ag-ink mb-1" data-i18n="passwordLabel">Mot de passe</label>
+                  <div class="relative">
+                    <i class="fa-solid fa-lock absolute start-3 top-1/2 -translate-y-1/2 ag-muted text-xs pointer-events-none"></i>
+                    <input type="password" id="fbAuthPassword" required minlength="6" placeholder="••••••••" class="input-field ag-input !ps-9">
+                  </div>
+                </div>
+                <button type="submit" id="fbAuthSubmitBtn" class="ag-primary-btn">
+                  <i class="fa-solid fa-right-to-bracket"></i>
+                  <span id="fbAuthSubmitLabel" data-i18n="authLoginSubmit">Se connecter &amp; Récupérer</span>
+                </button>
+              </form>
+
+              <div class="flex items-center justify-end text-[11.5px]">
+                <button type="button" onclick="FirebaseSyncManager.sendPasswordReset()" data-i18n="forgotPasswordBtn" class="font-semibold ag-accent-text hover:underline cursor-pointer">
+                  Mot de passe oublié ?
+                </button>
+              </div>
+            </div>
+          </details>
+
+          <div class="border-t ag-divider pt-3">
+            <a href="/parents" class="ag-parents-btn">
+              <i class="fa-solid fa-people-roof"></i>
+              <span data-i18n="parentPortalEntryBtn">Espace Parents · Code d'accès</span>
+            </a>
+          </div>
+
+          <div class="flex items-center justify-center text-[11px] ag-muted gap-1.5 pt-0.5">
+            <i class="fa-solid fa-shield-halved text-[10px] ag-accent-text"></i>
+            <span data-i18n="privacyEncryptedNote">Données isolées &amp; chiffrées</span>
+          </div>
+        </div>
+
+        <!-- One-Time Teaching Field / Subject Selection State -->
+        <div id="authGateSubjectSetup" class="hidden px-5 py-5 sm:px-6 space-y-3.5 text-xs">
+          <div class="text-center space-y-1.5">
+            <div class="ag-logo-box mx-auto">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <h2 class="text-base font-bold ag-ink font-ar-display" data-i18n="subjectTitle">Matière enseignée</h2>
+            <p class="text-[11.5px] ag-secondary leading-relaxed" data-i18n="subjectDesc">
+              Choisissez votre spécialité une seule fois avant d'accéder à la plateforme.
+            </p>
+            <p id="subjectAccountEmail" class="text-[11px] font-semibold ag-ink truncate"></p>
+          </div>
+
+          <div id="subjectSelectionGrid" dir="rtl" class="grid grid-cols-2 gap-1.5 max-h-[260px] overflow-y-auto pe-1 py-0.5 font-ar"></div>
+
+          <!-- Step 2: Official Teacher Name Picker (filtered by selected subject) -->
+          <div id="subjectTeacherNameWrap" class="hidden pt-2 border-t ag-divider space-y-2 text-right" dir="rtl">
+            <label for="subjectTeacherNameSelect" class="block text-[11.5px] font-bold ag-ink font-ar" data-i18n="selectOfficialNameLabel">
+              اختر اسمك الكامل
+            </label>
+            <select id="subjectTeacherNameSelect" onchange="AccessApprovalManager.handleTeacherNameSelect(this.value)" class="input-field ag-input font-ar text-xs font-bold"></select>
+            <input type="text" id="subjectTeacherNameCustom" oninput="AccessApprovalManager.selectedDisplayName = this.value.trim(); AccessApprovalManager.updateSubjectSaveBtn();" placeholder="اكتب اللقب والاسم الكامل..." data-i18n-placeholder="enterOfficialNamePlaceholder" class="hidden input-field ag-input font-ar text-xs font-bold">
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn ag-secondary-btn !h-10">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span class="hidden sm:inline" data-i18n="quitBtn">Quitter</span>
             </button>
-            <button type="button" onclick="FirebaseSyncManager.signInWithGoogle()" class="btn btn-sm !h-8 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white border border-slate-200 dark:border-slate-700 text-[11px]">
-              <i class="fa-brands fa-google text-indigo-600 dark:text-indigo-400"></i>
-              <span data-i18n="continueWithGoogleBtn">Continuer avec Google</span>
+            <button type="button" id="saveSubjectChoiceBtn" onclick="AccessApprovalManager.submitTeachingSubject()" disabled class="col-span-2 ag-primary-btn !h-10 disabled:opacity-45">
+              <i class="fa-solid fa-check"></i>
+              <span data-i18n="confirmContinueBtn">Confirmer et continuer</span>
             </button>
           </div>
         </div>
 
-        <!-- Collapsible Email & Password Login (flat divider, zero nested cards) -->
-        <details id="authEmailDetails" class="group border-t border-slate-200 dark:border-slate-800 pt-2">
-          <summary class="py-2 cursor-pointer list-none flex items-center justify-between text-[11px] font-bold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors select-none">
-            <span class="flex items-center gap-2">
-              <i class="fa-regular fa-envelope text-indigo-500"></i>
-              <span data-i18n="emailPasswordToggle">Connexion par e-mail et mot de passe</span>
+        <!-- Pending Administrator Approval State -->
+        <div id="authGatePending" class="hidden p-6 text-center space-y-4 text-xs">
+          <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto text-lg">
+            <i class="fa-solid fa-hourglass-half"></i>
+          </div>
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[10px] font-bold uppercase tracking-wide">
+              <span data-i18n="pendingBadge">En attente d'approbation</span>
             </span>
-            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 transition-transform duration-200 group-open:rotate-180"></i>
-          </summary>
-
-          <div class="pt-2 space-y-3">
-            <div class="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-100 dark:bg-slate-800/80">
-              <button type="button" id="fbAuthModeBtn_login" onclick="setFirebaseAuthMode('login')" data-i18n="authLoginTab" class="btn btn-sm !h-8 !rounded-md bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs">Connexion</button>
-              <button type="button" id="fbAuthModeBtn_register" onclick="setFirebaseAuthMode('register')" data-i18n="authRegisterTab" class="btn btn-sm !h-8 !rounded-md text-slate-500 dark:text-slate-400">Créer un compte</button>
-            </div>
-
-            <div id="authRegisterClosedBox" class="hidden py-3 text-center space-y-3 border-y border-amber-200/80 dark:border-amber-800/70">
-              <p class="text-xs font-bold text-amber-700 dark:text-amber-300" data-i18n="registrationClosedTitle">Inscriptions fermées</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="registrationClosedBody">Les nouvelles inscriptions sont temporairement désactivées par l'administrateur. Contactez-le pour obtenir un accès :</p>
-              <div class="admin-social-links flex items-center justify-center gap-2 flex-wrap"></div>
-            </div>
-
-            <form id="fbAuthEmailForm" onsubmit="submitFirebaseEmailAuth(event)" class="space-y-3">
-              <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1" data-i18n="emailLabel">Adresse E-mail</label>
-                <div class="relative">
-                  <i class="fa-regular fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                  <input type="email" id="fbAuthEmail" required placeholder="enseignant@exemple.com" data-i18n-placeholder="emailPlaceholder" class="input-field !h-10 !pl-9 !rounded-lg bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
-                </div>
-              </div>
-              <div>
-                <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide mb-1" data-i18n="passwordLabel">Mot de passe</label>
-                <div class="relative">
-                  <i class="fa-solid fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
-                  <input type="password" id="fbAuthPassword" required minlength="6" placeholder="••••••••" class="input-field !h-10 !pl-9 !rounded-lg bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700">
-                </div>
-              </div>
-              <button type="submit" id="fbAuthSubmitBtn" class="btn w-full !h-10 !rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">
-                <i class="fa-solid fa-right-to-bracket"></i>
-                <span id="fbAuthSubmitLabel" data-i18n="authLoginSubmit">Se connecter &amp; Récupérer</span>
-              </button>
-            </form>
-
-            <div class="flex items-center justify-end pt-0.5 text-[11px]">
-              <button type="button" onclick="FirebaseSyncManager.sendPasswordReset()" data-i18n="forgotPasswordBtn" class="font-bold text-indigo-600 dark:text-indigo-400 hover:underline">
-                Mot de passe oublié ?
-              </button>
-            </div>
+            <h2 class="text-base font-bold ag-ink font-ar-display" data-i18n="pendingTitle">Compte en cours de validation</h2>
+            <p class="text-[12px] ag-secondary leading-relaxed max-w-xs mx-auto" data-i18n="pendingBody">
+              Votre demande d'accès a bien été enregistrée. L'administrateur doit approuver votre compte avant d'accéder au service.
+            </p>
           </div>
-        </details>
-
-        <div class="border-t border-slate-200 dark:border-slate-800 pt-3">
-          <a href="/parents" class="btn w-full !h-10 !rounded-xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/50 dark:hover:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/70 text-xs font-extrabold transition-colors no-underline">
-            <i class="fa-solid fa-people-roof"></i>
-            <span data-i18n="parentPortalEntryBtn">Espace Parents · Code d'accès</span>
-          </a>
-        </div>
-
-        <div class="flex items-center justify-center pt-0.5 text-[11px] text-slate-400 gap-1.5">
-          <i class="fa-solid fa-shield-halved text-[10px] text-emerald-500"></i>
-          <span data-i18n="privacyEncryptedNote">Données isolées &amp; chiffrées</span>
-        </div>
-      </div>
-
-      <!-- One-Time Teaching Field / Subject Selection State -->
-      <div id="authGateSubjectSetup" class="hidden p-5 sm:p-6 space-y-3.5 text-xs">
-        <div class="text-center space-y-1.5">
-          <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto text-lg">
-            <i class="fa-solid fa-chalkboard-user"></i>
+          <div class="py-2.5 border-y ag-divider flex flex-col items-center justify-center gap-1.5 text-[11.5px]">
+            <div class="flex items-center justify-center gap-2 max-w-full">
+              <i class="fa-regular fa-user ag-accent-text shrink-0"></i>
+              <span id="pendingAccountEmail" class="font-semibold ag-ink truncate max-w-[260px]"></span>
+            </div>
+            <span id="pendingAccountSubject" class="hidden font-ar px-2.5 py-0.5 rounded-full bg-[var(--ag-accent-soft)] ag-accent-text text-[11px] font-bold"></span>
           </div>
-          <h2 class="text-base font-black text-slate-900 dark:text-white" data-i18n="subjectTitle">Matière enseignée</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="subjectDesc">
-            Choisissez votre spécialité une seule fois avant d'accéder à la plateforme.
+          <p class="text-[11px] ag-muted" data-i18n="pendingAutoOpenHint">
+            L'accès s'ouvrira automatiquement dès validation par l'administrateur.
           </p>
-          <p id="subjectAccountEmail" class="text-[11px] font-bold text-slate-600 dark:text-slate-300 truncate"></p>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="AccessApprovalManager.refreshStatus()" class="ag-primary-btn !h-10">
+              <i class="fa-solid fa-rotate"></i>
+              <span data-i18n="verifyBtn">Vérifier</span>
+            </button>
+            <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn ag-secondary-btn !h-10">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span data-i18n="signOutBtn">Déconnexion</span>
+            </button>
+          </div>
         </div>
 
-        <div id="subjectSelectionGrid" dir="rtl" class="grid grid-cols-2 gap-1.5 max-h-[260px] overflow-y-auto pr-1 py-0.5 font-ar"></div>
-
-        <!-- Step 2: Official Teacher Name Picker (filtered by selected subject) -->
-        <div id="subjectTeacherNameWrap" class="hidden pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2 text-right" dir="rtl">
-          <label for="subjectTeacherNameSelect" class="block text-[11px] font-extrabold text-slate-700 dark:text-slate-200 font-ar" data-i18n="selectOfficialNameLabel">
-            اختر اسمك الكامل
-          </label>
-          <select id="subjectTeacherNameSelect" onchange="AccessApprovalManager.handleTeacherNameSelect(this.value)" class="input-field !h-10 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-ar text-xs font-bold"></select>
-          <input type="text" id="subjectTeacherNameCustom" oninput="AccessApprovalManager.selectedDisplayName = this.value.trim(); AccessApprovalManager.updateSubjectSaveBtn();" placeholder="اكتب اللقب والاسم الكامل..." data-i18n-placeholder="enterOfficialNamePlaceholder" class="hidden input-field !h-10 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-ar text-xs font-bold">
-        </div>
-
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn !h-10 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+        <!-- Rejected Access State -->
+        <div id="authGateRejected" class="hidden p-6 text-center space-y-4 text-xs">
+          <div class="w-11 h-11 rounded-xl ag-error-box flex items-center justify-center mx-auto text-lg">
+            <i class="fa-solid fa-ban"></i>
+          </div>
+          <div class="space-y-1.5">
+            <h2 class="text-base font-bold ag-ink font-ar-display" data-i18n="rejectedTitle">Accès non autorisé</h2>
+            <p class="text-[12px] ag-secondary leading-relaxed max-w-xs mx-auto" data-i18n="rejectedBody">
+              Votre demande d'accès a été refusée ou suspendue par l'administrateur.
+            </p>
+          </div>
+          <div class="py-2.5 border-y ag-divider flex items-center justify-center gap-2 text-[11.5px]">
+            <i class="fa-regular fa-user text-rose-500"></i>
+            <span id="rejectedAccountEmail" class="font-semibold ag-ink truncate max-w-[260px]"></span>
+          </div>
+          <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn ag-secondary-btn w-full !h-10">
             <i class="fa-solid fa-right-from-bracket"></i>
-            <span class="hidden sm:inline" data-i18n="quitBtn">Quitter</span>
-          </button>
-          <button type="button" id="saveSubjectChoiceBtn" onclick="AccessApprovalManager.submitTeachingSubject()" disabled class="col-span-2 btn !h-10 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-45 text-white shadow-sm">
-            <i class="fa-solid fa-check"></i>
-            <span data-i18n="confirmContinueBtn">Confirmer et continuer</span>
+            <span data-i18n="switchAccount">Changer de compte</span>
           </button>
         </div>
-      </div>
 
-      <!-- Pending Administrator Approval State -->
-      <div id="authGatePending" class="hidden p-6 text-center space-y-4 text-xs">
-        <div class="w-12 h-12 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto text-xl">
-          <i class="fa-solid fa-hourglass-half"></i>
-        </div>
-        <div class="space-y-1.5">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-[10px] font-extrabold uppercase tracking-wide">
-            <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-            <span data-i18n="pendingBadge">En attente d'approbation</span>
-          </span>
-          <h2 class="text-base font-black text-slate-900 dark:text-white" data-i18n="pendingTitle">Compte en cours de validation</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto" data-i18n="pendingBody">
-            Votre demande d'accès a bien été enregistrée. L'administrateur doit approuver votre compte avant d'accéder au service.
-          </p>
-        </div>
-        <div class="py-2.5 border-y border-slate-200 dark:border-slate-800 flex flex-col items-center justify-center gap-1.5 text-[11px]">
-          <div class="flex items-center justify-center gap-2 max-w-full">
-            <i class="fa-regular fa-user text-indigo-500 shrink-0"></i>
-            <span id="pendingAccountEmail" class="font-bold text-slate-700 dark:text-slate-200 truncate max-w-[260px]"></span>
+        <!-- Definitively Banned Email State -->
+        <div id="authGateBanned" class="hidden p-6 text-center space-y-4 text-xs">
+          <div class="w-11 h-11 rounded-xl ag-error-box flex items-center justify-center mx-auto text-lg">
+            <i class="fa-solid fa-user-slash"></i>
           </div>
-          <span id="pendingAccountSubject" class="hidden font-ar px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 text-[11px] font-bold"></span>
-        </div>
-        <p class="text-[10px] text-slate-400" data-i18n="pendingAutoOpenHint">
-          L'accès s'ouvrira automatiquement dès validation par l'administrateur.
-        </p>
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="AccessApprovalManager.refreshStatus()" class="btn !h-10 bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs">
-            <i class="fa-solid fa-rotate"></i>
-            <span data-i18n="verifyBtn">Vérifier</span>
-          </button>
-          <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn !h-10 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
+          <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full ag-error-box text-[10px] font-bold uppercase tracking-wide" data-i18n="bannedBadge">
+              Banni définitivement
+            </span>
+            <h2 class="text-base font-bold ag-ink font-ar-display" data-i18n="bannedTitle">Adresse e-mail bannie</h2>
+            <p class="text-[12px] ag-secondary leading-relaxed max-w-xs mx-auto" data-i18n="bannedBody">
+              Cette adresse e-mail a été bannie définitivement par l'administrateur et ne peut plus accéder au service.
+            </p>
+          </div>
+          <div class="py-2.5 border-y border-rose-200 dark:border-rose-900 flex flex-col items-center justify-center gap-1 text-[11.5px]">
+            <div class="flex items-center justify-center gap-2 max-w-full">
+              <i class="fa-solid fa-ban text-rose-600 shrink-0"></i>
+              <span id="bannedAccountEmail" class="font-semibold ag-ink truncate max-w-[260px]"></span>
+            </div>
+            <p id="bannedReasonText" class="hidden text-[11px] text-rose-600 dark:text-rose-300 font-semibold"></p>
+          </div>
+          <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn ag-secondary-btn w-full !h-10">
             <i class="fa-solid fa-right-from-bracket"></i>
-            <span data-i18n="signOutBtn">Déconnexion</span>
+            <span data-i18n="switchAccount">Changer de compte</span>
           </button>
         </div>
-      </div>
 
-      <!-- Rejected Access State -->
-      <div id="authGateRejected" class="hidden p-6 text-center space-y-4 text-xs">
-        <div class="w-12 h-12 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-xl">
-          <i class="fa-solid fa-ban"></i>
-        </div>
-        <div class="space-y-1.5">
-          <h2 class="text-base font-black text-slate-900 dark:text-white" data-i18n="rejectedTitle">Accès non autorisé</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto" data-i18n="rejectedBody">
-            Votre demande d'accès a été refusée ou suspendue par l'administrateur.
-          </p>
-        </div>
-        <div class="py-2.5 border-y border-slate-200 dark:border-slate-800 flex items-center justify-center gap-2 text-[11px]">
-          <i class="fa-regular fa-user text-rose-500"></i>
-          <span id="rejectedAccountEmail" class="font-bold text-slate-700 dark:text-slate-200 truncate max-w-[260px]"></span>
-        </div>
-        <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn w-full !h-10 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span data-i18n="switchAccount">Changer de compte</span>
-        </button>
-      </div>
-
-      <!-- Definitively Banned Email State -->
-      <div id="authGateBanned" class="hidden p-6 text-center space-y-4 text-xs">
-        <div class="w-12 h-12 rounded-xl bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-400 flex items-center justify-center mx-auto text-xl">
-          <i class="fa-solid fa-user-slash"></i>
-        </div>
-        <div class="space-y-1.5">
-          <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-[10px] font-extrabold uppercase tracking-wide" data-i18n="bannedBadge">
-            Banni définitivement
-          </span>
-          <h2 class="text-base font-black text-slate-900 dark:text-white" data-i18n="bannedTitle">Adresse e-mail bannie</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto" data-i18n="bannedBody">
-            Cette adresse e-mail a été bannie définitivement par l'administrateur et ne peut plus accéder au service.
-          </p>
-        </div>
-        <div class="py-2.5 border-y border-rose-200 dark:border-rose-900 flex flex-col items-center justify-center gap-1 text-[11px]">
-          <div class="flex items-center justify-center gap-2 max-w-full">
-            <i class="fa-solid fa-ban text-rose-600 shrink-0"></i>
-            <span id="bannedAccountEmail" class="font-bold text-slate-800 dark:text-slate-100 truncate max-w-[260px]"></span>
+        <!-- Registration Closed State -->
+        <div id="authGateRegClosed" class="hidden p-6 text-center space-y-4 text-xs">
+          <div class="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 flex items-center justify-center mx-auto text-lg">
+            <i class="fa-solid fa-lock"></i>
           </div>
-          <p id="bannedReasonText" class="hidden text-[10px] text-rose-600 dark:text-rose-300 font-semibold"></p>
+          <div class="space-y-1.5">
+            <h2 class="text-base font-bold ag-ink font-ar-display" data-i18n="registrationClosedTitle">Inscriptions fermées</h2>
+            <p class="text-[12px] ag-secondary leading-relaxed max-w-xs mx-auto" data-i18n="registrationClosedBody">
+              Les nouvelles inscriptions sont temporairement désactivées par l'administrateur. Contactez-le pour obtenir un accès :
+            </p>
+          </div>
+          <div class="admin-social-links flex items-center justify-center gap-2 flex-wrap"></div>
+          <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn ag-secondary-btn w-full !h-10">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span data-i18n="switchAccount">Changer de compte</span>
+          </button>
         </div>
-        <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn w-full !h-10 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span data-i18n="switchAccount">Changer de compte</span>
-        </button>
-      </div>
-
-      <!-- Registration Closed State -->
-      <div id="authGateRegClosed" class="hidden p-6 text-center space-y-4 text-xs">
-        <div class="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 flex items-center justify-center mx-auto text-xl">
-          <i class="fa-solid fa-lock"></i>
-        </div>
-        <div class="space-y-1.5">
-          <h2 class="text-base font-black text-slate-900 dark:text-white" data-i18n="registrationClosedTitle">Inscriptions fermées</h2>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed max-w-xs mx-auto" data-i18n="registrationClosedBody">
-            Les nouvelles inscriptions sont temporairement désactivées par l'administrateur. Contactez-le pour obtenir un accès :
-          </p>
-        </div>
-        <div class="admin-social-links flex items-center justify-center gap-2 flex-wrap"></div>
-        <button type="button" onclick="FirebaseSyncManager.signOut()" class="btn w-full !h-10 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200">
-          <i class="fa-solid fa-right-from-bracket"></i>
-          <span data-i18n="switchAccount">Changer de compte</span>
-        </button>
       </div>
     </div>
   </div>
@@ -6929,14 +7314,16 @@
         const win = window.open('', '_blank', 'width=520,height=420');
         if (!win) return;
         win.document.write(`<!DOCTYPE html><html dir="${dir}"><head><meta charset="utf-8"><title>${escapeHtml(code)}</title>
+          <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/sans.css">
+          <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@dawod/thmanyah-font-web/serif-display.css">
           <style>
-            body{font-family:system-ui,-apple-system,sans-serif;padding:28px;color:#0f172a;background:#f8fafc;}
-            .card{background:#fff;border:2px dashed #0d9488;border-radius:16px;padding:24px;text-align:center;max-width:420px;margin:0 auto;}
-            .title{font-size:18px;font-weight:800;margin:0 0 6px;}
-            .sub{font-size:12px;color:#475569;margin:0 0 18px;}
-            .code{font-family:ui-monospace,monospace;font-size:30px;font-weight:900;letter-spacing:0.18em;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;border-radius:12px;padding:12px 18px;display:inline-block;margin:8px 0 16px;}
-            .list{font-size:13px;font-weight:700;margin:8px 0 16px;line-height:1.6;}
-            .url{font-size:11px;color:#64748b;word-break:break-all;}
+            body{font-family:"Thmanyah Sans",system-ui,-apple-system,sans-serif;padding:28px;color:#171d19;background:#f3f1ec;}
+            .card{background:#fff;border:1.5px solid #e2dfd6;border-radius:18px;padding:24px;text-align:center;max-width:420px;margin:0 auto;}
+            .title{font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;font-size:20px;font-weight:700;margin:0 0 6px;}
+            .sub{font-size:12px;color:#556058;margin:0 0 18px;}
+            .code{font-family:ui-monospace,monospace;font-size:28px;font-weight:800;letter-spacing:0.16em;background:#e6f2ec;color:#0e6245;border:1px solid #b7dccb;border-radius:12px;padding:12px 18px;display:inline-block;margin:8px 0 16px;direction:ltr;}
+            .list{font-size:13.5px;font-weight:600;margin:8px 0 16px;line-height:1.7;}
+            .url{font-size:11px;color:#6f7b72;word-break:break-all;direction:ltr;}
           </style></head><body>
           <div class="card">
             <p class="title">${escapeHtml(AttI18n.t('parentPortalTitle'))}</p>
@@ -11270,11 +11657,11 @@
       const submitLbl = document.getElementById('fbAuthSubmitLabel');
       if (loginBtn && regBtn) {
         loginBtn.className = mode === 'login'
-          ? 'btn btn-sm !h-8 !rounded-md bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-          : 'btn btn-sm !h-8 !rounded-md text-slate-500 dark:text-slate-400';
+          ? 'btn btn-sm !h-8 ag-mode-active'
+          : 'btn btn-sm !h-8';
         regBtn.className = mode === 'register'
-          ? 'btn btn-sm !h-8 !rounded-md bg-white dark:bg-slate-900 text-indigo-600 dark:text-indigo-400 shadow-xs'
-          : 'btn btn-sm !h-8 !rounded-md text-slate-500 dark:text-slate-400';
+          ? 'btn btn-sm !h-8 ag-mode-active'
+          : 'btn btn-sm !h-8';
       }
       if (submitLbl) {
         submitLbl.innerText = mode === 'register'
