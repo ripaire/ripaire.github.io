@@ -340,6 +340,13 @@
           </div>
         </details>
 
+        <div class="border-t border-slate-200 dark:border-slate-800 pt-3">
+          <a href="/parents" class="btn w-full !h-10 !rounded-xl bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/50 dark:hover:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/70 text-xs font-extrabold transition-colors no-underline">
+            <i class="fa-solid fa-people-roof"></i>
+            <span data-i18n="parentPortalEntryBtn">Espace Parents · Code d'accès</span>
+          </a>
+        </div>
+
         <div class="flex items-center justify-center pt-0.5 text-[11px] text-slate-400 gap-1.5">
           <i class="fa-solid fa-shield-halved text-[10px] text-emerald-500"></i>
           <span data-i18n="privacyEncryptedNote">Données isolées &amp; chiffrées</span>
@@ -558,7 +565,11 @@
           </button>
           <button type="button" onclick="AdminAttendanceManager.setInlineToday()" class="btn btn-sm !h-9 px-3 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold" data-i18n="todayBtn">Aujourd'hui</button>
         </div>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" onclick="ParentCodesAdminManager.open()" class="btn btn-sm !h-9 px-3 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">
+            <i class="fa-solid fa-people-roof text-[11px]"></i>
+            <span data-i18n="parentCodesBtn">Codes Parents</span>
+          </button>
           <button type="button" onclick="AdminAttendanceManager.open('absences')" class="btn btn-sm !h-9 px-3 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
             <i class="fa-solid fa-user-xmark text-[11px]"></i>
             <span data-i18n="viewAbsencesBtn">Voir les absences</span>
@@ -1972,6 +1983,10 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="ParentCodesAdminManager.open()" class="btn btn-sm !h-8 px-2.5 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/60 dark:hover:bg-teal-950/80 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/70 text-[11px] font-bold" data-i18n-title="parentCodesBtn" title="Codes Parents">
+            <i class="fa-solid fa-people-roof text-[11px]"></i>
+            <span class="hidden sm:inline" data-i18n="parentCodesBtn">Codes Parents</span>
+          </button>
           <button type="button" onclick="AdminAttendanceManager.refresh(true)" class="btn btn-sm !h-8 px-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200" title="Actualiser">
             <i id="adminAttRefreshIcon" class="fa-solid fa-rotate text-[11px]"></i>
           </button>
@@ -2002,6 +2017,96 @@
         </div>
       </div>
       <div id="justifPreviewContent" class="p-3 overflow-auto flex-1 flex items-center justify-center bg-slate-100 dark:bg-slate-950 min-h-[300px]"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- PARENT PORTAL MODAL (Public access strictly via unique admin-issued code) -->
+  <!-- ========================================================================= -->
+  <div id="parentPortalModal" class="fixed inset-0 z-[70] flex items-center justify-center bg-slate-950/75 backdrop-blur-xs p-3 hidden" onclick="if(event.target===this) ParentPortalManager.close()">
+    <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/70 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0">
+            <i class="fa-solid fa-people-roof"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white truncate" data-i18n="parentPortalTitle">Espace Parents</h2>
+            <p id="parentPortalHeaderSub" class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-i18n="parentPortalSubtitle">Suivi des présences et justifications de vos enfants</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="parentPortalRefreshBtn" onclick="ParentPortalManager.refresh()" class="hidden btn btn-sm !h-8 px-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200" title="Actualiser">
+            <i id="parentPortalRefreshIcon" class="fa-solid fa-rotate text-[11px]"></i>
+          </button>
+          <button type="button" id="parentPortalSwitchBtn" onclick="ParentPortalManager.disconnect()" class="hidden btn btn-sm !h-8 px-2.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold">
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span class="hidden sm:inline" data-i18n="parentChangeCodeBtn">Changer de code</span>
+          </button>
+          <button type="button" onclick="ParentPortalManager.close()" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Parent Code Entry Screen -->
+      <div id="parentPortalEntryView" class="p-6 overflow-y-auto flex-1">
+        <form onsubmit="event.preventDefault(); ParentPortalManager.submitCode();" class="max-w-sm mx-auto space-y-4 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center mx-auto text-2xl shadow-xs">
+            <i class="fa-solid fa-key"></i>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base font-black text-slate-900 dark:text-white" data-i18n="parentEnterCodeHeading">Entrez votre code d'accès parent</h3>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed" data-i18n="parentEnterCodeHint">Saisissez le code unique fourni par l'administration (4 lettres + 6 chiffres, ex. AXCV262008).</p>
+          </div>
+          <div class="space-y-2 text-start">
+            <label for="parentCodeInput" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide" data-i18n="parentCodeLabel">Code parent</label>
+            <input type="text" id="parentCodeInput" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AXCV262008" oninput="this.value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)" class="input-field !h-12 w-full text-center font-mono text-lg font-black tracking-[0.22em] uppercase bg-slate-50 dark:bg-slate-800 border-2 border-slate-200 dark:border-slate-700 focus:border-teal-500">
+          </div>
+          <div id="parentPortalErrorBox" class="hidden p-2.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-[11px] text-rose-700 dark:text-rose-300 font-semibold"></div>
+          <button type="submit" id="parentCodeSubmitBtn" class="btn w-full !h-11 !rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold shadow-sm">
+            <i class="fa-solid fa-arrow-right-to-bracket"></i>
+            <span data-i18n="parentViewAttendanceBtn">Consulter les présences</span>
+          </button>
+          <p class="text-[10px] text-slate-400 flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-lock text-teal-500"></i>
+            <span data-i18n="parentPrivacyNote">Accès strictement limité aux élèves attribués à ce code</span>
+          </p>
+        </form>
+      </div>
+
+      <!-- Parent Dashboard View (Assigned Children Attendance) -->
+      <div id="parentPortalDataView" class="hidden p-4 overflow-y-auto flex-1 space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- ADMIN PARENT CODES MANAGEMENT MODAL                                       -->
+  <!-- ========================================================================= -->
+  <div id="parentCodesAdminModal" class="fixed inset-0 z-[62] flex items-center justify-center bg-slate-950/70 backdrop-blur-xs p-3 hidden" onclick="if(event.target===this) ParentCodesAdminManager.close()">
+    <div class="bg-white dark:bg-[#0f172a] rounded-2xl max-w-3xl w-full shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden animate-pop flex flex-col max-h-[92vh]">
+      <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-900/70 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs shadow-xs shrink-0">
+            <i class="fa-solid fa-people-roof"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="text-sm font-extrabold text-slate-900 dark:text-white truncate" data-i18n="parentCodesModalTitle">Gestion des Codes Parents</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate" data-i18n="parentCodesModalSubtitle">Créez un code unique par famille et attribuez un ou plusieurs élèves</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="parentCodesSyncAllBtn" onclick="ParentCodesAdminManager.syncAllCodes()" class="btn btn-sm !h-8 px-2.5 bg-teal-50 hover:bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/70 text-[11px] font-bold">
+            <i id="parentCodesSyncIcon" class="fa-solid fa-rotate text-[11px]"></i>
+            <span class="hidden sm:inline" data-i18n="parentSyncAllBtn">Tout synchroniser</span>
+          </button>
+          <button type="button" onclick="ParentCodesAdminManager.close()" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-white dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+            <i class="fa-solid fa-xmark text-sm"></i>
+          </button>
+        </div>
+      </div>
+
+      <div id="parentCodesAdminBody" class="p-4 overflow-y-auto flex-1 space-y-3 text-xs"></div>
     </div>
   </div>
 
@@ -2307,6 +2412,10 @@
           <i class="fa-solid fa-user-shield"></i>
           <span data-i18n="adminAccessBtn">Gestion des Accès</span>
           <span id="profileAdminPendingBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-bold num-tabular">0</span>
+        </button>
+        <button type="button" id="profileParentCodesBtn" onclick="closeAccountProfileModal(); ParentCodesAdminManager.open();" class="hidden w-full py-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 text-teal-700 dark:text-teal-300 text-xs font-semibold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-people-roof"></i>
+          <span data-i18n="parentCodesModalTitle">Gestion des Codes Parents</span>
         </button>
         <button type="button" id="profileSuperAdminDataBtn" onclick="closeAccountProfileModal(); openSuperAdminDataModal();" class="hidden w-full py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 text-xs font-semibold transition flex items-center justify-center gap-2">
           <i class="fa-solid fa-database"></i>
@@ -5125,6 +5234,9 @@
           if (typeof CrossSubjectAbsenceManager !== 'undefined') {
             CrossSubjectAbsenceManager.syncFromJustification(record, nextStatus);
           }
+          if (typeof ParentCodesAdminManager !== 'undefined') {
+            ParentCodesAdminManager.syncCodesForRecord(record);
+          }
           showToast(AttI18n.t('justifSavedToast'));
         } catch (err) {
           console.error('saveJustification error:', err);
@@ -5486,6 +5598,1396 @@
     function closeAdminAttendanceModal() {
       AdminAttendanceManager.close();
     }
+
+    // === PARENT_PORTAL_ENGINE_START ===
+    const ParentPortalEngine = {
+      CODE_REGEX: /^[A-Z]{4}\d{6}$/,
+      LETTERS: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+      DIGITS: '0123456789',
+      MAX_CHILDREN_PER_CODE: 20,
+      MAX_RECORDS_BYTES: 880000,
+
+      clean(v) {
+        return String(v || '').replace(/\s+/g, ' ').trim();
+      },
+
+      makeClassKey(name) {
+        const cleaned = this.clean(name).toLowerCase().replace(/\s+/g, '_');
+        return (cleaned || 'class').slice(0, 160);
+      },
+
+      makeStudentKey(name) {
+        const cleaned = this.clean(name).toLowerCase().replace(/\s+/g, '_');
+        return (cleaned || 'student').slice(0, 160);
+      },
+
+      makeChildKey(classKey, studentKey) {
+        return `${classKey}::${studentKey}`;
+      },
+
+      normalizeCode(raw) {
+        return String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').trim();
+      },
+
+      isValidCode(raw) {
+        return this.CODE_REGEX.test(this.normalizeCode(raw));
+      },
+
+      _randomIndex(max, randomFn) {
+        if (typeof randomFn === 'function') {
+          const val = Number(randomFn());
+          return Math.min(max - 1, Math.max(0, Math.floor(val * max)));
+        }
+        if (typeof globalThis !== 'undefined' && globalThis.crypto && typeof globalThis.crypto.getRandomValues === 'function') {
+          const buf = new Uint32Array(1);
+          globalThis.crypto.getRandomValues(buf);
+          return buf[0] % max;
+        }
+        return Math.floor(Math.random() * max);
+      },
+
+      generateCode(existingCodes = [], randomFn = null) {
+        const taken = new Set(
+          (Array.isArray(existingCodes) ? existingCodes : [...existingCodes || []])
+            .map((c) => this.normalizeCode(c))
+            .filter(Boolean)
+        );
+        for (let attempt = 0; attempt < 100; attempt++) {
+          let code = '';
+          for (let i = 0; i < 4; i++) {
+            code += this.LETTERS[this._randomIndex(this.LETTERS.length, randomFn)];
+          }
+          for (let i = 0; i < 6; i++) {
+            code += this.DIGITS[this._randomIndex(this.DIGITS.length, randomFn)];
+          }
+          if (!taken.has(code)) return code;
+        }
+        throw new Error('Could not generate a unique parent code.');
+      },
+
+      hashStr(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return (h >>> 0).toString(16).padStart(8, '0');
+      },
+
+      defaultMakeJustificationDocId(teacherUid, date, classId, studentId) {
+        const raw = `${teacherUid || ''}__${date || ''}__${classId || ''}__${studentId || ''}`;
+        const safe = raw.replace(/[^A-Za-z0-9_-]/g, '_');
+        if (safe.length <= 128) return safe;
+        return `${safe.slice(0, 118)}_${this.hashStr(raw)}`;
+      },
+
+      parseJsonArray(raw) {
+        if (Array.isArray(raw)) return raw;
+        if (typeof raw !== 'string' || !raw.trim()) return [];
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      },
+
+      normalizeAssignedStudents(students = []) {
+        const seen = new Set();
+        const out = [];
+        for (const st of Array.isArray(students) ? students : []) {
+          if (!st || typeof st !== 'object') continue;
+          const className = this.clean(st.className || st.class_name || '');
+          const studentName = this.clean(st.studentName || st.name || `${st.l || ''} ${st.f || ''}`);
+          if (!className || !studentName) continue;
+          const classKey = this.clean(st.classKey) || this.makeClassKey(className);
+          const studentKey = this.clean(st.studentKey) || this.makeStudentKey(studentName);
+          const childKey = this.makeChildKey(classKey, studentKey);
+          if (seen.has(childKey)) continue;
+          seen.add(childKey);
+          out.push({ classKey, className, studentKey, studentName });
+          if (out.length >= this.MAX_CHILDREN_PER_CODE) break;
+        }
+        return out.sort((a, b) => a.className.localeCompare(b.className) || a.studentName.localeCompare(b.studentName));
+      },
+
+      collectStudentCatalog(datasets = [], masterRoster = null) {
+        const byChildKey = new Map();
+        const addStudent = (rawClassName, rawStudentName) => {
+          const className = this.clean(rawClassName);
+          const studentName = this.clean(rawStudentName);
+          if (!className || !studentName) return;
+          const classKey = this.makeClassKey(className);
+          const studentKey = this.makeStudentKey(studentName);
+          const childKey = this.makeChildKey(classKey, studentKey);
+          if (!byChildKey.has(childKey)) {
+            byChildKey.set(childKey, { childKey, classKey, className, studentKey, studentName });
+          }
+        };
+
+        if (masterRoster && Array.isArray(masterRoster.classes)) {
+          for (const cls of masterRoster.classes) {
+            if (!cls || cls.removedAt || cls.deleted) continue;
+            const cName = cls.name || [cls.level, cls.field, cls.section].filter(Boolean).join(' ');
+            for (const st of Array.isArray(cls.students) ? cls.students : []) {
+              if (!st || st.removedAt || st.deleted) continue;
+              const sName = st.name || `${st.l || ''} ${st.f || ''}`;
+              addStudent(cName, sName);
+            }
+          }
+        }
+
+        for (const ds of Array.isArray(datasets) ? datasets : []) {
+          if (!ds || !ds.state) continue;
+          const activeClasses = (Array.isArray(ds.state.classes) ? ds.state.classes : [])
+            .filter((c) => c && c.id && !c.removedAt && !c.deleted);
+          const classById = new Map(activeClasses.map((c) => [String(c.id), c]));
+          for (const st of Array.isArray(ds.state.students) ? ds.state.students : []) {
+            if (!st || !st.id || !st.class_id || st.removedAt || st.deleted) continue;
+            const cls = classById.get(String(st.class_id));
+            if (!cls) continue;
+            addStudent(cls.name || cls.id, st.name || '');
+          }
+        }
+
+        return [...byChildKey.values()].sort(
+          (a, b) => a.className.localeCompare(b.className) || a.studentName.localeCompare(b.studentName)
+        );
+      },
+
+      utf8ByteLength(str) {
+        if (typeof TextEncoder !== 'undefined') {
+          return new TextEncoder().encode(String(str || '')).length;
+        }
+        return unescape(encodeURIComponent(String(str || ''))).length;
+      },
+
+      buildScopedRecords(assignedStudents = [], datasets = [], justificationsMap = new Map(), makeJustificationDocIdFn = null) {
+        const normalizedAssigned = this.normalizeAssignedStudents(assignedStudents);
+        const allowedKeys = new Set(normalizedAssigned.map((s) => this.makeChildKey(s.classKey, s.studentKey)));
+        if (allowedKeys.size === 0) return [];
+
+        const makeDocId = typeof makeJustificationDocIdFn === 'function'
+          ? makeJustificationDocIdFn
+          : this.defaultMakeJustificationDocId.bind(this);
+
+        const dedup = new Map();
+        for (const ds of Array.isArray(datasets) ? datasets : []) {
+          if (!ds || !ds.uid || !ds.state) continue;
+          const teacherUid = String(ds.uid);
+          const teacherName = this.clean(ds.teacherName || ds.email || teacherUid).slice(0, 120);
+          const teachingSubject = this.clean(ds.teachingSubject || '').slice(0, 120);
+          const st = ds.state;
+          const activeClasses = (Array.isArray(st.classes) ? st.classes : [])
+            .filter((c) => c && c.id && !c.removedAt && !c.deleted);
+          const classById = new Map(activeClasses.map((c) => [String(c.id), c]));
+          const studentById = new Map();
+          for (const stu of Array.isArray(st.students) ? st.students : []) {
+            if (!stu || !stu.id || !stu.class_id || !classById.has(String(stu.class_id))) continue;
+            const cls = classById.get(String(stu.class_id));
+            const className = this.clean(cls.name || cls.id);
+            const studentName = this.clean(stu.name || '');
+            const classKey = this.makeClassKey(className);
+            const studentKey = this.makeStudentKey(studentName);
+            const childKey = this.makeChildKey(classKey, studentKey);
+            if (!allowedKeys.has(childKey)) continue;
+            studentById.set(String(stu.id), { stu, cls, classKey, className, studentKey, studentName });
+          }
+          if (studentById.size === 0) continue;
+
+          const attendance = (st.attendance && typeof st.attendance === 'object') ? st.attendance : {};
+          const attendanceMeta = (st.attendanceMeta && typeof st.attendanceMeta === 'object') ? st.attendanceMeta : {};
+          const fallbackTs = String(st.meta?.updatedAt || ds.serverUpdatedAt || '');
+
+          for (const [date, dayMap] of Object.entries(attendance)) {
+            if (!dayMap || typeof dayMap !== 'object' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) continue;
+            for (const [sid, rawVal] of Object.entries(dayMap)) {
+              if (rawVal !== 'present' && rawVal !== 'absent') continue;
+              const match = studentById.get(String(sid));
+              if (!match) continue;
+              const classId = String(match.cls.id);
+              const metaTs = attendanceMeta?.[date]?.[classId]?.takenAt || '';
+              const takenAt = String(metaTs || fallbackTs || '').slice(0, 64);
+              const docId = makeDocId(teacherUid, date, classId, String(match.stu.id));
+              let justificationStatus = '';
+              let note = '';
+              if (rawVal === 'absent') {
+                const justif = typeof justificationsMap?.get === 'function'
+                  ? (justificationsMap.get(docId) || null)
+                  : (justificationsMap?.[docId] || null);
+                justificationStatus = justif?.status === 'justified' ? 'justified' : 'unjustified';
+                note = this.clean(justif?.note || '').slice(0, 200);
+              }
+              const dedupKey = `${match.classKey}|${match.studentKey}|${teacherUid}|${date}`;
+              dedup.set(dedupKey, {
+                docId,
+                classKey: match.classKey,
+                className: match.className.slice(0, 160),
+                studentKey: match.studentKey,
+                studentName: match.studentName.slice(0, 160),
+                teacherUid: teacherUid.slice(0, 128),
+                teacherName,
+                teachingSubject,
+                date,
+                takenAt,
+                status: rawVal === 'absent' ? 'absent' : 'present',
+                justificationStatus,
+                note,
+              });
+            }
+          }
+        }
+
+        const sorted = [...dedup.values()].sort((a, b) =>
+          b.date.localeCompare(a.date) ||
+          (b.takenAt || '').localeCompare(a.takenAt || '') ||
+          a.studentName.localeCompare(b.studentName)
+        );
+
+        // Enforce Firestore document byte ceiling safely (prioritize keeping all absences)
+        if (this.utf8ByteLength(JSON.stringify(sorted)) <= this.MAX_RECORDS_BYTES) {
+          return sorted;
+        }
+        const absences = sorted.filter((r) => r.status === 'absent');
+        const presents = sorted.filter((r) => r.status !== 'absent');
+        while (presents.length > 0 && this.utf8ByteLength(JSON.stringify([...absences, ...presents])) > this.MAX_RECORDS_BYTES) {
+          presents.pop();
+        }
+        const combined = [...absences, ...presents].sort((a, b) =>
+          b.date.localeCompare(a.date) || (b.takenAt || '').localeCompare(a.takenAt || '')
+        );
+        while (combined.length > 0 && this.utf8ByteLength(JSON.stringify(combined)) > this.MAX_RECORDS_BYTES) {
+          combined.pop();
+        }
+        return combined;
+      },
+
+      filterRecords(records = [], opts = {}) {
+        const childKey = String(opts.childKey || '').trim();
+        const statusFilter = String(opts.statusFilter || 'all').trim();
+        return (Array.isArray(records) ? records : []).filter((r) => {
+          if (!r) return false;
+          if (childKey) {
+            const rk = this.makeChildKey(r.classKey || this.makeClassKey(r.className), r.studentKey || this.makeStudentKey(r.studentName));
+            if (rk !== childKey) return false;
+          }
+          if (statusFilter === 'present') return r.status === 'present';
+          if (statusFilter === 'absent') return r.status === 'absent';
+          if (statusFilter === 'justified') return r.status === 'absent' && r.justificationStatus === 'justified';
+          if (statusFilter === 'unjustified') return r.status === 'absent' && r.justificationStatus !== 'justified';
+          return true;
+        });
+      },
+
+      summarizeRecords(records = [], filterChildKey = '') {
+        const scoped = this.filterRecords(records, { childKey: filterChildKey, statusFilter: 'all' });
+        let present = 0;
+        let absent = 0;
+        let justified = 0;
+        let unjustified = 0;
+        for (const r of scoped) {
+          if (r.status === 'absent') {
+            absent++;
+            if (r.justificationStatus === 'justified') justified++;
+            else unjustified++;
+          } else {
+            present++;
+          }
+        }
+        const total = present + absent;
+        return {
+          total,
+          present,
+          absent,
+          justified,
+          unjustified,
+          presenceRate: total > 0 ? Math.round((present / total) * 1000) / 10 : 0,
+          absenceRate: total > 0 ? Math.round((absent / total) * 1000) / 10 : 0,
+        };
+      },
+
+      codeMatchesRecord(assignedStudents = [], record = null) {
+        if (!record) return false;
+        const rcKey = this.clean(record.classKey) || this.makeClassKey(record.className || '');
+        const rsKey = this.clean(record.studentKey) || this.makeStudentKey(record.studentName || '');
+        const target = this.makeChildKey(rcKey, rsKey);
+        return this.normalizeAssignedStudents(assignedStudents)
+          .some((st) => this.makeChildKey(st.classKey, st.studentKey) === target);
+      },
+    };
+    // === PARENT_PORTAL_ENGINE_END ===
+
+    const ParentPortalManager = {
+      STORAGE_KEY: 'att_parent_portal_code',
+      currentCode: '',
+      docData: null,
+      assignedStudents: [],
+      records: [],
+      selectedChildKey: '',
+      statusFilter: 'all',
+      unsub: null,
+
+      getSavedCode() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY) || '';
+          const norm = ParentPortalEngine.normalizeCode(raw);
+          return ParentPortalEngine.isValidCode(norm) ? norm : '';
+        } catch {
+          return '';
+        }
+      },
+
+      saveCode(code) {
+        try {
+          if (code) localStorage.setItem(this.STORAGE_KEY, code);
+          else localStorage.removeItem(this.STORAGE_KEY);
+        } catch {}
+      },
+
+      getFirestore() {
+        if (FirebaseSyncManager.firestore) return FirebaseSyncManager.firestore;
+        if (typeof firebase !== 'undefined') {
+          try {
+            const app = firebase.apps && firebase.apps.length > 0 ? firebase.app() : firebase.initializeApp(FIREBASE_APP_CONFIG);
+            FirebaseSyncManager.app = app;
+            FirebaseSyncManager.firestore = firebase.firestore();
+            return FirebaseSyncManager.firestore;
+          } catch {}
+        }
+        return null;
+      },
+
+      open(prefillCode = '') {
+        document.getElementById('parentPortalModal')?.classList.remove('hidden');
+        this.clearError();
+        const code = ParentPortalEngine.normalizeCode(prefillCode || this.currentCode || this.getSavedCode());
+        const input = document.getElementById('parentCodeInput');
+        if (input && code) input.value = code;
+        if (code && ParentPortalEngine.isValidCode(code)) {
+          this.loadCode(code, { silent: false });
+        } else {
+          this.showEntry();
+        }
+      },
+
+      close() {
+        document.getElementById('parentPortalModal')?.classList.add('hidden');
+        this.stopListener();
+      },
+
+      stopListener() {
+        if (this.unsub) {
+          try { this.unsub(); } catch {}
+          this.unsub = null;
+        }
+      },
+
+      showEntry(errorMsg = '') {
+        this.stopListener();
+        document.getElementById('parentPortalEntryView')?.classList.remove('hidden');
+        document.getElementById('parentPortalDataView')?.classList.add('hidden');
+        document.getElementById('parentPortalRefreshBtn')?.classList.add('hidden');
+        document.getElementById('parentPortalSwitchBtn')?.classList.add('hidden');
+        const subEl = document.getElementById('parentPortalHeaderSub');
+        if (subEl) subEl.textContent = AttI18n.t('parentPortalSubtitle');
+        if (errorMsg) this.showError(errorMsg);
+        else this.clearError();
+      },
+
+      showError(msg) {
+        const box = document.getElementById('parentPortalErrorBox');
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.remove('hidden');
+      },
+
+      clearError() {
+        const box = document.getElementById('parentPortalErrorBox');
+        if (!box) return;
+        box.textContent = '';
+        box.classList.add('hidden');
+      },
+
+      disconnect() {
+        this.stopListener();
+        this.currentCode = '';
+        this.docData = null;
+        this.assignedStudents = [];
+        this.records = [];
+        this.selectedChildKey = '';
+        this.statusFilter = 'all';
+        this.saveCode('');
+        const input = document.getElementById('parentCodeInput');
+        if (input) input.value = '';
+        this.showEntry();
+      },
+
+      async submitCode() {
+        const input = document.getElementById('parentCodeInput');
+        const code = ParentPortalEngine.normalizeCode(input?.value || '');
+        if (!ParentPortalEngine.isValidCode(code)) {
+          this.showError(AttI18n.t('parentInvalidCodeFormatError'));
+          return;
+        }
+        await this.loadCode(code, { silent: false });
+      },
+
+      async refresh() {
+        if (!this.currentCode) return;
+        const icon = document.getElementById('parentPortalRefreshIcon');
+        icon?.classList.add('fa-spin');
+        try {
+          await this.loadCode(this.currentCode, { silent: true });
+        } finally {
+          icon?.classList.remove('fa-spin');
+        }
+      },
+
+      applySnapshot(code, data) {
+        if (!data || data.active === false) {
+          this.disconnect();
+          this.showEntry(AttI18n.t('parentCodeDisabledError'));
+          return;
+        }
+        this.currentCode = code;
+        this.docData = data;
+        this.assignedStudents = ParentPortalEngine.normalizeAssignedStudents(
+          ParentPortalEngine.parseJsonArray(data.studentsJson)
+        );
+        this.records = ParentPortalEngine.parseJsonArray(data.recordsJson);
+        if (this.selectedChildKey && !this.assignedStudents.some((s) => ParentPortalEngine.makeChildKey(s.classKey, s.studentKey) === this.selectedChildKey)) {
+          this.selectedChildKey = '';
+        }
+        this.saveCode(code);
+        document.getElementById('parentPortalEntryView')?.classList.add('hidden');
+        document.getElementById('parentPortalDataView')?.classList.remove('hidden');
+        document.getElementById('parentPortalRefreshBtn')?.classList.remove('hidden');
+        document.getElementById('parentPortalSwitchBtn')?.classList.remove('hidden');
+        const subEl = document.getElementById('parentPortalHeaderSub');
+        if (subEl) {
+          const bits = [];
+          if (data.label) bits.push(data.label);
+          if (data.schoolName) bits.push(data.schoolName);
+          bits.push(code);
+          subEl.textContent = bits.join(' · ');
+        }
+        this.renderDashboard();
+      },
+
+      async loadCode(code, { silent = false } = {}) {
+        const submitBtn = document.getElementById('parentCodeSubmitBtn');
+        if (submitBtn && !silent) submitBtn.disabled = true;
+        this.clearError();
+        this.stopListener();
+        const workerBase = (typeof TableScannerManager !== 'undefined' && TableScannerManager.DEFAULT_SCAN_PROXY_URL)
+          ? TableScannerManager.DEFAULT_SCAN_PROXY_URL
+          : 'https://attendance-ai-proxy.younes-ouffa.workers.dev';
+        try {
+          const wResp = await fetch(`${workerBase}/parent/lookup`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code }),
+          });
+          if (wResp.ok) {
+            const wData = await wResp.json();
+            this.applySnapshot(code, {
+              code: wData.code || code,
+              label: wData.label || '',
+              active: wData.active !== false,
+              schoolName: wData.schoolName || '',
+              lastSyncedAt: wData.lastSyncedAt || '',
+              studentsJson: JSON.stringify(wData.students || []),
+              recordsJson: JSON.stringify(wData.records || []),
+            });
+            return;
+          }
+          if (wResp.status === 403) {
+            this.saveCode('');
+            this.showEntry(AttI18n.t('parentCodeDisabledError'));
+            return;
+          }
+          if (wResp.status === 400) {
+            this.showEntry(AttI18n.t('parentInvalidCodeFormatError'));
+            return;
+          }
+          if (wResp.status === 404) {
+            const errJson = await wResp.json().catch(() => ({}));
+            if (!errJson || errJson.detail !== 'Not found') {
+              this.saveCode('');
+              this.showEntry(AttI18n.t('parentCodeNotFoundError'));
+              return;
+            }
+          }
+        } catch {}
+
+        const fs = this.getFirestore();
+        if (!fs) {
+          if (submitBtn) submitBtn.disabled = false;
+          this.showEntry(AttI18n.t('parentNetworkError'));
+          return;
+        }
+        try {
+          const ref = fs.collection('parent_codes').doc(code);
+          const snap = await withTimeout(ref.get(), 8000, '__TIMEOUT__');
+          if (snap === '__TIMEOUT__') {
+            this.showEntry(AttI18n.t('parentNetworkError'));
+            return;
+          }
+          if (!snap.exists) {
+            this.saveCode('');
+            this.showEntry(AttI18n.t('parentCodeNotFoundError'));
+            return;
+          }
+          this.applySnapshot(code, snap.data());
+          // Live listener: updates immediately when admin justifies/unjustifies an absence or deactivates the code
+          this.unsub = ref.onSnapshot(
+            (liveSnap) => {
+              if (!liveSnap.exists) {
+                this.disconnect();
+                this.showEntry(AttI18n.t('parentCodeNotFoundError'));
+                return;
+              }
+              this.applySnapshot(code, liveSnap.data());
+            },
+            (err) => {
+              if (err?.code === 'permission-denied') {
+                this.disconnect();
+                this.showEntry(AttI18n.t('parentCodeDisabledError'));
+              }
+            }
+          );
+        } catch (err) {
+          if (err?.code === 'permission-denied') {
+            this.saveCode('');
+            this.showEntry(AttI18n.t('parentCodeDisabledError'));
+          } else {
+            this.showEntry(AttI18n.t('parentNetworkError'));
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      },
+
+      formatDateShort(yyyyMmDd) {
+        if (!yyyyMmDd) return '—';
+        const parts = String(yyyyMmDd).split('-');
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : yyyyMmDd;
+      },
+
+      formatTime(iso) {
+        if (!iso) return '';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '';
+        const loc = AttI18n.lang === 'ar' ? 'ar-DZ' : (AttI18n.lang === 'en' ? 'en-GB' : 'fr-FR');
+        return d.toLocaleTimeString(loc, { hour: '2-digit', minute: '2-digit' });
+      },
+
+      formatSyncTime(iso) {
+        if (!iso) return '—';
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return '—';
+        const loc = AttI18n.lang === 'ar' ? 'ar-DZ' : (AttI18n.lang === 'en' ? 'en-GB' : 'fr-FR');
+        return d.toLocaleString(loc, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      },
+
+      setChildFilter(childKey) {
+        this.selectedChildKey = childKey || '';
+        this.renderDashboard();
+      },
+
+      setStatusFilter(status) {
+        this.statusFilter = status || 'all';
+        this.renderDashboard();
+      },
+
+      renderDashboard() {
+        const container = document.getElementById('parentPortalDataView');
+        if (!container) return;
+
+        const stats = ParentPortalEngine.summarizeRecords(this.records, this.selectedChildKey);
+        const rows = ParentPortalEngine.filterRecords(this.records, {
+          childKey: this.selectedChildKey,
+          statusFilter: this.statusFilter,
+        });
+
+        const childTabs = this.assignedStudents.length > 1
+          ? `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="ParentPortalManager.setChildFilter('')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${!this.selectedChildKey ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                <i class="fa-solid fa-users text-[10px] mr-1"></i>${escapeHtml(AttI18n.t('parentAllChildrenTab'))} (${this.assignedStudents.length})
+              </button>
+              ${this.assignedStudents.map((s) => {
+                const ck = ParentPortalEngine.makeChildKey(s.classKey, s.studentKey);
+                const active = this.selectedChildKey === ck;
+                return `<button type="button" onclick="ParentPortalManager.setChildFilter('${escapeHtml(ck)}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer ${active ? 'bg-teal-600 text-white shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700'}" dir="auto">${escapeHtml(s.studentName)} <span class="opacity-75 text-[10px]">· ${escapeHtml(s.className)}</span></button>`;
+              }).join('')}
+            </div>
+          `
+          : (this.assignedStudents.length === 1
+            ? `
+              <div class="flex items-center gap-2 p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/60">
+                <div class="w-8 h-8 rounded-lg bg-teal-600 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-user-graduate"></i></div>
+                <div class="min-w-0">
+                  <div class="font-extrabold text-sm text-slate-900 dark:text-white truncate" dir="auto">${escapeHtml(this.assignedStudents[0].studentName)}</div>
+                  <div class="text-[11px] text-teal-700 dark:text-teal-300 font-bold" dir="auto">${escapeHtml(this.assignedStudents[0].className)}</div>
+                </div>
+              </div>
+            `
+            : '');
+
+        const statusButtons = [
+          { key: 'all', label: AttI18n.t('allStatusOpt'), count: stats.total },
+          { key: 'unjustified', label: AttI18n.t('unjustifiedLabel'), count: stats.unjustified },
+          { key: 'justified', label: AttI18n.t('justifiedLabel'), count: stats.justified },
+          { key: 'absent', label: AttI18n.t('parentAbsencesOnlyTab'), count: stats.absent },
+          { key: 'present', label: AttI18n.t('parentPresentTab'), count: stats.present },
+        ];
+
+        container.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+            <span class="inline-flex items-center gap-1.5 font-bold text-emerald-700 dark:text-emerald-300">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              ${escapeHtml(AttI18n.t('parentLiveStatusLabel'))}
+            </span>
+            <span class="num-tabular">${escapeHtml(AttI18n.t('parentLastSyncLabel'))}: ${escapeHtml(this.formatSyncTime(this.docData?.lastSyncedAt || ''))}</span>
+          </div>
+
+          ${childTabs}
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center num-tabular">
+            <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-900/50">
+              <div class="text-[10px] font-bold text-emerald-700 dark:text-emerald-300">${escapeHtml(AttI18n.t('parentPresenceRateLabel'))}</div>
+              <div class="text-lg font-black text-emerald-700 dark:text-emerald-300">${stats.presenceRate}%</div>
+              <div class="text-[10px] text-emerald-600/80 dark:text-emerald-400/80">${stats.present}/${stats.total}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800/80">
+              <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(AttI18n.t('parentAbsencesOnlyTab'))}</div>
+              <div class="text-lg font-black text-slate-900 dark:text-white">${stats.absent}</div>
+              <div class="text-[10px] text-slate-500">${stats.absenceRate}%</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/40 border border-teal-200/60 dark:border-teal-900/50">
+              <div class="text-[10px] font-bold text-teal-700 dark:text-teal-300">${escapeHtml(AttI18n.t('justifiedLabel'))}</div>
+              <div class="text-lg font-black text-teal-700 dark:text-teal-300">${stats.justified}</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200/60 dark:border-rose-900/50">
+              <div class="text-[10px] font-bold text-rose-700 dark:text-rose-300">${escapeHtml(AttI18n.t('unjustifiedLabel'))}</div>
+              <div class="text-lg font-black text-rose-700 dark:text-rose-300">${stats.unjustified}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-1.5">
+            ${statusButtons.map((b) => `
+              <button type="button" onclick="ParentPortalManager.setStatusFilter('${b.key}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold transition cursor-pointer num-tabular ${this.statusFilter === b.key ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">
+                ${escapeHtml(b.label)} <span class="opacity-70">${b.count}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          ${rows.length === 0
+            ? `<div class="py-10 text-center space-y-1.5 text-slate-400">
+                <i class="fa-regular fa-calendar-check text-2xl block"></i>
+                <p class="font-bold text-xs">${escapeHtml(AttI18n.t('parentNoRecordsLabel'))}</p>
+              </div>`
+            : `<div class="space-y-2">${rows.map((r) => {
+                const isAbsent = r.status === 'absent';
+                const isJustified = isAbsent && r.justificationStatus === 'justified';
+                const cardCls = !isAbsent
+                  ? 'border-emerald-200/70 dark:border-emerald-900/50 bg-white dark:bg-[#0f172a]'
+                  : (isJustified
+                    ? 'border-teal-200 dark:border-teal-900/60 bg-teal-50/40 dark:bg-teal-950/20'
+                    : 'border-rose-200 dark:border-rose-900/60 bg-rose-50/50 dark:bg-rose-950/20');
+                const badge = !isAbsent
+                  ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 text-[10px] font-extrabold"><i class="fa-solid fa-check"></i>${escapeHtml(AttI18n.t('parentPresentSingle'))}</span>`
+                  : (isJustified
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-teal-600 text-white text-[10px] font-extrabold"><i class="fa-solid fa-circle-check"></i>${escapeHtml(AttI18n.t('parentAbsentJustifiedBadge'))}</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold"><i class="fa-solid fa-circle-exclamation"></i>${escapeHtml(AttI18n.t('parentAbsentUnjustifiedBadge'))}</span>`);
+                const timeStr = this.formatTime(r.takenAt);
+                return `
+                  <div class="p-3 rounded-xl border ${cardCls} flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <div class="min-w-0 space-y-1">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        ${this.assignedStudents.length > 1 || !this.selectedChildKey
+                          ? `<span class="font-extrabold text-slate-900 dark:text-white" dir="auto">${escapeHtml(r.studentName)}</span>
+                             <span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-[10px]" dir="auto">${escapeHtml(r.className)}</span>`
+                          : ''}
+                        ${r.teachingSubject ? `<span class="font-ar px-2 py-0.5 rounded bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">${escapeHtml(r.teachingSubject)}</span>` : ''}
+                      </div>
+                      <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-500 dark:text-slate-400 num-tabular">
+                        <span><i class="fa-regular fa-calendar mr-1"></i>${escapeHtml(this.formatDateShort(r.date))}</span>
+                        ${timeStr ? `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 font-bold"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(timeStr)}</span>` : ''}
+                        ${r.teacherName ? `<span dir="auto">${escapeHtml(r.teacherName)}</span>` : ''}
+                      </div>
+                      ${isAbsent && r.note ? `<div class="text-[11px] font-semibold text-teal-800 dark:text-teal-200 bg-teal-100/70 dark:bg-teal-950/50 rounded-lg px-2 py-1" dir="auto"><i class="fa-regular fa-note-sticky mr-1"></i>${escapeHtml(r.note)}</div>` : ''}
+                    </div>
+                    <div class="shrink-0">${badge}</div>
+                  </div>
+                `;
+              }).join('')}</div>`}
+        `;
+      },
+    };
+
+    const ParentCodesAdminManager = {
+      codes: [],
+      catalog: [],
+      loading: false,
+      saving: false,
+      syncingAll: false,
+      searchQuery: '',
+      mode: 'list', // 'list' | 'form'
+      editingCode: null,
+      draftCode: '',
+      draftLabel: '',
+      draftActive: true,
+      draftStudents: [],
+      studentSearch: '',
+      classFilter: '',
+
+      async open() {
+        if (!FirebaseSyncManager.isAdmin) return;
+        document.getElementById('parentCodesAdminModal')?.classList.remove('hidden');
+        this.mode = 'list';
+        this.editingCode = null;
+        await this.refresh(true);
+      },
+
+      close() {
+        document.getElementById('parentCodesAdminModal')?.classList.add('hidden');
+      },
+
+      async ensureAdminContext(forceRefresh = false) {
+        const datasets = await SchoolAnalyticsManager.ensureAdminDatasets(forceRefresh);
+        if (FirebaseSyncManager.firestore && navigator.onLine) {
+          const justifSnap = await withTimeout(
+            FirebaseSyncManager.firestore.collection('absence_justifications').get(),
+            8000,
+            '__TIMEOUT__'
+          );
+          if (justifSnap !== '__TIMEOUT__' && justifSnap?.forEach) {
+            const nextMap = new Map();
+            justifSnap.forEach((doc) => nextMap.set(doc.id, doc.data()));
+            AdminAttendanceManager.justificationsMap = nextMap;
+          }
+        }
+        let masterRoster = null;
+        try {
+          if (typeof MasterRosterManager !== 'undefined') {
+            masterRoster = MasterRosterManager.getRoster();
+          }
+        } catch {}
+        this.catalog = ParentPortalEngine.collectStudentCatalog(datasets, masterRoster);
+        return {
+          datasets,
+          justificationsMap: AdminAttendanceManager.justificationsMap || new Map(),
+          schoolName: String(
+            (typeof AppSettingsManager !== 'undefined' && AppSettingsManager.settings?.appName?.trim()) ||
+            db.cache.schoolName ||
+            masterRoster?.schoolName ||
+            ''
+          ).slice(0, 200),
+        };
+      },
+
+      async refresh(forceRefresh = false) {
+        if (!FirebaseSyncManager.isAdmin || !FirebaseSyncManager.firestore) return;
+        this.loading = true;
+        this.render();
+        try {
+          const [fetchedCodes] = await Promise.all([
+            this.fetchCodesList(),
+            this.ensureAdminContext(forceRefresh),
+          ]);
+          if (Array.isArray(fetchedCodes)) {
+            this.codes = fetchedCodes;
+          }
+        } catch (err) {
+          console.warn('ParentCodesAdminManager.refresh error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        } finally {
+          this.loading = false;
+          this.render();
+        }
+      },
+
+      startCreate() {
+        const existing = this.codes.map((c) => c.code || c.id);
+        this.mode = 'form';
+        this.editingCode = null;
+        this.draftCode = ParentPortalEngine.generateCode(existing);
+        this.draftLabel = '';
+        this.draftActive = true;
+        this.draftStudents = [];
+        this.studentSearch = '';
+        this.classFilter = '';
+        this.render();
+      },
+
+      startEdit(code) {
+        const entry = this.codes.find((c) => (c.code || c.id) === code);
+        if (!entry) return;
+        this.mode = 'form';
+        this.editingCode = code;
+        this.draftCode = code;
+        this.draftLabel = String(entry.label || '');
+        this.draftActive = entry.active !== false;
+        this.draftStudents = ParentPortalEngine.normalizeAssignedStudents(
+          ParentPortalEngine.parseJsonArray(entry.studentsJson)
+        );
+        this.studentSearch = '';
+        this.classFilter = '';
+        this.render();
+      },
+
+      cancelForm() {
+        this.mode = 'list';
+        this.editingCode = null;
+        this.render();
+      },
+
+      regenerateCode() {
+        if (this.editingCode) return;
+        const existing = this.codes.map((c) => c.code || c.id);
+        this.draftCode = ParentPortalEngine.generateCode(existing);
+        const codeEl = document.getElementById('parentDraftCodeDisplay');
+        if (codeEl) codeEl.textContent = this.draftCode;
+      },
+
+      toggleDraftStudent(childKey) {
+        const item = this.catalog.find((s) => s.childKey === childKey);
+        if (!item) return;
+        const idx = this.draftStudents.findIndex(
+          (s) => ParentPortalEngine.makeChildKey(s.classKey, s.studentKey) === childKey
+        );
+        if (idx >= 0) {
+          this.draftStudents.splice(idx, 1);
+        } else {
+          if (this.draftStudents.length >= ParentPortalEngine.MAX_CHILDREN_PER_CODE) {
+            showToast(AttI18n.t('parentMaxChildrenError'), 'error');
+            return;
+          }
+          this.draftStudents.push({
+            classKey: item.classKey,
+            className: item.className,
+            studentKey: item.studentKey,
+            studentName: item.studentName,
+          });
+        }
+        this.render();
+      },
+
+      removeDraftStudent(childKey) {
+        this.draftStudents = this.draftStudents.filter(
+          (s) => ParentPortalEngine.makeChildKey(s.classKey, s.studentKey) !== childKey
+        );
+        this.render();
+      },
+
+      getWorkerBaseUrl() {
+        return (typeof TableScannerManager !== 'undefined' && TableScannerManager.DEFAULT_SCAN_PROXY_URL)
+          ? TableScannerManager.DEFAULT_SCAN_PROXY_URL
+          : 'https://attendance-ai-proxy.younes-ouffa.workers.dev';
+      },
+
+      getPortalUrl(code = '') {
+        const base = /ripaire\.github\.io$/i.test(window.location.hostname)
+          ? 'https://ripaire.github.io/parents'
+          : `${window.location.origin}/parents`;
+        return code ? `${base}?code=${encodeURIComponent(code)}` : base;
+      },
+
+      async callWorkerAdmin(path, body = {}) {
+        const user = FirebaseSyncManager.user;
+        if (!user || typeof user.getIdToken !== 'function') return { fallback: true };
+        const idToken = await user.getIdToken();
+        const resp = await fetch(`${this.getWorkerBaseUrl()}${path}`, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${idToken}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(body),
+        });
+        if (resp.status === 404) {
+          const errJson = await resp.json().catch(() => ({}));
+          if (errJson && errJson.detail === 'Not found') return { fallback: true };
+        }
+        const json = await resp.json().catch(() => ({}));
+        if (!resp.ok) throw new Error(json?.detail || `Worker HTTP ${resp.status}`);
+        return { fallback: false, data: json };
+      },
+
+      async fetchCodesList() {
+        try {
+          const w = await this.callWorkerAdmin('/admin/parent-codes/list', {});
+          if (!w.fallback && Array.isArray(w.data?.codes)) {
+            return w.data.codes;
+          }
+        } catch (err) {
+          console.warn('Worker parent-codes/list fallback to Firestore:', err);
+        }
+        const snap = await withTimeout(FirebaseSyncManager.firestore.collection('parent_codes').get(), 8000, '__TIMEOUT__');
+        if (snap === '__TIMEOUT__' || !snap?.docs) return null;
+        return snap.docs
+          .map((doc) => ({ id: doc.id, ...doc.data() }))
+          .sort((a, b) => String(b.lastSyncedAt || '').localeCompare(String(a.lastSyncedAt || '')) || String(a.label || a.code).localeCompare(String(b.label || b.code)));
+      },
+
+      async persistCode(code, payload) {
+        const workerBody = {
+          code,
+          label: payload.label,
+          active: payload.active,
+          students: ParentPortalEngine.parseJsonArray(payload.studentsJson),
+          records: ParentPortalEngine.parseJsonArray(payload.recordsJson),
+          schoolName: payload.schoolName,
+          lastSyncedAt: payload.lastSyncedAt,
+        };
+        try {
+          const w = await this.callWorkerAdmin('/admin/parent-codes/upsert', workerBody);
+          if (!w.fallback && w.data?.entry) {
+            // Best-effort mirror to Firestore when rules are active
+            FirebaseSyncManager.firestore?.collection('parent_codes').doc(code).set(payload).catch(() => {});
+            return w.data.entry;
+          }
+        } catch (err) {
+          console.warn('Worker parent-codes/upsert fallback to Firestore:', err);
+        }
+        await FirebaseSyncManager.firestore.collection('parent_codes').doc(code).set(payload);
+        return { id: code, ...payload, updatedAt: new Date().toISOString() };
+      },
+
+      async removeCode(code) {
+        try {
+          const w = await this.callWorkerAdmin('/admin/parent-codes/delete', { code });
+          if (!w.fallback) {
+            FirebaseSyncManager.firestore?.collection('parent_codes').doc(code).delete().catch(() => {});
+            return;
+          }
+        } catch (err) {
+          console.warn('Worker parent-codes/delete fallback to Firestore:', err);
+        }
+        await FirebaseSyncManager.firestore.collection('parent_codes').doc(code).delete();
+      },
+
+      buildFirestorePayload({ code, label, active, students, datasets, justificationsMap, schoolName }) {
+        const cleanStudents = ParentPortalEngine.normalizeAssignedStudents(students);
+        const records = ParentPortalEngine.buildScopedRecords(
+          cleanStudents,
+          datasets,
+          justificationsMap,
+          (tUid, dt, cId, sId) => AdminAttendanceEngine.makeJustificationDocId(tUid, dt, cId, sId)
+        );
+        const nowIso = new Date().toISOString();
+        return {
+          code,
+          label: ParentPortalEngine.clean(label).slice(0, 120),
+          active: active !== false,
+          studentsJson: JSON.stringify(cleanStudents),
+          studentsCount: cleanStudents.length,
+          recordsJson: JSON.stringify(records),
+          schoolName: String(schoolName || '').slice(0, 200),
+          lastSyncedAt: nowIso,
+          updatedByUid: String(FirebaseSyncManager.user?.uid || '').slice(0, 128),
+          updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+        };
+      },
+
+      async saveDraft() {
+        if (!FirebaseSyncManager.isAdmin || !FirebaseSyncManager.firestore || !FirebaseSyncManager.user) return;
+        const code = ParentPortalEngine.normalizeCode(this.draftCode);
+        if (!ParentPortalEngine.isValidCode(code)) {
+          showToast(AttI18n.t('parentInvalidCodeFormatError'), 'error');
+          return;
+        }
+        if (this.draftStudents.length === 0) {
+          showToast(AttI18n.t('parentSelectAtLeastOneChildError'), 'error');
+          return;
+        }
+        this.saving = true;
+        this.render();
+        try {
+          const ctx = await this.ensureAdminContext(false);
+          const payload = this.buildFirestorePayload({
+            code,
+            label: this.draftLabel,
+            active: this.draftActive,
+            students: this.draftStudents,
+            ...ctx,
+          });
+          const localCopy = await this.persistCode(code, payload);
+          const existingIdx = this.codes.findIndex((c) => (c.code || c.id) === code);
+          if (existingIdx >= 0) this.codes[existingIdx] = localCopy;
+          else this.codes.unshift(localCopy);
+          this.mode = 'list';
+          this.editingCode = null;
+          showToast(AttI18n.t('parentCodeSavedToast'));
+        } catch (err) {
+          console.error('saveDraft parent code error:', err);
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        } finally {
+          this.saving = false;
+          this.render();
+        }
+      },
+
+      async toggleActive(code) {
+        if (!FirebaseSyncManager.isAdmin || !FirebaseSyncManager.firestore) return;
+        const entry = this.codes.find((c) => (c.code || c.id) === code);
+        if (!entry) return;
+        const nextActive = entry.active === false;
+        try {
+          const ctx = await this.ensureAdminContext(false);
+          const payload = this.buildFirestorePayload({
+            code,
+            label: entry.label || '',
+            active: nextActive,
+            students: ParentPortalEngine.parseJsonArray(entry.studentsJson),
+            ...ctx,
+          });
+          const saved = await this.persistCode(code, payload);
+          Object.assign(entry, saved);
+          showToast(nextActive ? AttI18n.t('parentCodeEnabledToast') : AttI18n.t('parentCodeDisabledToast'));
+          this.render();
+        } catch (err) {
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        }
+      },
+
+      async syncSingleCode(code) {
+        if (!FirebaseSyncManager.isAdmin || !FirebaseSyncManager.firestore) return;
+        const entry = this.codes.find((c) => (c.code || c.id) === code);
+        if (!entry) return;
+        try {
+          const ctx = await this.ensureAdminContext(true);
+          const payload = this.buildFirestorePayload({
+            code,
+            label: entry.label || '',
+            active: entry.active !== false,
+            students: ParentPortalEngine.parseJsonArray(entry.studentsJson),
+            ...ctx,
+          });
+          const saved = await this.persistCode(code, payload);
+          Object.assign(entry, saved);
+          showToast(AttI18n.t('parentSyncedToast'));
+          this.render();
+        } catch (err) {
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        }
+      },
+
+      async syncAllCodes() {
+        if (!FirebaseSyncManager.isAdmin || !FirebaseSyncManager.firestore || this.syncingAll) return;
+        const icon = document.getElementById('parentCodesSyncIcon');
+        icon?.classList.add('fa-spin');
+        this.syncingAll = true;
+        try {
+          const [existingCodes, ctx] = await Promise.all([
+            this.fetchCodesList(),
+            this.ensureAdminContext(true),
+          ]);
+          if (Array.isArray(existingCodes)) {
+            const updatedList = [];
+            for (const entry of existingCodes) {
+              const code = ParentPortalEngine.normalizeCode(entry.code || entry.id);
+              if (!ParentPortalEngine.isValidCode(code)) continue;
+              const payload = this.buildFirestorePayload({
+                code,
+                label: entry.label || '',
+                active: entry.active !== false,
+                students: ParentPortalEngine.parseJsonArray(entry.studentsJson),
+                ...ctx,
+              });
+              const saved = await this.persistCode(code, payload);
+              updatedList.push(saved);
+            }
+            this.codes = updatedList;
+          }
+          showToast(AttI18n.t('parentSyncedToast'));
+        } catch (err) {
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        } finally {
+          this.syncingAll = false;
+          icon?.classList.remove('fa-spin');
+          this.render();
+        }
+      },
+
+      // Called silently whenever an admin updates/toggles an absence justification
+      async syncCodesForRecord(record) {
+        if (!FirebaseSyncManager.isAdmin || !FirebaseSyncManager.firestore || !record || !navigator.onLine) return;
+        try {
+          const existingCodes = await this.fetchCodesList();
+          if (!Array.isArray(existingCodes) || existingCodes.length === 0) return;
+          const matching = existingCodes.filter((d) => {
+            const students = ParentPortalEngine.parseJsonArray(d.studentsJson);
+            return ParentPortalEngine.codeMatchesRecord(students, record);
+          });
+          if (matching.length === 0) return;
+          const datasets = await SchoolAnalyticsManager.ensureAdminDatasets(false);
+          const justificationsMap = AdminAttendanceManager.justificationsMap || new Map();
+          const schoolName = String(
+            (typeof AppSettingsManager !== 'undefined' && AppSettingsManager.settings?.appName?.trim()) ||
+            db.cache.schoolName ||
+            ''
+          ).slice(0, 200);
+          for (const d of matching) {
+            const code = ParentPortalEngine.normalizeCode(d.code || d.id);
+            if (!ParentPortalEngine.isValidCode(code)) continue;
+            const payload = this.buildFirestorePayload({
+              code,
+              label: d.label || '',
+              active: d.active !== false,
+              students: ParentPortalEngine.parseJsonArray(d.studentsJson),
+              datasets,
+              justificationsMap,
+              schoolName,
+            });
+            const saved = await this.persistCode(code, payload);
+            const localEntry = this.codes.find((c) => (c.code || c.id) === code);
+            if (localEntry) Object.assign(localEntry, saved);
+          }
+        } catch (err) {
+          console.warn('syncCodesForRecord warning:', err);
+        }
+      },
+
+      async deleteCode(code) {
+        if (!FirebaseSyncManager.isAdmin || !FirebaseSyncManager.firestore) return;
+        if (!confirm(AttI18n.t('parentConfirmDeleteCode', { code }))) return;
+        try {
+          await this.removeCode(code);
+          this.codes = this.codes.filter((c) => (c.code || c.id) !== code);
+          showToast(AttI18n.t('parentCodeDeletedToast'));
+          this.render();
+        } catch (err) {
+          showToast(FirebaseSyncManager.getFriendlyFirestoreError(err), 'error');
+        }
+      },
+
+      async copyCode(code) {
+        try {
+          await navigator.clipboard.writeText(code);
+          showToast(AttI18n.t('parentCodeCopiedToast'));
+        } catch {
+          prompt(AttI18n.t('parentCodeLabel'), code);
+        }
+      },
+
+      async copyShareMessage(code) {
+        const entry = this.codes.find((c) => (c.code || c.id) === code);
+        if (!entry) return;
+        const students = ParentPortalEngine.parseJsonArray(entry.studentsJson);
+        const names = students.map((s) => `${s.studentName} (${s.className})`).join(', ');
+        const url = this.getPortalUrl(code);
+        const msg = AttI18n.t('parentShareTemplate', { code, names, url });
+        try {
+          await navigator.clipboard.writeText(msg);
+          showToast(AttI18n.t('parentShareCopiedToast'));
+        } catch {
+          prompt(AttI18n.t('parentShareBtn'), msg);
+        }
+      },
+
+      printSlip(code) {
+        const entry = this.codes.find((c) => (c.code || c.id) === code);
+        if (!entry) return;
+        const students = ParentPortalEngine.parseJsonArray(entry.studentsJson);
+        const url = this.getPortalUrl(code);
+        const dir = AttI18n.lang === 'ar' ? 'rtl' : 'ltr';
+        const win = window.open('', '_blank', 'width=520,height=420');
+        if (!win) return;
+        win.document.write(`<!DOCTYPE html><html dir="${dir}"><head><meta charset="utf-8"><title>${escapeHtml(code)}</title>
+          <style>
+            body{font-family:system-ui,-apple-system,sans-serif;padding:28px;color:#0f172a;background:#f8fafc;}
+            .card{background:#fff;border:2px dashed #0d9488;border-radius:16px;padding:24px;text-align:center;max-width:420px;margin:0 auto;}
+            .title{font-size:18px;font-weight:800;margin:0 0 6px;}
+            .sub{font-size:12px;color:#475569;margin:0 0 18px;}
+            .code{font-family:ui-monospace,monospace;font-size:30px;font-weight:900;letter-spacing:0.18em;background:#f0fdfa;color:#0f766e;border:1px solid #99f6e4;border-radius:12px;padding:12px 18px;display:inline-block;margin:8px 0 16px;}
+            .list{font-size:13px;font-weight:700;margin:8px 0 16px;line-height:1.6;}
+            .url{font-size:11px;color:#64748b;word-break:break-all;}
+          </style></head><body>
+          <div class="card">
+            <p class="title">${escapeHtml(AttI18n.t('parentPortalTitle'))}</p>
+            <p class="sub">${escapeHtml(entry.schoolName || '')}${entry.label ? ` · ${escapeHtml(entry.label)}` : ''}</p>
+            <div class="code">${escapeHtml(code)}</div>
+            <div class="list">${students.map((s) => `${escapeHtml(s.studentName)} — ${escapeHtml(s.className)}`).join('<br>')}</div>
+            <p class="url">${escapeHtml(url)}</p>
+          </div>
+          <script>window.onload=function(){window.print();}<\/script>
+        </body></html>`);
+        win.document.close();
+      },
+
+      render() {
+        const body = document.getElementById('parentCodesAdminBody');
+        if (!body) return;
+        const activeEl = document.activeElement;
+        const restoreId = activeEl && (activeEl.id === 'parentCatalogSearchInput' || activeEl.id === 'parentCodesSearchInput') ? activeEl.id : '';
+        const restoreStart = restoreId && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
+        const restoreEnd = restoreId && typeof activeEl.selectionEnd === 'number' ? activeEl.selectionEnd : null;
+
+        if (this.loading && this.codes.length === 0 && this.mode === 'list') {
+          body.innerHTML = `<div class="py-12 text-center text-slate-400"><i class="fa-solid fa-spinner fa-spin text-lg mb-2 block"></i>${escapeHtml(AttI18n.t('verifyingSession'))}</div>`;
+          return;
+        }
+
+        if (this.mode === 'form') {
+          const classes = [...new Set(this.catalog.map((s) => s.className))].sort((a, b) => a.localeCompare(b));
+          const q = this.studentSearch.trim().toLowerCase();
+          const selectedKeys = new Set(this.draftStudents.map((s) => ParentPortalEngine.makeChildKey(s.classKey, s.studentKey)));
+          const filteredCatalog = this.catalog.filter((s) => {
+            if (this.classFilter && s.className !== this.classFilter) return false;
+            if (q && !`${s.studentName} ${s.className}`.toLowerCase().includes(q)) return false;
+            return true;
+          }).slice(0, 120);
+
+          body.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+                <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">${escapeHtml(this.editingCode ? AttI18n.t('parentEditCodeTitle') : AttI18n.t('parentNewCodeTitle'))}</h3>
+                <button type="button" onclick="ParentCodesAdminManager.cancelForm()" class="btn btn-sm !h-8 px-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px]">${escapeHtml(AttI18n.t('cancelBtn'))}</button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="space-y-1">
+                  <label class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide">${escapeHtml(AttI18n.t('parentCodeLabel'))}</label>
+                  <div class="flex items-center gap-1.5">
+                    <div id="parentDraftCodeDisplay" class="flex-1 h-10 px-3 rounded-lg bg-teal-50 dark:bg-teal-950/50 border border-teal-200 dark:border-teal-800 flex items-center justify-center font-mono text-base font-black tracking-[0.16em] text-teal-700 dark:text-teal-300 select-all">${escapeHtml(this.draftCode)}</div>
+                    ${!this.editingCode ? `<button type="button" onclick="ParentCodesAdminManager.regenerateCode()" class="btn btn-sm btn-icon-sm !h-10 !w-10 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="${escapeHtml(AttI18n.t('parentRegenerateBtn'))}"><i class="fa-solid fa-dice text-sm"></i></button>` : ''}
+                  </div>
+                </div>
+                <div class="space-y-1">
+                  <label for="parentDraftLabelInput" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide">${escapeHtml(AttI18n.t('parentFamilyLabel'))}</label>
+                  <input type="text" id="parentDraftLabelInput" maxlength="120" value="${escapeHtml(this.draftLabel)}" oninput="ParentCodesAdminManager.draftLabel = this.value" placeholder="${escapeHtml(AttI18n.t('parentFamilyLabelPlaceholder'))}" class="input-field !h-10 w-full text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">${escapeHtml(AttI18n.t('parentAssignedChildrenLabel'))} (${this.draftStudents.length}/${ParentPortalEngine.MAX_CHILDREN_PER_CODE})</span>
+                </div>
+                ${this.draftStudents.length === 0
+                  ? `<div class="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 text-[11px] text-amber-800 dark:text-amber-300 font-semibold">${escapeHtml(AttI18n.t('parentSelectAtLeastOneChildError'))}</div>`
+                  : `<div class="flex flex-wrap gap-1.5">${this.draftStudents.map((s) => {
+                      const ck = ParentPortalEngine.makeChildKey(s.classKey, s.studentKey);
+                      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-teal-100 dark:bg-teal-950/70 text-teal-800 dark:text-teal-200 text-[11px] font-bold" dir="auto">${escapeHtml(s.studentName)} <span class="opacity-70 text-[10px]">· ${escapeHtml(s.className)}</span><button type="button" onclick="ParentCodesAdminManager.removeDraftStudent('${escapeHtml(ck)}')" class="w-4 h-4 rounded-full bg-teal-200/80 dark:bg-teal-900 hover:bg-rose-500 hover:text-white inline-flex items-center justify-center text-[9px] cursor-pointer">×</button></span>`;
+                    }).join('')}</div>`}
+              </div>
+
+              <div class="space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <select onchange="ParentCodesAdminManager.classFilter = this.value; ParentCodesAdminManager.render();" class="input-field !h-9 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                    <option value="">${escapeHtml(AttI18n.t('allClassesOpt'))}</option>
+                    ${classes.map((c) => `<option value="${escapeHtml(c)}" ${this.classFilter === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                  </select>
+                  <input id="parentCatalogSearchInput" type="search" value="${escapeHtml(this.studentSearch)}" oninput="ParentCodesAdminManager.studentSearch = this.value; ParentCodesAdminManager.render();" placeholder="${escapeHtml(AttI18n.t('searchStudentPlaceholder'))}" class="input-field !h-9 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                </div>
+                <div class="max-h-52 overflow-y-auto space-y-1 pr-1">
+                  ${filteredCatalog.length === 0
+                    ? `<p class="text-center text-slate-400 py-4 text-[11px]">${escapeHtml(AttI18n.t('noDataLabel'))}</p>`
+                    : filteredCatalog.map((s) => {
+                        const checked = selectedKeys.has(s.childKey);
+                        return `
+                          <button type="button" onclick="ParentCodesAdminManager.toggleDraftStudent('${escapeHtml(s.childKey)}')" class="w-full px-2.5 py-2 rounded-lg text-start flex items-center justify-between gap-2 transition cursor-pointer ${checked ? 'bg-teal-600 text-white shadow-xs' : 'bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700'}">
+                            <span class="font-bold text-xs truncate" dir="auto">${escapeHtml(s.studentName)}</span>
+                            <span class="flex items-center gap-1.5 shrink-0">
+                              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${checked ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}" dir="auto">${escapeHtml(s.className)}</span>
+                              <i class="fa-solid ${checked ? 'fa-square-check' : 'fa-regular fa-square'} text-xs"></i>
+                            </span>
+                          </button>
+                        `;
+                      }).join('')}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <button type="button" onclick="ParentCodesAdminManager.cancelForm()" class="btn btn-sm !h-9 px-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">${escapeHtml(AttI18n.t('cancelBtn'))}</button>
+                <button type="button" ${this.saving ? 'disabled' : ''} onclick="ParentCodesAdminManager.saveDraft()" class="btn btn-sm !h-9 px-4 bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-extrabold">
+                  <i class="fa-solid ${this.saving ? 'fa-spinner fa-spin' : 'fa-check'} text-[11px]"></i>
+                  <span>${escapeHtml(AttI18n.t('parentSaveCodeBtn'))}</span>
+                </button>
+              </div>
+            </div>
+          `;
+          if (restoreId === 'parentCatalogSearchInput') {
+            const nextEl = document.getElementById(restoreId);
+            if (nextEl) {
+              nextEl.focus();
+              if (restoreStart !== null) try { nextEl.setSelectionRange(restoreStart, restoreEnd ?? restoreStart); } catch {}
+            }
+          }
+          return;
+        }
+
+        const q = this.searchQuery.trim().toLowerCase();
+        const filteredCodes = this.codes.filter((entry) => {
+          if (!q) return true;
+          const students = ParentPortalEngine.parseJsonArray(entry.studentsJson);
+          const hay = `${entry.code || entry.id} ${entry.label || ''} ${students.map((s) => `${s.studentName} ${s.className}`).join(' ')}`.toLowerCase();
+          return hay.includes(q);
+        });
+
+        body.innerHTML = `
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="parentCodesSearchInput" type="search" value="${escapeHtml(this.searchQuery)}" oninput="ParentCodesAdminManager.searchQuery = this.value; ParentCodesAdminManager.render();" placeholder="${escapeHtml(AttI18n.t('parentSearchCodesPlaceholder'))}" class="input-field !h-9 flex-1 min-w-[180px] text-xs" dir="auto">
+            <button type="button" onclick="ParentCodesAdminManager.startCreate()" class="btn btn-sm !h-9 px-3 bg-teal-600 hover:bg-teal-700 text-white font-extrabold shrink-0">
+              <i class="fa-solid fa-plus text-[11px]"></i>
+              <span>${escapeHtml(AttI18n.t('parentNewCodeBtn'))}</span>
+            </button>
+          </div>
+
+          ${filteredCodes.length === 0
+            ? `<div class="py-10 text-center space-y-2 text-slate-400">
+                <i class="fa-solid fa-people-roof text-2xl block"></i>
+                <p class="font-bold text-xs">${escapeHtml(AttI18n.t('parentNoCodesYet'))}</p>
+              </div>`
+            : `<div class="space-y-2.5">${filteredCodes.map((entry) => {
+                const code = String(entry.code || entry.id);
+                const isActive = entry.active !== false;
+                const students = ParentPortalEngine.parseJsonArray(entry.studentsJson);
+                const records = ParentPortalEngine.parseJsonArray(entry.recordsJson);
+                const stats = ParentPortalEngine.summarizeRecords(records);
+                return `
+                  <div class="p-3.5 rounded-xl border ${isActive ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a]' : 'border-slate-200/70 dark:border-slate-800/70 bg-slate-50/70 dark:bg-slate-900/40 opacity-80'} space-y-2.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2">
+                      <div class="min-w-0 space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-mono text-sm font-black tracking-[0.14em] px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/70 select-all">${escapeHtml(code)}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'}">${escapeHtml(isActive ? AttI18n.t('parentStatusActive') : AttI18n.t('parentStatusDisabled'))}</span>
+                          ${entry.label ? `<span class="font-extrabold text-xs text-slate-900 dark:text-white" dir="auto">${escapeHtml(entry.label)}</span>` : ''}
+                        </div>
+                        <div class="flex flex-wrap gap-1">
+                          ${students.map((s) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-bold" dir="auto">${escapeHtml(s.studentName)} <span class="opacity-65">· ${escapeHtml(s.className)}</span></span>`).join('')}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400 num-tabular">
+                          <span class="text-emerald-600 dark:text-emerald-400 font-bold">${stats.present} ${escapeHtml(AttI18n.t('parentPresentTab'))}</span>
+                          <span class="text-teal-600 dark:text-teal-400 font-bold">${stats.justified} ${escapeHtml(AttI18n.t('justifiedLabel'))}</span>
+                          <span class="text-rose-600 dark:text-rose-400 font-bold">${stats.unjustified} ${escapeHtml(AttI18n.t('unjustifiedLabel'))}</span>
+                        </div>
+                      </div>
+                      <div class="flex flex-wrap items-center gap-1 shrink-0">
+                        <button type="button" onclick="ParentCodesAdminManager.copyCode('${escapeHtml(code)}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-slate-100 hover:bg-teal-100 dark:bg-slate-800 dark:hover:bg-teal-950/60 text-slate-700 dark:text-slate-200" title="${escapeHtml(AttI18n.t('parentCopyCodeBtn'))}"><i class="fa-regular fa-copy text-xs"></i></button>
+                        <button type="button" onclick="ParentCodesAdminManager.copyShareMessage('${escapeHtml(code)}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-slate-100 hover:bg-indigo-100 dark:bg-slate-800 dark:hover:bg-indigo-950/60 text-slate-700 dark:text-slate-200" title="${escapeHtml(AttI18n.t('parentShareBtn'))}"><i class="fa-solid fa-share-nodes text-xs"></i></button>
+                        <button type="button" onclick="ParentCodesAdminManager.printSlip('${escapeHtml(code)}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200" title="${escapeHtml(AttI18n.t('parentPrintBtn'))}"><i class="fa-solid fa-print text-xs"></i></button>
+                        <button type="button" onclick="ParentCodesAdminManager.syncSingleCode('${escapeHtml(code)}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-slate-100 hover:bg-teal-100 dark:bg-slate-800 dark:hover:bg-teal-950/60 text-slate-700 dark:text-slate-200" title="${escapeHtml(AttI18n.t('parentSyncOneBtn'))}"><i class="fa-solid fa-rotate text-xs"></i></button>
+                        <button type="button" onclick="ParentCodesAdminManager.startEdit('${escapeHtml(code)}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-slate-100 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-amber-950/60 text-slate-700 dark:text-slate-200" title="${escapeHtml(AttI18n.t('parentEditCodeTitle'))}"><i class="fa-solid fa-pen text-xs"></i></button>
+                        <button type="button" onclick="ParentCodesAdminManager.toggleActive('${escapeHtml(code)}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 ${isActive ? 'bg-amber-50 hover:bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300'}" title="${escapeHtml(isActive ? AttI18n.t('parentDisableBtn') : AttI18n.t('parentEnableBtn'))}"><i class="fa-solid ${isActive ? 'fa-pause' : 'fa-play'} text-xs"></i></button>
+                        <button type="button" onclick="ParentCodesAdminManager.deleteCode('${escapeHtml(code)}')" class="btn btn-sm btn-icon-sm !h-8 !w-8 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300" title="${escapeHtml(AttI18n.t('deleteBtnLabel'))}"><i class="fa-solid fa-trash text-xs"></i></button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}</div>`}
+        `;
+        if (restoreId === 'parentCodesSearchInput') {
+          const nextEl = document.getElementById(restoreId);
+          if (nextEl) {
+            nextEl.focus();
+            if (restoreStart !== null) try { nextEl.setSelectionRange(restoreStart, restoreEnd ?? restoreStart); } catch {}
+          }
+        }
+      },
+    };
 
     // === CROSS_ABSENCE_ENGINE_START ===
     const CrossSubjectAbsenceEngine = {
@@ -9736,6 +11238,8 @@
 
       if (modAnalyticsBtn) modAnalyticsBtn.classList.toggle('hidden', !isAdm);
       if (modAdminBtn) modAdminBtn.classList.toggle('hidden', !isAdm);
+      const modParentCodesBtn = document.getElementById('profileParentCodesBtn');
+      if (modParentCodesBtn) modParentCodesBtn.classList.toggle('hidden', !isAdm);
       if (modSuperBackupBtn) modSuperBackupBtn.classList.toggle('hidden', !isSuper);
       if (modPendingBadge) {
         const pCount = (AccessApprovalManager.requests || []).filter(r => r.status === 'pending').length;
@@ -11655,6 +13159,63 @@
           totalLabel: 'Total',
           noDataLabel: 'Aucune donnée enregistrée.',
           justifSavedToast: 'Justificatif enregistré !',
+          cancelBtn: 'Annuler',
+          parentPortalEntryBtn: 'Espace Parents · Code d\'accès',
+          parentCodesBtn: 'Codes Parents',
+          parentPortalTitle: 'Espace Parents',
+          parentPortalSubtitle: 'Suivi des présences et justifications de vos enfants',
+          parentChangeCodeBtn: 'Changer de code',
+          parentEnterCodeHeading: 'Entrez votre code d\'accès parent',
+          parentEnterCodeHint: 'Saisissez le code unique fourni par l\'administration (4 lettres + 6 chiffres, ex. AXCV262008).',
+          parentCodeLabel: 'Code parent',
+          parentViewAttendanceBtn: 'Consulter les présences',
+          parentPrivacyNote: 'Accès strictement limité aux élèves attribués à ce code',
+          parentCodesModalTitle: 'Gestion des Codes Parents',
+          parentCodesModalSubtitle: 'Créez un code unique par famille et attribuez un ou plusieurs élèves',
+          parentSyncAllBtn: 'Tout synchroniser',
+          parentInvalidCodeFormatError: 'Format invalide : utilisez 4 lettres suivies de 6 chiffres (ex. AXCV262008).',
+          parentCodeNotFoundError: 'Code parent introuvable. Vérifiez le code saisi.',
+          parentCodeDisabledError: 'Ce code parent a été désactivé par l\'administration.',
+          parentNetworkError: 'Connexion impossible. Vérifiez votre réseau et réessayez.',
+          parentAllChildrenTab: 'Tous mes enfants',
+          parentAbsencesOnlyTab: 'Absences',
+          parentPresentTab: 'Présences',
+          parentLiveStatusLabel: 'Mise à jour en temps réel',
+          parentLastSyncLabel: 'Dernière synchro',
+          parentPresenceRateLabel: 'Présence',
+          parentNoRecordsLabel: 'Aucun enregistrement trouvé pour ce filtre.',
+          parentPresentSingle: 'Présent',
+          parentAbsentJustifiedBadge: 'Absence justifiée',
+          parentAbsentUnjustifiedBadge: 'Absence non justifiée',
+          parentMaxChildrenError: 'Limite maximale de 20 élèves atteinte pour ce code.',
+          parentSelectAtLeastOneChildError: 'Sélectionnez au moins un élève à attribuer à ce code.',
+          parentCodeSavedToast: 'Code parent enregistré et synchronisé !',
+          parentCodeEnabledToast: 'Code parent réactivé.',
+          parentCodeDisabledToast: 'Code parent désactivé.',
+          parentSyncedToast: 'Données parents synchronisées !',
+          parentConfirmDeleteCode: 'Supprimer définitivement le code parent {code} ?',
+          parentCodeDeletedToast: 'Code parent supprimé.',
+          parentCodeCopiedToast: 'Code copié !',
+          parentShareTemplate: 'Espace Parents - Suivi des Présences\nÉlève(s) : {names}\nCode d\'accès : {code}\nLien : {url}',
+          parentShareCopiedToast: 'Message de partage copié !',
+          parentShareBtn: 'Copier le message',
+          parentEditCodeTitle: 'Modifier le code parent',
+          parentNewCodeTitle: 'Nouveau code parent',
+          parentRegenerateBtn: 'Générer un autre code',
+          parentFamilyLabel: 'Nom / Famille (optionnel)',
+          parentFamilyLabelPlaceholder: 'Ex. Famille Benali',
+          parentAssignedChildrenLabel: 'Élèves attribués',
+          parentSaveCodeBtn: 'Enregistrer & synchroniser',
+          parentSearchCodesPlaceholder: 'Rechercher un code, une famille ou un élève...',
+          parentNewCodeBtn: 'Créer un code',
+          parentNoCodesYet: 'Aucun code parent créé pour le moment.',
+          parentStatusActive: 'Actif',
+          parentStatusDisabled: 'Désactivé',
+          parentCopyCodeBtn: 'Copier le code',
+          parentPrintBtn: 'Imprimer le coupon',
+          parentSyncOneBtn: 'Synchroniser ce code',
+          parentDisableBtn: 'Désactiver',
+          parentEnableBtn: 'Réactiver',
           justifInvalidFileError: 'Format invalide. Utilisez un fichier PDF ou image.',
           justifPdfTooLargeError: 'Fichier trop volumineux (max ~550 Ko pour PDF).',
           noAttendanceOnDateTitle: 'Aucun appel enregistré à cette date.',
@@ -12118,6 +13679,63 @@
           totalLabel: 'Total',
           noDataLabel: 'No data recorded.',
           justifSavedToast: 'Justification saved!',
+          cancelBtn: 'Cancel',
+          parentPortalEntryBtn: 'Parent Portal · Access Code',
+          parentCodesBtn: 'Parent Codes',
+          parentPortalTitle: 'Parent Portal',
+          parentPortalSubtitle: 'Track attendance and justification status for your children',
+          parentChangeCodeBtn: 'Change code',
+          parentEnterCodeHeading: 'Enter your parent access code',
+          parentEnterCodeHint: 'Enter the unique code issued by administration (4 letters + 6 digits, e.g. AXCV262008).',
+          parentCodeLabel: 'Parent code',
+          parentViewAttendanceBtn: 'View attendance',
+          parentPrivacyNote: 'Access is strictly limited to students assigned to this code',
+          parentCodesModalTitle: 'Parent Codes Manager',
+          parentCodesModalSubtitle: 'Generate a unique code per family and assign one or more students',
+          parentSyncAllBtn: 'Sync all',
+          parentInvalidCodeFormatError: 'Invalid format: use 4 uppercase letters followed by 6 digits (e.g. AXCV262008).',
+          parentCodeNotFoundError: 'Parent code not found. Please check the code.',
+          parentCodeDisabledError: 'This parent code has been disabled by the administration.',
+          parentNetworkError: 'Unable to connect. Check your internet connection and try again.',
+          parentAllChildrenTab: 'All my children',
+          parentAbsencesOnlyTab: 'Absences',
+          parentPresentTab: 'Present',
+          parentLiveStatusLabel: 'Real-time updates',
+          parentLastSyncLabel: 'Last sync',
+          parentPresenceRateLabel: 'Attendance',
+          parentNoRecordsLabel: 'No records found for this filter.',
+          parentPresentSingle: 'Present',
+          parentAbsentJustifiedBadge: 'Justified absence',
+          parentAbsentUnjustifiedBadge: 'Unjustified absence',
+          parentMaxChildrenError: 'Maximum limit of 20 students reached for this code.',
+          parentSelectAtLeastOneChildError: 'Select at least one student to assign to this code.',
+          parentCodeSavedToast: 'Parent code saved and synced!',
+          parentCodeEnabledToast: 'Parent code enabled.',
+          parentCodeDisabledToast: 'Parent code disabled.',
+          parentSyncedToast: 'Parent portal data synced!',
+          parentConfirmDeleteCode: 'Permanently delete parent code {code}?',
+          parentCodeDeletedToast: 'Parent code deleted.',
+          parentCodeCopiedToast: 'Code copied!',
+          parentShareTemplate: 'Parent Portal - Attendance Tracker\nStudent(s): {names}\nAccess code: {code}\nLink: {url}',
+          parentShareCopiedToast: 'Share message copied!',
+          parentShareBtn: 'Copy share message',
+          parentEditCodeTitle: 'Edit parent code',
+          parentNewCodeTitle: 'New parent code',
+          parentRegenerateBtn: 'Generate another code',
+          parentFamilyLabel: 'Parent / Family label (optional)',
+          parentFamilyLabelPlaceholder: 'e.g. Benali Family',
+          parentAssignedChildrenLabel: 'Assigned students',
+          parentSaveCodeBtn: 'Save & sync',
+          parentSearchCodesPlaceholder: 'Search code, family, or student...',
+          parentNewCodeBtn: 'Create code',
+          parentNoCodesYet: 'No parent codes created yet.',
+          parentStatusActive: 'Active',
+          parentStatusDisabled: 'Disabled',
+          parentCopyCodeBtn: 'Copy code',
+          parentPrintBtn: 'Print slip',
+          parentSyncOneBtn: 'Sync this code',
+          parentDisableBtn: 'Disable',
+          parentEnableBtn: 'Enable',
           justifInvalidFileError: 'Invalid format. Please upload a PDF or image file.',
           justifPdfTooLargeError: 'File too large (max ~550 KB for PDF).',
           noAttendanceOnDateTitle: 'No attendance recorded on this date.',
@@ -12581,6 +14199,63 @@
           totalLabel: 'المجموع',
           noDataLabel: 'لا توجد بيانات مسجلة.',
           justifSavedToast: 'تم حفظ التبرير بنجاح!',
+          cancelBtn: 'إلغاء',
+          parentPortalEntryBtn: 'فضاء الأولياء · رمز الولوج',
+          parentCodesBtn: 'رموز الأولياء',
+          parentPortalTitle: 'فضاء الأولياء',
+          parentPortalSubtitle: 'متابعة حضور وتبريرات غياب أبنائكم',
+          parentChangeCodeBtn: 'تغيير الرمز',
+          parentEnterCodeHeading: 'أدخل رمز الولوج الخاص بالولي',
+          parentEnterCodeHint: 'أدخل الرمز الفريد الممنوح من الإدارة (4 أحرف + 6 أرقام، مثال: AXCV262008).',
+          parentCodeLabel: 'رمز الولي',
+          parentViewAttendanceBtn: 'عرض الحضور والغياب',
+          parentPrivacyNote: 'الولوج مقتصر حصرياً على التلاميذ المسندين لهذا الرمز',
+          parentCodesModalTitle: 'إدارة رموز الأولياء',
+          parentCodesModalSubtitle: 'أنشئ رمزاً فريداً لكل عائلة وأسند إليه تلميذاً واحداً أو أكثر',
+          parentSyncAllBtn: 'مزامنة الكل',
+          parentInvalidCodeFormatError: 'صيغة غير صحيحة: استخدم 4 أحرف إنجليزية كبيرة متبوعة بـ 6 أرقام (مثال: AXCV262008).',
+          parentCodeNotFoundError: 'رمز الولي غير موجود. يرجى التحقق من الرمز المدخل.',
+          parentCodeDisabledError: 'تم تعطيل رمز الولي هذا من طرف الإدارة.',
+          parentNetworkError: 'تعذر الاتصال. تحقق من الشبكة وأعد المحاولة.',
+          parentAllChildrenTab: 'جميع الأبناء',
+          parentAbsencesOnlyTab: 'الغيابات',
+          parentPresentTab: 'الحضور',
+          parentLiveStatusLabel: 'تحديث فوري مباشر',
+          parentLastSyncLabel: 'آخر تحديث',
+          parentPresenceRateLabel: 'نسبة الحضور',
+          parentNoRecordsLabel: 'لا توجد سجلات لهذا التصنيف.',
+          parentPresentSingle: 'حاضر',
+          parentAbsentJustifiedBadge: 'غياب مبرر',
+          parentAbsentUnjustifiedBadge: 'غياب غير مبرر',
+          parentMaxChildrenError: 'تم بلوغ الحد الأقصى (20 تلميذاً) لهذا الرمز.',
+          parentSelectAtLeastOneChildError: 'يرجى اختيار تلميذ واحد على الأقل لإسناده لهذا الرمز.',
+          parentCodeSavedToast: 'تم حفظ رمز الولي ومزامنته بنجاح!',
+          parentCodeEnabledToast: 'تم تفعيل رمز الولي.',
+          parentCodeDisabledToast: 'تم تعطيل رمز الولي.',
+          parentSyncedToast: 'تمت مزامنة بيانات الأولياء بنجاح!',
+          parentConfirmDeleteCode: 'هل تريد حذف رمز الولي {code} نهائياً؟',
+          parentCodeDeletedToast: 'تم حذف رمز الولي.',
+          parentCodeCopiedToast: 'تم نسخ الرمز!',
+          parentShareTemplate: 'فضاء الأولياء - متابعة الحضور\nالتلميذ/التلاميذ: {names}\nرمز الولوج: {code}\nالرابط: {url}',
+          parentShareCopiedToast: 'تم نسخ رسالة المشاركة!',
+          parentShareBtn: 'نسخ رسالة المشاركة',
+          parentEditCodeTitle: 'تعديل رمز الولي',
+          parentNewCodeTitle: 'رمز ولي جديد',
+          parentRegenerateBtn: 'توليد رمز آخر',
+          parentFamilyLabel: 'الاسم / العائلة (اختياري)',
+          parentFamilyLabelPlaceholder: 'مثال: عائلة بن علي',
+          parentAssignedChildrenLabel: 'التلاميذ المسندون',
+          parentSaveCodeBtn: 'حفظ ومزامنة',
+          parentSearchCodesPlaceholder: 'ابحث عن رمز أو عائلة أو تلميذ...',
+          parentNewCodeBtn: 'إنشاء رمز',
+          parentNoCodesYet: 'لم يتم إنشاء أي رموز للأولياء بعد.',
+          parentStatusActive: 'مفعّل',
+          parentStatusDisabled: 'معطّل',
+          parentCopyCodeBtn: 'نسخ الرمز',
+          parentPrintBtn: 'طباعة البطاقة',
+          parentSyncOneBtn: 'مزامنة هذا الرمز',
+          parentDisableBtn: 'تعطيل',
+          parentEnableBtn: 'تفعيل',
           justifInvalidFileError: 'صيغة غير مدعومة. يرجى رفع ملف PDF أو صورة.',
           justifPdfTooLargeError: 'حجم الملف كبير جداً (الحد ~550 ك.ب لملفات PDF).',
           noAttendanceOnDateTitle: 'لم يتم تسجيل أي حضور في هذا التاريخ.',
