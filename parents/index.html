@@ -850,29 +850,26 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code }),
         });
-        if (resp.status === 404) {
-          const errJson = await resp.json().catch(() => ({}));
-          if (errJson && errJson.detail === 'Not found') {
-            return { fallback: true };
-          }
-          return { status: 'not_found' };
+        const json = await resp.json().catch(() => ({}));
+        if (resp.ok && json && json.ok === true) {
+          return {
+            status: 'ok',
+            source: 'Worker',
+            data: {
+              code: json.code || code,
+              label: String(json.label || ''),
+              schoolName: String(json.schoolName || ''),
+              lastSyncedAt: String(json.lastSyncedAt || ''),
+              students: parseJsonArr(json.students),
+              records: parseJsonArr(json.records),
+            },
+          };
         }
-        if (resp.status === 403) return { status: 'disabled' };
-        if (resp.status === 400) return { status: 'invalid' };
-        if (!resp.ok) return { status: 'error' };
-        const json = await resp.json();
-        return {
-          status: 'ok',
-          source: 'Worker',
-          data: {
-            code: json.code || code,
-            label: String(json.label || ''),
-            schoolName: String(json.schoolName || ''),
-            lastSyncedAt: String(json.lastSyncedAt || ''),
-            students: parseJsonArr(json.students),
-            records: parseJsonArr(json.records),
-          },
-        };
+        if (resp.status === 404 && json && json.error === 'not_found') return { status: 'not_found' };
+        if (resp.status === 403 && json && json.error === 'disabled') return { status: 'disabled' };
+        if (resp.status === 400 && json && json.error === 'invalid_format') return { status: 'invalid' };
+        // Legacy Worker without /parent/lookup returns 401 (Missing Firebase Bearer token) or 404 (Not found)
+        return { fallback: true };
       },
 
       async fetchFromFirestoreFallback(code) {
