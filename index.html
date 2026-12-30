@@ -5713,26 +5713,58 @@
 
       collectStudentCatalog(datasets = [], masterRoster = null) {
         const byChildKey = new Map();
-        const addStudent = (rawClassName, rawStudentName) => {
+        const addStudent = (rawClassName, rawStudentName, meta = {}) => {
           const className = this.clean(rawClassName);
           const studentName = this.clean(rawStudentName);
           if (!className || !studentName) return;
           const classKey = this.makeClassKey(className);
           const studentKey = this.makeStudentKey(studentName);
           const childKey = this.makeChildKey(classKey, studentKey);
+          const level = this.clean(meta.level || '');
+          const field = this.clean(meta.field || '');
+          const section = this.clean(meta.section || '');
+          const matricule = this.clean(meta.matricule || '');
+          const dob = this.clean(meta.dob || '');
           if (!byChildKey.has(childKey)) {
-            byChildKey.set(childKey, { childKey, classKey, className, studentKey, studentName });
+            byChildKey.set(childKey, {
+              childKey,
+              classKey,
+              className,
+              studentKey,
+              studentName,
+              level,
+              field,
+              section,
+              matricule,
+              dob,
+            });
+          } else {
+            const existing = byChildKey.get(childKey);
+            if (!existing.level && level) existing.level = level;
+            if (!existing.field && field) existing.field = field;
+            if (!existing.section && section) existing.section = section;
+            if (!existing.matricule && matricule) existing.matricule = matricule;
+            if (!existing.dob && dob) existing.dob = dob;
           }
         };
 
         if (masterRoster && Array.isArray(masterRoster.classes)) {
           for (const cls of masterRoster.classes) {
             if (!cls || cls.removedAt || cls.deleted) continue;
-            const cName = cls.name || [cls.level, cls.field, cls.section].filter(Boolean).join(' ');
+            const level = this.clean(cls.level || '');
+            const field = this.clean(cls.field || '');
+            const section = this.clean(cls.section || '');
+            const cName = cls.name || [level, field, section].filter(Boolean).join(' ');
             for (const st of Array.isArray(cls.students) ? cls.students : []) {
               if (!st || st.removedAt || st.deleted) continue;
               const sName = st.name || `${st.l || ''} ${st.f || ''}`;
-              addStudent(cName, sName);
+              addStudent(cName, sName, {
+                level,
+                field,
+                section,
+                matricule: st.i || st.matricule || '',
+                dob: st.d || st.dob || '',
+              });
             }
           }
         }
@@ -5746,13 +5778,63 @@
             if (!st || !st.id || !st.class_id || st.removedAt || st.deleted) continue;
             const cls = classById.get(String(st.class_id));
             if (!cls) continue;
-            addStudent(cls.name || cls.id, st.name || '');
+            addStudent(cls.name || cls.id, st.name || '', {
+              level: cls.level || '',
+              field: cls.field || '',
+              section: cls.section || '',
+              matricule: st.matricule || st.i || '',
+              dob: st.dob || st.d || '',
+            });
           }
         }
 
         return [...byChildKey.values()].sort(
           (a, b) => a.className.localeCompare(b.className) || a.studentName.localeCompare(b.studentName)
         );
+      },
+
+      filterCatalog(catalog = [], filters = {}) {
+        const level = this.clean(filters.level || '');
+        const field = this.clean(filters.field || '');
+        const section = this.clean(filters.section || '');
+        const className = this.clean(filters.className || '');
+        const q = this.clean(filters.search || '').toLowerCase();
+        return (Array.isArray(catalog) ? catalog : []).filter((s) => {
+          if (!s) return false;
+          if (level && s.level !== level) return false;
+          if (field && s.field !== field) return false;
+          if (section && s.section !== section) return false;
+          if (className && s.className !== className) return false;
+          if (q) {
+            const hay = `${s.studentName} ${s.className} ${s.level || ''} ${s.field || ''} ${s.section || ''} ${s.matricule || ''} ${s.dob || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      },
+
+      findCodesForRecovery(codes = [], query = '') {
+        const q = this.clean(query || '').toLowerCase();
+        const qCode = this.normalizeCode(query || '');
+        const list = Array.isArray(codes) ? codes : [];
+        if (!q) return list;
+        return list
+          .map((entry) => {
+            const code = String(entry?.code || entry?.id || '');
+            const label = this.clean(entry?.label || '').toLowerCase();
+            const students = this.parseJsonArray(entry?.studentsJson);
+            const studentHay = students.map((s) => `${s.studentName || ''} ${s.className || ''}`).join(' ').toLowerCase();
+            let score = 0;
+            if (qCode && code.toUpperCase() === qCode) score = 100;
+            else if (label && label === q) score = 95;
+            else if (label && label.includes(q)) score = 80;
+            else if (studentHay.includes(q)) score = 60;
+            else if (qCode && code.toUpperCase().includes(qCode)) score = 40;
+            return { entry, score };
+          })
+          .filter((item) => item.score > 0)
+          .sort((a, b) => b.score - a.score || String(a.entry?.label || '').localeCompare(String(b.entry?.label || '')))
+          .map((item) => item.entry);
       },
 
       utf8ByteLength(str) {
@@ -6341,7 +6423,12 @@
       draftActive: true,
       draftStudents: [],
       studentSearch: '',
+      levelFilter: '',
+      fieldFilter: '',
+      sectionFilter: '',
       classFilter: '',
+      catalogLimit: 200,
+      rosterRefreshedAt: 0,
 
       async open() {
         if (!FirebaseSyncManager.isAdmin) return;
@@ -6355,34 +6442,68 @@
         document.getElementById('parentCodesAdminModal')?.classList.add('hidden');
       },
 
+      resetCatalogFilters() {
+        this.levelFilter = '';
+        this.fieldFilter = '';
+        this.sectionFilter = '';
+        this.classFilter = '';
+        this.studentSearch = '';
+        this.catalogLimit = 200;
+        this.render();
+      },
+
+      showAllCatalog() {
+        this.catalogLimit = 10000;
+        this.render();
+      },
+
       async ensureAdminContext(forceRefresh = false) {
         const datasets = await SchoolAnalyticsManager.ensureAdminDatasets(forceRefresh);
+        let remoteRoster = null;
         if (FirebaseSyncManager.firestore && navigator.onLine) {
-          const justifSnap = await withTimeout(
-            FirebaseSyncManager.firestore.collection('absence_justifications').get(),
-            8000,
-            '__TIMEOUT__'
-          );
+          const needRoster = forceRefresh || !this.rosterRefreshedAt || (Date.now() - this.rosterRefreshedAt > 60000);
+          const tasks = [
+            withTimeout(FirebaseSyncManager.firestore.collection('absence_justifications').get(), 8000, '__TIMEOUT__'),
+          ];
+          if (needRoster) {
+            tasks.push(withTimeout(FirebaseSyncManager.firestore.collection('school_roster').doc('current').get(), 8000, '__TIMEOUT__'));
+          }
+          const [justifSnap, rosterSnap] = await Promise.all(tasks);
           if (justifSnap !== '__TIMEOUT__' && justifSnap?.forEach) {
             const nextMap = new Map();
             justifSnap.forEach((doc) => nextMap.set(doc.id, doc.data()));
             AdminAttendanceManager.justificationsMap = nextMap;
           }
-        }
-        let masterRoster = null;
-        try {
-          if (typeof MasterRosterManager !== 'undefined') {
-            masterRoster = MasterRosterManager.getRoster();
+          if (rosterSnap && rosterSnap !== '__TIMEOUT__' && rosterSnap.exists && rosterSnap.data()?.payloadJson) {
+            try {
+              const rawDoc = rosterSnap.data();
+              if (typeof MasterRosterManager !== 'undefined' && typeof MasterRosterManager.applyRemoteDoc === 'function') {
+                MasterRosterManager.applyRemoteDoc(rawDoc, { initialLoad: false });
+              }
+              remoteRoster = JSON.parse(rawDoc.payloadJson);
+              this.rosterRefreshedAt = Date.now();
+            } catch {}
           }
-        } catch {}
+        }
+        let masterRoster = remoteRoster;
+        if (!masterRoster || !Array.isArray(masterRoster.classes) || masterRoster.classes.length === 0) {
+          try {
+            if (typeof MasterRosterManager !== 'undefined') {
+              masterRoster = MasterRosterManager.getRoster();
+            }
+          } catch {}
+        }
+        if ((!masterRoster || !Array.isArray(masterRoster.classes) || masterRoster.classes.length === 0) && typeof DEFAULT_MASTER_ROSTER_SEED !== 'undefined') {
+          masterRoster = DEFAULT_MASTER_ROSTER_SEED;
+        }
         this.catalog = ParentPortalEngine.collectStudentCatalog(datasets, masterRoster);
         return {
           datasets,
           justificationsMap: AdminAttendanceManager.justificationsMap || new Map(),
           schoolName: String(
             (typeof AppSettingsManager !== 'undefined' && AppSettingsManager.settings?.appName?.trim()) ||
-            db.cache.schoolName ||
             masterRoster?.schoolName ||
+            db.cache.schoolName ||
             ''
           ).slice(0, 200),
         };
@@ -6418,7 +6539,11 @@
         this.draftActive = true;
         this.draftStudents = [];
         this.studentSearch = '';
+        this.levelFilter = '';
+        this.fieldFilter = '';
+        this.sectionFilter = '';
         this.classFilter = '';
+        this.catalogLimit = 200;
         this.render();
       },
 
@@ -6434,7 +6559,11 @@
           ParentPortalEngine.parseJsonArray(entry.studentsJson)
         );
         this.studentSearch = '';
+        this.levelFilter = '';
+        this.fieldFilter = '';
+        this.sectionFilter = '';
         this.classFilter = '';
+        this.catalogLimit = 200;
         this.render();
       },
 
@@ -6599,6 +6728,12 @@
           showToast(AttI18n.t('parentInvalidCodeFormatError'), 'error');
           return;
         }
+        const parentName = ParentPortalEngine.clean(this.draftLabel);
+        if (!parentName) {
+          showToast(AttI18n.t('parentNameRequiredError'), 'error');
+          document.getElementById('parentDraftLabelInput')?.focus();
+          return;
+        }
         if (this.draftStudents.length === 0) {
           showToast(AttI18n.t('parentSelectAtLeastOneChildError'), 'error');
           return;
@@ -6609,7 +6744,7 @@
           const ctx = await this.ensureAdminContext(false);
           const payload = this.buildFirestorePayload({
             code,
-            label: this.draftLabel,
+            label: parentName,
             active: this.draftActive,
             students: this.draftStudents,
             ...ctx,
@@ -6832,14 +6967,25 @@
         }
 
         if (this.mode === 'form') {
-          const classes = [...new Set(this.catalog.map((s) => s.className))].sort((a, b) => a.localeCompare(b));
-          const q = this.studentSearch.trim().toLowerCase();
+          const allLevels = [...new Set(this.catalog.map((s) => s.level).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+          const levelFiltered = this.levelFilter ? this.catalog.filter((s) => s.level === this.levelFilter) : this.catalog;
+          const allFields = [...new Set(levelFiltered.map((s) => s.field).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+          const fieldFiltered = this.fieldFilter ? levelFiltered.filter((s) => s.field === this.fieldFilter) : levelFiltered;
+          const allSections = [...new Set(fieldFiltered.map((s) => s.section).filter(Boolean))].sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+          const sectionFiltered = this.sectionFilter ? fieldFiltered.filter((s) => s.section === this.sectionFilter) : fieldFiltered;
+          const allClasses = [...new Set(sectionFiltered.map((s) => s.className).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
           const selectedKeys = new Set(this.draftStudents.map((s) => ParentPortalEngine.makeChildKey(s.classKey, s.studentKey)));
-          const filteredCatalog = this.catalog.filter((s) => {
-            if (this.classFilter && s.className !== this.classFilter) return false;
-            if (q && !`${s.studentName} ${s.className}`.toLowerCase().includes(q)) return false;
-            return true;
-          }).slice(0, 120);
+          const allMatched = ParentPortalEngine.filterCatalog(this.catalog, {
+            level: this.levelFilter,
+            field: this.fieldFilter,
+            section: this.sectionFilter,
+            className: this.classFilter,
+            search: this.studentSearch,
+          });
+          const filteredCatalog = allMatched.slice(0, this.catalogLimit);
+          const hasMore = allMatched.length > filteredCatalog.length;
+          const hasFilters = Boolean(this.levelFilter || this.fieldFilter || this.sectionFilter || this.classFilter || this.studentSearch.trim());
 
           body.innerHTML = `
             <div class="space-y-3">
@@ -6857,14 +7003,16 @@
                   </div>
                 </div>
                 <div class="space-y-1">
-                  <label for="parentDraftLabelInput" class="block text-[10px] font-bold text-slate-500 uppercase tracking-wide">${escapeHtml(AttI18n.t('parentFamilyLabel'))}</label>
-                  <input type="text" id="parentDraftLabelInput" maxlength="120" value="${escapeHtml(this.draftLabel)}" oninput="ParentCodesAdminManager.draftLabel = this.value" placeholder="${escapeHtml(AttI18n.t('parentFamilyLabelPlaceholder'))}" class="input-field !h-10 w-full text-xs font-semibold bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                  <label for="parentDraftLabelInput" class="block text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wide">${escapeHtml(AttI18n.t('parentFamilyLabel'))} <span class="text-rose-600">*</span></label>
+                  <input type="text" id="parentDraftLabelInput" required maxlength="120" value="${escapeHtml(this.draftLabel)}" oninput="ParentCodesAdminManager.draftLabel = this.value" placeholder="${escapeHtml(AttI18n.t('parentFamilyLabelPlaceholder'))}" class="input-field !h-10 w-full text-xs font-bold bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 focus:border-teal-500" dir="auto">
+                  <p class="text-[10px] text-slate-500 dark:text-slate-400">${escapeHtml(AttI18n.t('parentNameRecoveryHint'))}</p>
                 </div>
               </div>
 
               <div class="space-y-1.5">
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2">
                   <span class="text-[11px] font-extrabold text-slate-700 dark:text-slate-200">${escapeHtml(AttI18n.t('parentAssignedChildrenLabel'))} (${this.draftStudents.length}/${ParentPortalEngine.MAX_CHILDREN_PER_CODE})</span>
+                  ${this.draftStudents.length > 0 ? `<button type="button" onclick="ParentCodesAdminManager.draftStudents = []; ParentCodesAdminManager.render();" class="text-[10px] font-bold text-rose-600 hover:underline cursor-pointer">${escapeHtml(AttI18n.t('parentClearSelectionBtn'))}</button>` : ''}
                 </div>
                 ${this.draftStudents.length === 0
                   ? `<div class="p-3 rounded-lg bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200/70 dark:border-amber-800/60 text-[11px] text-amber-800 dark:text-amber-300 font-semibold">${escapeHtml(AttI18n.t('parentSelectAtLeastOneChildError'))}</div>`
@@ -6875,21 +7023,40 @@
               </div>
 
               <div class="space-y-2 p-3 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <select onchange="ParentCodesAdminManager.classFilter = this.value; ParentCodesAdminManager.render();" class="input-field !h-9 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
-                    <option value="">${escapeHtml(AttI18n.t('allClassesOpt'))}</option>
-                    ${classes.map((c) => `<option value="${escapeHtml(c)}" ${this.classFilter === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
-                  </select>
-                  <input id="parentCatalogSearchInput" type="search" value="${escapeHtml(this.studentSearch)}" oninput="ParentCodesAdminManager.studentSearch = this.value; ParentCodesAdminManager.render();" placeholder="${escapeHtml(AttI18n.t('searchStudentPlaceholder'))}" class="input-field !h-9 text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-bold text-slate-500 dark:text-slate-400">
+                  <span class="num-tabular"><i class="fa-solid fa-school mr-1 text-teal-600"></i>${escapeHtml(AttI18n.t('parentSchoolStudentsCount', { shown: filteredCatalog.length, matched: allMatched.length, total: this.catalog.length }))}</span>
+                  ${hasFilters ? `<button type="button" onclick="ParentCodesAdminManager.resetCatalogFilters()" class="text-teal-700 dark:text-teal-300 hover:underline cursor-pointer">${escapeHtml(AttI18n.t('parentResetFiltersBtn'))}</button>` : ''}
                 </div>
-                <div class="max-h-52 overflow-y-auto space-y-1 pr-1">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  <select onchange="ParentCodesAdminManager.levelFilter = this.value; ParentCodesAdminManager.fieldFilter = ''; ParentCodesAdminManager.sectionFilter = ''; ParentCodesAdminManager.classFilter = ''; ParentCodesAdminManager.catalogLimit = 200; ParentCodesAdminManager.render();" class="input-field !h-9 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                    <option value="">${escapeHtml(AttI18n.t('parentAllLevelsOpt'))}</option>
+                    ${allLevels.map((v) => `<option value="${escapeHtml(v)}" ${this.levelFilter === v ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('')}
+                  </select>
+                  <select onchange="ParentCodesAdminManager.fieldFilter = this.value; ParentCodesAdminManager.sectionFilter = ''; ParentCodesAdminManager.classFilter = ''; ParentCodesAdminManager.catalogLimit = 200; ParentCodesAdminManager.render();" class="input-field !h-9 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                    <option value="">${escapeHtml(AttI18n.t('parentAllStreamsOpt'))}</option>
+                    ${allFields.map((v) => `<option value="${escapeHtml(v)}" ${this.fieldFilter === v ? 'selected' : ''}>${escapeHtml(v)}</option>`).join('')}
+                  </select>
+                  <select onchange="ParentCodesAdminManager.sectionFilter = this.value; ParentCodesAdminManager.classFilter = ''; ParentCodesAdminManager.catalogLimit = 200; ParentCodesAdminManager.render();" class="input-field !h-9 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                    <option value="">${escapeHtml(AttI18n.t('parentAllSectionsOpt'))}</option>
+                    ${allSections.map((v) => `<option value="${escapeHtml(v)}" ${this.sectionFilter === v ? 'selected' : ''}>${escapeHtml(AttI18n.t('parentSectionPrefix'))} ${escapeHtml(v)}</option>`).join('')}
+                  </select>
+                  <select onchange="ParentCodesAdminManager.classFilter = this.value; ParentCodesAdminManager.catalogLimit = 200; ParentCodesAdminManager.render();" class="input-field !h-9 text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                    <option value="">${escapeHtml(AttI18n.t('allClassesOpt'))}</option>
+                    ${allClasses.map((c) => `<option value="${escapeHtml(c)}" ${this.classFilter === c ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                  </select>
+                </div>
+                <input id="parentCatalogSearchInput" type="search" value="${escapeHtml(this.studentSearch)}" oninput="ParentCodesAdminManager.studentSearch = this.value; ParentCodesAdminManager.catalogLimit = 200; ParentCodesAdminManager.render();" placeholder="${escapeHtml(AttI18n.t('parentSearchStudentFullPlaceholder'))}" class="input-field !h-9 w-full text-xs bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700" dir="auto">
+                <div class="max-h-60 overflow-y-auto space-y-1 pr-1">
                   ${filteredCatalog.length === 0
                     ? `<p class="text-center text-slate-400 py-4 text-[11px]">${escapeHtml(AttI18n.t('noDataLabel'))}</p>`
                     : filteredCatalog.map((s) => {
                         const checked = selectedKeys.has(s.childKey);
                         return `
                           <button type="button" onclick="ParentCodesAdminManager.toggleDraftStudent('${escapeHtml(s.childKey)}')" class="w-full px-2.5 py-2 rounded-lg text-start flex items-center justify-between gap-2 transition cursor-pointer ${checked ? 'bg-teal-600 text-white shadow-xs' : 'bg-white dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-200/70 dark:border-slate-700'}">
-                            <span class="font-bold text-xs truncate" dir="auto">${escapeHtml(s.studentName)}</span>
+                            <div class="min-w-0 flex flex-wrap items-center gap-1.5">
+                              <span class="font-bold text-xs truncate" dir="auto">${escapeHtml(s.studentName)}</span>
+                              ${s.dob ? `<span class="text-[10px] num-tabular ${checked ? 'text-white/80' : 'text-slate-400'}">${escapeHtml(s.dob)}</span>` : ''}
+                            </div>
                             <span class="flex items-center gap-1.5 shrink-0">
                               <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${checked ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'}" dir="auto">${escapeHtml(s.className)}</span>
                               <i class="fa-solid ${checked ? 'fa-square-check' : 'fa-regular fa-square'} text-xs"></i>
@@ -6897,6 +7064,7 @@
                           </button>
                         `;
                       }).join('')}
+                  ${hasMore ? `<button type="button" onclick="ParentCodesAdminManager.showAllCatalog()" class="w-full py-2 mt-1 rounded-lg bg-slate-200/80 hover:bg-slate-300/80 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] font-bold cursor-pointer">${escapeHtml(AttI18n.t('parentShowAllStudentsBtn', { count: allMatched.length }))}</button>` : ''}
                 </div>
               </div>
 
@@ -6919,17 +7087,16 @@
           return;
         }
 
-        const q = this.searchQuery.trim().toLowerCase();
-        const filteredCodes = this.codes.filter((entry) => {
-          if (!q) return true;
-          const students = ParentPortalEngine.parseJsonArray(entry.studentsJson);
-          const hay = `${entry.code || entry.id} ${entry.label || ''} ${students.map((s) => `${s.studentName} ${s.className}`).join(' ')}`.toLowerCase();
-          return hay.includes(q);
-        });
+        const filteredCodes = ParentPortalEngine.findCodesForRecovery(this.codes, this.searchQuery);
 
         body.innerHTML = `
+          <div class="p-2.5 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 border border-teal-200/70 dark:border-teal-800/60 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span class="font-bold text-teal-800 dark:text-teal-200"><i class="fa-solid fa-magnifying-glass mr-1"></i>${escapeHtml(AttI18n.t('parentLostCodeBanner'))}</span>
+            <span class="text-teal-700/80 dark:text-teal-300/80 font-bold num-tabular">${this.codes.length} ${escapeHtml(AttI18n.t('parentCodesCountShort'))} · ${this.catalog.length} ${escapeHtml(AttI18n.t('parentStudentsLoadedShort'))}</span>
+          </div>
+
           <div class="flex flex-wrap items-center gap-2">
-            <input id="parentCodesSearchInput" type="search" value="${escapeHtml(this.searchQuery)}" oninput="ParentCodesAdminManager.searchQuery = this.value; ParentCodesAdminManager.render();" placeholder="${escapeHtml(AttI18n.t('parentSearchCodesPlaceholder'))}" class="input-field !h-9 flex-1 min-w-[180px] text-xs" dir="auto">
+            <input id="parentCodesSearchInput" type="search" value="${escapeHtml(this.searchQuery)}" oninput="ParentCodesAdminManager.searchQuery = this.value; ParentCodesAdminManager.render();" placeholder="${escapeHtml(AttI18n.t('parentSearchCodesPlaceholder'))}" class="input-field !h-9 flex-1 min-w-[200px] text-xs font-semibold" dir="auto">
             <button type="button" onclick="ParentCodesAdminManager.startCreate()" class="btn btn-sm !h-9 px-3 bg-teal-600 hover:bg-teal-700 text-white font-extrabold shrink-0">
               <i class="fa-solid fa-plus text-[11px]"></i>
               <span>${escapeHtml(AttI18n.t('parentNewCodeBtn'))}</span>
@@ -6939,7 +7106,7 @@
           ${filteredCodes.length === 0
             ? `<div class="py-10 text-center space-y-2 text-slate-400">
                 <i class="fa-solid fa-people-roof text-2xl block"></i>
-                <p class="font-bold text-xs">${escapeHtml(AttI18n.t('parentNoCodesYet'))}</p>
+                <p class="font-bold text-xs">${escapeHtml(this.searchQuery.trim() ? AttI18n.t('parentNoRecoveryMatch') : AttI18n.t('parentNoCodesYet'))}</p>
               </div>`
             : `<div class="space-y-2.5">${filteredCodes.map((entry) => {
                 const code = String(entry.code || entry.id);
@@ -6950,11 +7117,13 @@
                 return `
                   <div class="p-3.5 rounded-xl border ${isActive ? 'border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0f172a]' : 'border-slate-200/70 dark:border-slate-800/70 bg-slate-50/70 dark:bg-slate-900/40 opacity-80'} space-y-2.5">
                     <div class="flex flex-wrap items-start justify-between gap-2">
-                      <div class="min-w-0 space-y-1">
+                      <div class="min-w-0 space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-extrabold text-sm text-slate-900 dark:text-white" dir="auto"><i class="fa-solid fa-user text-teal-600 text-xs mr-1.5"></i>${escapeHtml(entry.label || AttI18n.t('parentUnnamedLabel'))}</span>
+                          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'}">${escapeHtml(isActive ? AttI18n.t('parentStatusActive') : AttI18n.t('parentStatusDisabled'))}</span>
+                        </div>
                         <div class="flex flex-wrap items-center gap-2">
                           <span class="font-mono text-sm font-black tracking-[0.14em] px-2.5 py-1 rounded-lg bg-teal-50 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/70 select-all">${escapeHtml(code)}</span>
-                          <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isActive ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300' : 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300'}">${escapeHtml(isActive ? AttI18n.t('parentStatusActive') : AttI18n.t('parentStatusDisabled'))}</span>
-                          ${entry.label ? `<span class="font-extrabold text-xs text-slate-900 dark:text-white" dir="auto">${escapeHtml(entry.label)}</span>` : ''}
                         </div>
                         <div class="flex flex-wrap gap-1">
                           ${students.map((s) => `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[10px] font-bold" dir="auto">${escapeHtml(s.studentName)} <span class="opacity-65">· ${escapeHtml(s.className)}</span></span>`).join('')}
@@ -13202,11 +13371,27 @@
           parentEditCodeTitle: 'Modifier le code parent',
           parentNewCodeTitle: 'Nouveau code parent',
           parentRegenerateBtn: 'Générer un autre code',
-          parentFamilyLabel: 'Nom / Famille (optionnel)',
-          parentFamilyLabelPlaceholder: 'Ex. Famille Benali',
+          parentFamilyLabel: 'Nom complet du parent / tuteur',
+          parentFamilyLabelPlaceholder: 'Ex. Benali Mohamed',
+          parentNameRequiredError: 'Veuillez saisir le nom complet du parent afin de pouvoir retrouver son code en cas de perte.',
+          parentNameRecoveryHint: 'Obligatoire — permet de retrouver le code si le parent le perd.',
+          parentClearSelectionBtn: 'Tout désélectionner',
+          parentSchoolStudentsCount: '{shown} affiché(s) · {matched} correspondant(s) / {total} élèves de l\'établissement',
+          parentResetFiltersBtn: 'Réinitialiser filtres',
+          parentAllLevelsOpt: 'Tous les niveaux',
+          parentAllStreamsOpt: 'Toutes les filières',
+          parentAllSectionsOpt: 'Toutes les sections',
+          parentSectionPrefix: 'Section',
+          parentSearchStudentFullPlaceholder: 'Rechercher par nom, matricule ou date de naissance...',
+          parentShowAllStudentsBtn: 'Afficher les {count} élèves correspondants',
+          parentLostCodeBanner: 'Code perdu ? Recherchez le nom du parent ou de l\'élève pour le retrouver immédiatement.',
+          parentCodesCountShort: 'code(s)',
+          parentStudentsLoadedShort: 'élèves',
+          parentNoRecoveryMatch: 'Aucun code parent trouvé pour cette recherche.',
+          parentUnnamedLabel: 'Parent sans nom',
           parentAssignedChildrenLabel: 'Élèves attribués',
           parentSaveCodeBtn: 'Enregistrer & synchroniser',
-          parentSearchCodesPlaceholder: 'Rechercher un code, une famille ou un élève...',
+          parentSearchCodesPlaceholder: 'Retrouver par nom du parent, élève ou code...',
           parentNewCodeBtn: 'Créer un code',
           parentNoCodesYet: 'Aucun code parent créé pour le moment.',
           parentStatusActive: 'Actif',
@@ -13722,11 +13907,27 @@
           parentEditCodeTitle: 'Edit parent code',
           parentNewCodeTitle: 'New parent code',
           parentRegenerateBtn: 'Generate another code',
-          parentFamilyLabel: 'Parent / Family label (optional)',
-          parentFamilyLabelPlaceholder: 'e.g. Benali Family',
+          parentFamilyLabel: 'Parent / Guardian full name',
+          parentFamilyLabelPlaceholder: 'e.g. Mohamed Benali',
+          parentNameRequiredError: 'Please enter the parent\'s full name so you can recover the code if it is lost.',
+          parentNameRecoveryHint: 'Required — used to recover the code if the parent loses it.',
+          parentClearSelectionBtn: 'Clear selection',
+          parentSchoolStudentsCount: '{shown} shown · {matched} matching / {total} school students',
+          parentResetFiltersBtn: 'Reset filters',
+          parentAllLevelsOpt: 'All levels',
+          parentAllStreamsOpt: 'All streams',
+          parentAllSectionsOpt: 'All sections',
+          parentSectionPrefix: 'Section',
+          parentSearchStudentFullPlaceholder: 'Search by name, ID, or date of birth...',
+          parentShowAllStudentsBtn: 'Show all {count} matching students',
+          parentLostCodeBanner: 'Lost code? Search the parent name or student name to retrieve it immediately.',
+          parentCodesCountShort: 'code(s)',
+          parentStudentsLoadedShort: 'students',
+          parentNoRecoveryMatch: 'No parent code matched your search.',
+          parentUnnamedLabel: 'Unnamed parent',
           parentAssignedChildrenLabel: 'Assigned students',
           parentSaveCodeBtn: 'Save & sync',
-          parentSearchCodesPlaceholder: 'Search code, family, or student...',
+          parentSearchCodesPlaceholder: 'Find by parent name, student, or code...',
           parentNewCodeBtn: 'Create code',
           parentNoCodesYet: 'No parent codes created yet.',
           parentStatusActive: 'Active',
@@ -14242,11 +14443,27 @@
           parentEditCodeTitle: 'تعديل رمز الولي',
           parentNewCodeTitle: 'رمز ولي جديد',
           parentRegenerateBtn: 'توليد رمز آخر',
-          parentFamilyLabel: 'الاسم / العائلة (اختياري)',
-          parentFamilyLabelPlaceholder: 'مثال: عائلة بن علي',
+          parentFamilyLabel: 'الاسم الكامل للولي / الأب',
+          parentFamilyLabelPlaceholder: 'مثال: بن علي محمد',
+          parentNameRequiredError: 'يرجى إدخال الاسم الكامل للولي حتى تتمكن من استرجاع رمزه في حال ضياعه.',
+          parentNameRecoveryHint: 'إجباري — يُستعمل لاسترجاع الرمز في حال نسيانه أو ضياعه.',
+          parentClearSelectionBtn: 'إلغاء التحديد',
+          parentSchoolStudentsCount: 'عرض {shown} · {matched} مطابق / {total} تلميذ في المؤسسة',
+          parentResetFiltersBtn: 'إعادة ضبط الفلاتر',
+          parentAllLevelsOpt: 'كل المستويات',
+          parentAllStreamsOpt: 'كل الشعب',
+          parentAllSectionsOpt: 'كل الأقسام',
+          parentSectionPrefix: 'القسم',
+          parentSearchStudentFullPlaceholder: 'ابحث بالاسم، رقم التعريف، أو تاريخ الميلاد...',
+          parentShowAllStudentsBtn: 'عرض جميع التلاميذ المطابقين ({count})',
+          parentLostCodeBanner: 'هل أضاع الولي الرمز؟ ابحث باسم الولي أو التلميذ لاسترجاعه فوراً.',
+          parentCodesCountShort: 'رمز',
+          parentStudentsLoadedShort: 'تلميذ',
+          parentNoRecoveryMatch: 'لا يوجد أي رمز ولي مطابق لبحثك.',
+          parentUnnamedLabel: 'ولي بدون اسم',
           parentAssignedChildrenLabel: 'التلاميذ المسندون',
           parentSaveCodeBtn: 'حفظ ومزامنة',
-          parentSearchCodesPlaceholder: 'ابحث عن رمز أو عائلة أو تلميذ...',
+          parentSearchCodesPlaceholder: 'استرجع الرمز بالبحث عن اسم الولي أو التلميذ أو الرمز...',
           parentNewCodeBtn: 'إنشاء رمز',
           parentNoCodesYet: 'لم يتم إنشاء أي رموز للأولياء بعد.',
           parentStatusActive: 'مفعّل',
