@@ -522,6 +522,7 @@
       margin: 0;
     }
     .ppt-auth-gate .creator strong { font-family: "Inter", system-ui, sans-serif; color: var(--ag-ink); font-weight: 600; }
+    html[lang="ar"] .ppt-auth-gate .creator strong { font-family: "Thmanyah Arabic", "Thmanyah Sans", system-ui, sans-serif; }
     .ppt-auth-gate .copyright { font-size: 11.5px; margin: 0; font-variant-numeric: tabular-nums; }
     .ppt-auth-gate .domain-pill {
       position: relative;
@@ -927,7 +928,8 @@
             <div class="footer-credit">
               <p class="creator">
                 <span>{{ uiLang === 'ar' ? 'تطوير' : uiLang === 'en' ? 'Developed by' : 'Développé par' }}</span>
-                <strong><bdi dir="ltr"> Younes Ouffa</bdi></strong>
+                <strong v-if="uiLang === 'ar'">يونس أوفة</strong>
+                <strong v-else><bdi dir="ltr">Younes Ouffa</bdi></strong>
               </p>
               <p class="copyright">{{ uiLang === 'ar' ? '© 2026 جميع الحقوق محفوظة' : uiLang === 'en' ? '© 2026 All rights reserved' : '© 2026 Tous droits réservés' }}</p>
             </div>
@@ -4407,7 +4409,7 @@
           pwaInstalledBadge: 'مثبّت',
           pwaInstalledToast: 'تم تثبيت التطبيق بنجاح!',
           pwaManualHint: 'في Google Chrome، اضغط على أيقونة التثبيت في شريط العنوان أو القائمة ⋮ > تثبيت التطبيق.',
-          developedByText: 'تطوير يونس عوفة',
+          developedByText: 'تطوير يونس أوفة',
           rightsReservedText: '© {year} جميع الحقوق محفوظة',
           gdriveConnectedMsg: 'تم ربط Google Drive · مجلد «Program Progress Tracker» جاهز.',
           gdriveNotConnectedMsg: 'Google Drive غير مربوط في هذه الجلسة.',
