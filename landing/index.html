@@ -32,8 +32,8 @@
   --section:clamp(4.5rem,8vw,7.5rem);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:6.5rem;scrollbar-color:#7c9a89 var(--paper);scrollbar-width:thin}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 var(--sans);-webkit-font-smoothing:antialiased;caret-color:var(--green)}
+html{scroll-behavior:smooth;scroll-padding-top:6.5rem;scrollbar-color:#7c9a89 var(--paper);scrollbar-width:thin;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1rem/1.6 var(--sans);-webkit-font-smoothing:antialiased;caret-color:var(--green);overflow-x:clip}
 ::selection{background:#e8c98c;color:var(--deep)}
 ::-webkit-scrollbar{width:10px}
 ::-webkit-scrollbar-track{background:var(--paper)}
@@ -272,6 +272,10 @@ svg{display:block;flex:none}
 .portal.admin .portal-symbol{color:#89602c}
 .portal.admin p{color:#5d5e50}
 .portal.admin .btn{border-color:#a9b5a5}
+.portal.program .portal-surface{background:#ecf1f1}
+.portal.program .portal-symbol{color:#2c5b63}
+.portal.program p{color:#415b5e}
+.portal.program .btn{border-color:#9fb4b4}
 .portal.parents .portal-surface{background:var(--forest);color:#fffdf5}
 .portal.parents .portal-symbol{color:#e9c585}
 .portal.parents p{color:#d8e6db}
@@ -281,6 +285,7 @@ svg{display:block;flex:none}
   .portal:hover .portal-surface{transform:translateY(-3px)}
   .portal:hover .btn{background:#22604b}
   .portal.admin:hover .btn{background:#e5ebdf;border-color:#789788}
+  .portal.program:hover .btn{background:#dde8e8;border-color:#6e9399}
   .portal.parents:hover .btn{background:#f4d69f}
   .portal:active .portal-surface{transform:scale(.985)}
 }
@@ -289,10 +294,10 @@ svg{display:block;flex:none}
   .portal.parents .portal-surface{padding-block:2rem}
 }
 @media(min-width:720px){
-  .portal-list{grid-template-columns:1fr 1fr 1.08fr;gap:clamp(.85rem,1.7vw,1.5rem)}
-  .portal-surface{padding:clamp(1.2rem,2.5vw,2.15rem)}
-  .portal h3{font-size:clamp(1.5rem,2.6vw,2.1rem)}
-  .portal .btn{font-size:.88rem;padding-inline:.9rem;gap:.4rem}
+  .portal-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,2vw,1.5rem)}
+  .portal-surface{padding:clamp(1.35rem,2.5vw,2.15rem)}
+  .portal h3{font-size:clamp(1.5rem,2.4vw,2rem)}
+  .portal .btn{font-size:.9rem;padding-inline:1.05rem;gap:.4rem}
 }
 @media(min-width:1050px){
   .portal .btn{font-size:.95rem;padding-inline:1.2rem}
@@ -594,7 +599,15 @@ svg{display:block;flex:none}
             <span class="btn btn-outline">Espace Administration<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
           </div>
         </a>
-        <a class="portal parents" href="https://elmoussalaha.com/parents" aria-label="Accéder à l’espace Parents" style="--wait:120ms">
+        <a class="portal program" href="https://ripaire.github.io/ppt/" aria-label="Accéder au suivi du programme" style="--wait:120ms">
+          <div class="portal-surface">
+            <svg class="icon portal-symbol" aria-hidden="true"><use href="#i-book"/></svg>
+            <h3>Suivi du programme</h3>
+            <p>Planifiez vos séances, suivez l’avancement des chapitres et gérez la progression de chaque classe.</p>
+            <span class="btn btn-outline">Ouvrir le suivi<svg class="icon arrow" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </a>
+        <a class="portal parents" href="https://elmoussalaha.com/parents" aria-label="Accéder à l’espace Parents" style="--wait:180ms">
           <div class="portal-surface">
             <svg class="portal-pattern" aria-hidden="true"><use href="#rosette"/></svg>
             <svg class="icon portal-symbol" aria-hidden="true"><use href="#i-family"/></svg>
@@ -761,6 +774,7 @@ svg{display:block;flex:none}
       <nav class="footer-links" aria-label="Accès aux portails">
         <a href="https://elmoussalaha.com/presence">Enseignants</a>
         <a href="https://elmoussalaha.com/presence">Administration</a>
+        <a href="https://ripaire.github.io/ppt/">Programme</a>
         <a href="https://elmoussalaha.com/parents">Parents</a>
       </nav>
     </div>
