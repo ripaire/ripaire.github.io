@@ -645,15 +645,294 @@
       .ppt-auth-gate * { transition: none !important; animation: none !important; }
       .ppt-auth-gate *:active { transform: none !important; }
     }
+    /* ==================== PPT DASHBOARD (Unified Warm-Stone & Emerald) ==================== */
+    .ppt-dash {
+      --d-bg: #F3F1EC;
+      --d-surface: #FFFFFF;
+      --d-inset: #ECE9E1;
+      --d-border: #E2DFD6;
+      --d-border-soft: #ECE9E1;
+      --d-ink: #171D19;
+      --d-secondary: #556058;
+      --d-muted: #647067;
+      --d-primary: #0E6245;
+      --d-primary-hover: #0B4F38;
+      --d-primary-soft: #E6F1EC;
+      --d-primary-border: #BDD8CC;
+      --d-on-primary: #FFFFFF;
+      --d-amber: #9A6314;
+      --d-amber-soft: #FDF6E7;
+      --d-amber-border: #EBD8AC;
+      --d-danger: #B42318;
+      --d-danger-soft: #FCEEEB;
+      --d-shadow: 0 1px 2px rgba(23, 29, 25, 0.04), 0 6px 20px rgba(23, 29, 25, 0.04);
+      --d-ease: cubic-bezier(0.23, 1, 0.32, 1);
+      background: var(--d-bg);
+      color: var(--d-ink);
+      font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    html.dark .ppt-dash {
+      --d-bg: #0D120F;
+      --d-surface: #151C18;
+      --d-inset: #1C2520;
+      --d-border: #27312B;
+      --d-border-soft: #1F2822;
+      --d-ink: #F2F4EF;
+      --d-secondary: #A6B2A9;
+      --d-muted: #8E9C92;
+      --d-primary: #68D39E;
+      --d-primary-hover: #7FDEB0;
+      --d-primary-soft: #182A22;
+      --d-primary-border: #294A3B;
+      --d-on-primary: #0D120F;
+      --d-amber: #E8B86D;
+      --d-amber-soft: #2B2314;
+      --d-amber-border: #4D3D1F;
+      --d-danger: #F48C82;
+      --d-danger-soft: #2D1816;
+      --d-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    html[lang="ar"] .ppt-dash,
+    .ppt-dash.font-ar {
+      font-family: "Thmanyah Arabic", "Thmanyah Sans", system-ui, sans-serif;
+      letter-spacing: 0;
+    }
+    html[lang="ar"] .ppt-dash h1,
+    html[lang="ar"] .ppt-dash h2,
+    html[lang="ar"] .ppt-dash h3 {
+      font-family: "Thmanyah Arabic Display", "Thmanyah Arabic", system-ui, sans-serif;
+      line-height: 1.4;
+      letter-spacing: 0;
+    }
+    .ppt-dash-body {
+      background: #F3F1EC;
+      color: #171D19;
+    }
+    html.dark .ppt-dash-body {
+      background: #0D120F;
+      color: #F2F4EF;
+    }
+    .ppt-dash .d-surface {
+      background: var(--d-surface);
+      border: 1px solid var(--d-border);
+      border-radius: 16px;
+    }
+    .ppt-dash .d-topbar {
+      background: var(--d-surface);
+      border-bottom: 1px solid var(--d-border);
+    }
+    .ppt-dash .d-classbar {
+      background: var(--d-bg);
+      border-bottom: 1px solid var(--d-border);
+    }
+    .ppt-dash .d-linked-bar {
+      background: var(--d-primary-soft);
+      border-bottom: 1px solid var(--d-primary-border);
+      color: var(--d-primary);
+    }
+    .ppt-dash .d-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--d-inset);
+      border: 1px solid var(--d-border);
+      color: var(--d-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms var(--d-ease), border-color 140ms var(--d-ease), transform 110ms var(--d-ease);
+      touch-action: manipulation;
+    }
+    .ppt-dash .d-icon-btn:active,
+    .ppt-dash .d-press:active {
+      transform: scale(0.97);
+    }
+    .ppt-dash .d-nav-seg {
+      background: var(--d-inset);
+      border: 1px solid var(--d-border);
+      border-radius: 10px;
+      padding: 2px;
+      display: none;
+      align-items: center;
+      gap: 2px;
+    }
+    @media (min-width: 768px) {
+      .ppt-dash .d-nav-seg {
+        display: inline-flex;
+      }
+    }
+    .ppt-dash .d-nav-tab {
+      height: 30px;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--d-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+    .ppt-dash .d-nav-tab.is-active {
+      background: var(--d-surface);
+      color: var(--d-ink);
+      box-shadow: 0 1px 2px rgba(23, 29, 25, 0.08);
+    }
+    .ppt-dash .d-class-pill {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--d-border);
+      background: var(--d-surface);
+      color: var(--d-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 140ms var(--d-ease), border-color 140ms var(--d-ease), color 140ms var(--d-ease), transform 110ms var(--d-ease);
+      touch-action: manipulation;
+    }
+    .ppt-dash .d-class-pill.is-active {
+      background: var(--d-primary);
+      border-color: var(--d-primary);
+      color: var(--d-on-primary);
+    }
+    .ppt-dash .d-class-pct {
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--d-inset);
+      color: var(--d-ink);
+    }
+    .ppt-dash .d-class-pill.is-active .d-class-pct {
+      background: color-mix(in srgb, var(--d-on-primary) 18%, transparent);
+      color: var(--d-on-primary);
+    }
+    .ppt-dash .d-progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--d-inset);
+      overflow: hidden;
+    }
+    .ppt-dash .d-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--d-primary);
+      transition: width 260ms var(--d-ease);
+    }
+    .ppt-dash .d-row-hover {
+      transition: background-color 140ms var(--d-ease), border-color 140ms var(--d-ease), transform 110ms var(--d-ease);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .ppt-dash .d-icon-btn:hover {
+        border-color: var(--d-primary-border);
+      }
+      .ppt-dash .d-class-pill:not(.is-active):hover {
+        border-color: var(--d-primary-border);
+        color: var(--d-ink);
+      }
+      .ppt-dash .d-card-hover:hover {
+        border-color: var(--d-primary-border);
+      }
+      .ppt-dash .d-row-hover:hover {
+        background: color-mix(in srgb, var(--d-inset) 55%, transparent);
+      }
+    }
+    .ppt-dash .d-btn-primary {
+      background: var(--d-primary);
+      color: var(--d-on-primary);
+      border: 1px solid var(--d-primary);
+      border-radius: 12px;
+      font-weight: 600;
+      transition: background-color 140ms var(--d-ease), transform 110ms var(--d-ease);
+      touch-action: manipulation;
+    }
+    .ppt-dash .d-btn-primary:hover {
+      background: var(--d-primary-hover);
+    }
+    .ppt-dash .d-btn-soft {
+      background: var(--d-primary-soft);
+      color: var(--d-primary);
+      border: 1px solid var(--d-primary-border);
+      border-radius: 12px;
+      font-weight: 600;
+      transition: background-color 140ms var(--d-ease), transform 110ms var(--d-ease);
+      touch-action: manipulation;
+    }
+    .ppt-dash .d-btn-ghost {
+      background: transparent;
+      color: var(--d-secondary);
+      border: 1px solid var(--d-border);
+      border-radius: 12px;
+      font-weight: 600;
+      transition: background-color 140ms var(--d-ease), color 140ms var(--d-ease), transform 110ms var(--d-ease);
+      touch-action: manipulation;
+    }
+    .ppt-dash .d-fab {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: var(--d-primary);
+      color: var(--d-on-primary);
+      box-shadow: 0 8px 20px rgba(14, 98, 69, 0.28);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 140ms var(--d-ease), transform 120ms var(--d-ease);
+      touch-action: manipulation;
+    }
+    html.dark .ppt-dash .d-fab {
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+    }
+    .ppt-dash .d-bottom-nav {
+      background: var(--d-surface);
+      border-top: 1px solid var(--d-border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .ppt-dash .d-input {
+      background: var(--d-inset);
+      border: 1px solid var(--d-border);
+      color: var(--d-ink);
+      border-radius: 12px;
+    }
+    .ppt-dash .d-input:focus {
+      background: var(--d-surface);
+      border-color: var(--d-primary);
+      outline: 2px solid color-mix(in srgb, var(--d-primary) 22%, transparent);
+      outline-offset: 0;
+    }
+    .ppt-dash .d-input::placeholder {
+      color: var(--d-muted);
+    }
+    .ppt-dash .d-tnum {
+      font-variant-numeric: tabular-nums;
+    }
+    .ppt-dash button:focus-visible,
+    .ppt-dash a:focus-visible {
+      outline: 2px solid var(--d-primary);
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .ppt-dash *, .ppt-dash *::before, .ppt-dash *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+      .ppt-dash *:active { transform: none !important; }
+    }
     [v-cloak] {
       display: none !important;
     }
   </style>
 </head>
-<body class="bg-slate-100 dark:bg-slate-950 text-slate-800 dark:text-slate-100 antialiased">
-  <div id="pre-mount-splash" class="fixed inset-0 z-[90] flex flex-col items-center justify-center gap-3 p-4 bg-slate-100 dark:bg-slate-950">
-    <span class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-lg shadow-indigo-500/20">
-      <svg class="w-6 h-6 animate-spin" fill="none" viewBox="0 0 24 24">
+<body class="ppt-dash-body antialiased">
+  <div id="pre-mount-splash" class="fixed inset-0 z-[90] flex flex-col items-center justify-center gap-3 p-4" style="background: inherit;">
+    <span class="w-11 h-11 rounded-2xl flex items-center justify-center" style="background: rgba(14, 98, 69, 0.12); color: #0E6245;">
+      <svg class="w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
       </svg>
@@ -959,46 +1238,68 @@
       </div>
     </div>
 
-    <!-- Mobile-First App Shell (Authenticated Only) -->
-    <div v-else class="w-full max-w-md min-h-screen bg-slate-50 dark:bg-slate-950 sm:border-x sm:border-slate-200/80 dark:sm:border-slate-800 flex flex-col relative overflow-x-hidden">
+    <!-- Responsive App Shell (Authenticated Only) -->
+    <div v-else class="ppt-dash w-full max-w-md md:max-w-2xl lg:max-w-4xl min-h-screen sm:border-x flex flex-col relative overflow-x-hidden" style="border-color: var(--d-border);">
 
       <!-- Sticky Top Bar -->
-      <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-2.5">
-        <div class="flex items-center justify-between gap-2">
+      <header class="d-topbar sticky top-0 z-30 px-4 md:px-6 h-14 flex items-center">
+        <div class="w-full flex items-center justify-between gap-3">
           <!-- Clickable Brand Home Shortcut -->
           <button
             type="button"
             @click="goHome()"
             :title="t('goHomeTooltip')"
-            class="flex items-center gap-2.5 min-w-0 text-start rounded-xl py-0.5 px-1 -ms-1 hover:bg-slate-100/70 dark:hover:bg-slate-800/70 active:scale-[0.98] transition"
+            class="d-press flex items-center gap-2.5 min-w-0 text-start rounded-xl py-0.5 px-1 -ms-1"
           >
             <img
               :src="effectiveAppLogo"
               :alt="appDisplayName"
-              class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0"
+              class="w-8 h-8 rounded-lg object-cover shrink-0 border"
+              style="border-color: var(--d-border);"
             />
-            <div class="min-w-0">
-              <h1 class="text-base font-bold text-slate-900 dark:text-slate-100 leading-tight truncate">{{ appDisplayName }}</h1>
-            </div>
+            <h1 class="text-[15px] font-bold leading-tight truncate" style="color: var(--d-ink);">{{ appDisplayName }}</h1>
           </button>
 
-          <!-- Top-Right Icon Cluster: Storage (Google Drive / Cloudflare R2) + Admin + Settings + Profile -->
+          <!-- Integrated Desktop Navigation Tabs (md+) -->
+          <nav class="hidden md:inline-flex d-nav-seg shrink-0" :aria-label="t('navProgram')">
+            <button
+              type="button"
+              @click="handleProgrammeNavClick()"
+              class="d-nav-tab d-press"
+              :class="activeTab === 'programme' ? 'is-active' : ''"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+              </svg>
+              <span>{{ t('navProgram') }}</span>
+            </button>
+            <button
+              type="button"
+              @click="activeTab = 'classes'; selectedSeanceId = null; fabMenuOpen = false"
+              class="d-nav-tab d-press"
+              :class="activeTab === 'classes' ? 'is-active' : ''"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+              </svg>
+              <span>{{ t('navClasses') }}</span>
+            </button>
+          </nav>
+
+          <!-- Top-Right Icon Cluster: Storage + Admin + Settings + Profile -->
           <div class="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               @click="openCfModal()"
               :title="isDualUploadMode ? t('dualStorageTooltip') : navShowsCloudflare ? t('storageTooltip') : t('gdriveTitle')"
-              class="relative h-9 rounded-xl flex items-center justify-center transition active:scale-95"
-              :class="[
-                isDualUploadMode ? 'px-2 gap-1' : 'w-9',
-                navShowsCloudflare ? 'bg-orange-50 dark:bg-orange-950/50 hover:bg-orange-100 dark:hover:bg-orange-900/50 border border-orange-200/80 dark:border-orange-800/70' : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700'
-              ]"
+              class="relative d-icon-btn"
+              :class="isDualUploadMode ? '!w-auto px-2 gap-1' : ''"
             >
-              <svg v-if="isDualUploadMode || navShowsCloudflare" :class="isDualUploadMode ? 'w-4 h-4' : 'w-6 h-6'" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <svg v-if="isDualUploadMode || navShowsCloudflare" :class="isDualUploadMode ? 'w-3.5 h-3.5' : 'w-5 h-5'" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="M22.012 22.222c.197-.675.122-1.294-.206-1.754-.3-.422-.807-.666-1.416-.694l-11.545-.15c-.075 0-.14-.038-.178-.094s-.047-.13-.028-.206c.038-.113.15-.197.272-.206l11.648-.15c1.38-.066 2.88-1.182 3.404-2.55l.666-1.735a.38.38 0 0 0 .02-.225c-.75-3.395-3.78-5.927-7.4-5.927-3.34 0-6.17 2.157-7.184 5.15-.657-.488-1.5-.75-2.392-.666-1.604.16-2.9 1.444-3.048 3.048a3.58 3.58 0 0 0 .084 1.191A4.84 4.84 0 0 0 0 22.1c0 .234.02.47.047.703.02.113.113.197.225.197H21.58a.29.29 0 0 0 .272-.206l.16-.572z" fill="#f38020"/>
                 <path d="M25.688 14.803l-.32.01c-.075 0-.14.056-.17.13l-.45 1.566c-.197.675-.122 1.294.206 1.754.3.422.807.666 1.416.694l2.457.15c.075 0 .14.038.178.094s.047.14.028.206c-.038.113-.15.197-.272.206l-2.56.15c-1.388.066-2.88 1.182-3.404 2.55l-.188.478c-.038.094.028.188.13.188h8.797a.23.23 0 0 0 .225-.169A6.41 6.41 0 0 0 32 21.106a6.32 6.32 0 0 0-6.312-6.302" fill="#faae40"/>
               </svg>
-              <svg v-if="isDualUploadMode || !navShowsCloudflare" :class="isDualUploadMode ? 'w-4 h-4' : 'w-5 h-5'" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <svg v-if="isDualUploadMode || !navShowsCloudflare" :class="isDualUploadMode ? 'w-3.5 h-3.5' : 'w-4 h-4'" viewBox="0 0 87.3 78" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                 <path d="m6.6 66.85 3.85 6.65c.8 1.4 1.95 2.5 3.3 3.3l13.75-23.8h-27.5c0 1.55.4 3.1 1.2 4.5z" fill="#0066da"/>
                 <path d="m43.65 25-13.75-23.8c-1.35.8-2.5 1.9-3.3 3.3l-25.4 44a9.06 9.06 0 0 0 -1.2 4.5h27.5z" fill="#00ac47"/>
                 <path d="m73.55 76.8c1.35-.8 2.5-1.9 3.3-3.3l1.6-2.75 7.65-13.25c.8-1.4 1.2-2.95 1.2-4.5h-27.502l5.852 11.5z" fill="#ea4335"/>
@@ -1007,8 +1308,8 @@
                 <path d="m73.4 26.5-12.7-22c-.8-1.4-1.95-2.5-3.3-3.3l-13.75 23.8 16.15 28h27.45c0-1.55-.4-3.1-1.2-4.5z" fill="#ffba00"/>
               </svg>
               <span
-                class="absolute -top-0.5 -end-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900"
-                :class="isAdmin ? ((appSettings.sharedStorageEnabled || gdriveState.connected) ? 'bg-emerald-500' : 'bg-amber-500') : ((isDualUploadMode ? (r2ActiveForUser && gdriveState.connected) : (navShowsCloudflare ? cfStatus.configured : gdriveState.connected)) ? 'bg-emerald-500' : 'bg-amber-500')"
+                class="absolute -top-0.5 -end-0.5 w-2.5 h-2.5 rounded-full border-2"
+                :style="{ borderColor: 'var(--d-surface)', background: (isAdmin ? (appSettings.sharedStorageEnabled || gdriveState.connected) : (isDualUploadMode ? (r2ActiveForUser && gdriveState.connected) : (navShowsCloudflare ? cfStatus.configured : gdriveState.connected))) ? 'var(--d-primary)' : 'var(--d-amber)' }"
               ></span>
             </button>
 
@@ -1017,14 +1318,16 @@
               type="button"
               @click="openAdminModal()"
               :title="t('adminTooltip')"
-              class="relative w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/70 flex items-center justify-center transition active:scale-95"
+              class="relative d-icon-btn"
+              style="background: var(--d-primary-soft); border-color: var(--d-primary-border); color: var(--d-primary);"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
               </svg>
               <span
                 v-if="pendingRequestsCount > 0"
-                class="absolute -top-1 -end-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center shadow-xs"
+                class="absolute -top-1 -end-1 min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center d-tnum"
+                style="background: var(--d-amber); color: #FFFFFF;"
               >
                 {{ pendingRequestsCount }}
               </span>
@@ -1034,7 +1337,7 @@
               type="button"
               @click="openSettingsModal()"
               :title="t('settingsTooltip')"
-              class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center transition active:scale-95"
+              class="d-icon-btn"
             >
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" />
@@ -1046,7 +1349,7 @@
               type="button"
               @click="accountModalOpen = true"
               :title="t('profileTooltip')"
-              class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center justify-center overflow-hidden transition active:scale-95"
+              class="d-icon-btn overflow-hidden"
             >
               <img v-if="currentUser?.photoURL" :src="currentUser.photoURL" alt="Avatar" class="w-full h-full object-cover" referrerpolicy="no-referrer" />
               <span v-else class="text-xs font-bold">{{ userInitials }}</span>
@@ -1055,70 +1358,68 @@
         </div>
       </header>
 
-      <!-- Separate Class Navigation Bar (Positioned directly under Navbar in Programme tab) -->
+      <!-- Class Switcher Strip (Programme Tab) -->
       <section
         v-if="activeTab === 'programme'"
-        class="bg-gradient-to-b from-white to-slate-50/90 dark:from-slate-900 dark:to-slate-950/95 border-b border-slate-200/80 dark:border-slate-800 px-4 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar"
+        class="d-classbar px-4 md:px-6 py-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar"
+        :aria-label="t('navClasses')"
       >
         <button
           v-for="cls in classes"
           :key="cls.id"
           type="button"
           @click="activeClassId = cls.id"
-          class="shrink-0 flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition active:scale-95"
-          :class="activeClassId === cls.id
-            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm shadow-indigo-200 dark:shadow-none'
-            : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200/90 dark:border-slate-700 hover:border-indigo-200 hover:bg-indigo-50/40 dark:hover:bg-slate-700/70'"
+          class="d-class-pill"
+          :class="activeClassId === cls.id ? 'is-active' : ''"
         >
           <span>{{ cls.name }}</span>
-          <span
-            class="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
-            :class="activeClassId === cls.id ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300'"
-          >
-            {{ getClassOverallProgress(cls.id) }}%
-          </span>
+          <span class="d-class-pct">{{ getClassOverallProgress(cls.id) }}%</span>
         </button>
 
         <button
           v-if="classes.length === 0"
           type="button"
           @click="openClassModal()"
-          class="shrink-0 flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+          class="d-btn-soft shrink-0 h-[34px] px-3 text-xs inline-flex items-center gap-1"
         >
           {{ t('createFirstClassBtn') }}
         </button>
       </section>
 
+      <!-- Linked Classes Shared-Resource Notice -->
       <div
         v-if="activeTab === 'programme' && activeLinkedClasses.length > 0"
-        class="bg-indigo-50/70 dark:bg-indigo-950/30 border-b border-indigo-200/70 dark:border-indigo-900/60 px-4 py-1.5 flex items-center gap-1.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300"
+        class="d-linked-bar px-4 md:px-6 py-1.5 flex items-center gap-1.5 text-[11.5px] font-semibold"
       >
         <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
         </svg>
-        <span class="truncate">{{ t('sharedResourcesBanner', { names: activeLinkedClasses.map(c => c.name).join(', ') }) }}</span>
+        <span class="truncate">{{ t('sharedResourcesBanner', { names: '' }).replace(/[:：]\s*$/, '') }}: <bdi dir="auto">{{ activeLinkedClasses.map(c => c.name).join(', ') }}</bdi></span>
       </div>
 
       <!-- Main Scrollable Content -->
-      <main class="flex-1 px-4 pt-4 pb-28">
+      <main class="flex-1 px-4 md:px-6 pt-4 pb-32 md:pb-24">
 
         <!-- Loading Skeleton -->
-        <div v-if="isLoading" class="space-y-3 py-6">
-          <div class="h-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 animate-pulse"></div>
-          <div class="h-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 animate-pulse"></div>
-          <div class="h-20 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/70 dark:border-slate-800 animate-pulse"></div>
+        <div v-if="isLoading" class="space-y-3 py-2">
+          <div class="h-24 d-surface animate-pulse opacity-70"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div class="h-20 d-surface animate-pulse opacity-70"></div>
+            <div class="h-20 d-surface animate-pulse opacity-70"></div>
+          </div>
         </div>
 
         <!-- ==================== TAB 1: PROGRAMME ==================== -->
         <div v-else-if="activeTab === 'programme'">
 
           <!-- LESSON / SEANCE DETAIL VIEW -->
-          <div v-if="selectedSeance" class="space-y-3.5">
+          <div v-if="selectedSeance" class="space-y-3.5 max-w-2xl mx-auto">
             <!-- Back Button -->
             <button
               type="button"
               @click="selectedSeanceId = null"
-              class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 py-1"
+              class="d-press inline-flex items-center gap-1.5 text-xs font-semibold py-1"
+              style="color: var(--d-primary);"
             >
               <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
@@ -1126,19 +1427,25 @@
               <span>{{ t('backTo', { target: currentFolder ? currentFolder.title : t('navProgram') }) }}</span>
             </button>
 
-            <!-- Lesson / Séance Title Card -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm">
-              <div class="flex items-start justify-between gap-2">
+            <!-- Lesson Header Surface -->
+            <div class="d-surface p-4 md:p-5">
+              <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 mb-1">
+                  <span
+                    class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold mb-1.5"
+                    style="background: var(--d-primary-soft); color: var(--d-primary);"
+                  >
                     {{ selectedSeance.type === 'seance' ? t('levelSeance') : t('lessonItemLabel') }}
                   </span>
-                  <h2 class="text-lg font-bold text-slate-900 dark:text-slate-100 leading-snug break-words">{{ selectedSeance.title }}</h2>
+                  <h2 class="text-lg md:text-xl font-bold leading-snug break-words" style="color: var(--d-ink);">{{ selectedSeance.title }}</h2>
+                  <p class="text-xs mt-1" style="color: var(--d-secondary);">
+                    {{ t('activeClassLabel', { name: activeClass ? activeClass.name : t('noClassOption') }) }}
+                  </p>
                 </div>
                 <button
                   type="button"
                   @click="openEditNodeModal(selectedSeance)"
-                  class="p-2 rounded-xl text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-800 transition shrink-0"
+                  class="d-icon-btn shrink-0"
                   :title="t('renameTooltip')"
                 >
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1146,17 +1453,82 @@
                   </svg>
                 </button>
               </div>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {{ t('activeClassLabel', { name: activeClass ? activeClass.name : t('noClassOption') }) }}
-              </p>
             </div>
 
-            <!-- Card 1 (TOP): Shared Files (R2 up to 99MB + Social Video Links + In-App Viewer) -->
-            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3">
+            <!-- Class Advancement Card (3-State Segmented Control + Inline Note) -->
+            <div v-if="activeClass" class="d-surface p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 min-w-0">
+                  <h3 class="text-sm font-bold" style="color: var(--d-ink);">{{ t('advancementTitle') }}</h3>
+                  <span class="text-xs truncate" style="color: var(--d-muted);">· {{ activeClass.name }}</span>
+                </div>
+                <span v-if="currentSeanceProgress.updatedAt" class="text-[11px] shrink-0 d-tnum" style="color: var(--d-muted);">
+                  {{ formatDate(currentSeanceProgress.updatedAt) }}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl" style="background: var(--d-inset); border: 1px solid var(--d-border);">
+                <button
+                  type="button"
+                  @click="updateSeanceStatus('todo')"
+                  class="d-press h-10 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                  :style="currentSeanceProgress.status === 'todo'
+                    ? { background: 'var(--d-surface)', color: 'var(--d-ink)', boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
+                    : { color: 'var(--d-secondary)' }"
+                >
+                  <span class="w-2 h-2 rounded-full shrink-0" :style="{ background: currentSeanceProgress.status === 'todo' ? 'var(--d-ink)' : 'var(--d-muted)' }"></span>
+                  <span class="truncate">{{ t('statusTodo') }}</span>
+                </button>
+                <button
+                  type="button"
+                  @click="updateSeanceStatus('in_progress')"
+                  class="d-press h-10 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                  :style="currentSeanceProgress.status === 'in_progress'
+                    ? { background: 'var(--d-amber-soft)', color: 'var(--d-amber)', boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }
+                    : { color: 'var(--d-secondary)' }"
+                >
+                  <span class="w-2 h-2 rounded-full shrink-0" style="background: var(--d-amber);"></span>
+                  <span class="truncate">{{ t('statusInProgress') }}</span>
+                </button>
+                <button
+                  type="button"
+                  @click="updateSeanceStatus('done')"
+                  class="d-press h-10 px-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                  :style="currentSeanceProgress.status === 'done'
+                    ? { background: 'var(--d-primary)', color: 'var(--d-on-primary)', boxShadow: '0 1px 2px rgba(0,0,0,0.08)' }
+                    : { color: 'var(--d-secondary)' }"
+                >
+                  <span class="w-2 h-2 rounded-full shrink-0" :style="{ background: currentSeanceProgress.status === 'done' ? 'var(--d-on-primary)' : 'var(--d-primary)' }"></span>
+                  <span class="truncate">{{ t('statusDone') }}</span>
+                </button>
+              </div>
+
+              <form @submit.prevent="saveSeanceNote()" class="flex items-center gap-2">
+                <input
+                  v-model="noteDraft"
+                  type="text"
+                  :placeholder="t('stoppingPointPlaceholder')"
+                  class="d-input flex-1 h-10 px-3 text-xs sm:text-[13px]"
+                />
+                <button
+                  type="submit"
+                  :title="t('saveAction')"
+                  class="d-btn-primary d-press h-10 px-3.5 text-xs shrink-0 inline-flex items-center justify-center gap-1.5"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                  </svg>
+                  <span class="hidden sm:inline">{{ t('saveAction') }}</span>
+                </button>
+              </form>
+            </div>
+
+            <!-- Shared Files Card -->
+            <div class="d-surface p-4 space-y-3">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ t('filesTitle') }}</h3>
-                  <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
+                  <h3 class="text-sm font-bold" style="color: var(--d-ink);">{{ t('filesTitle') }}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold d-tnum" style="background: var(--d-inset); color: var(--d-secondary);">
                     {{ (selectedSeance.files || []).length }}
                   </span>
                 </div>
@@ -1165,9 +1537,9 @@
                     type="button"
                     @click="openVideoModal()"
                     :title="t('addVideoLinkAction')"
-                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-[11px] font-semibold transition active:scale-95"
+                    class="d-btn-ghost d-press inline-flex items-center gap-1 h-8 px-2.5 text-[11.5px]"
                   >
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-3.5 h-3.5" style="color: var(--d-danger);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
                     </svg>
                     <span class="hidden sm:inline">{{ t('addVideoLinkAction') }}</span>
@@ -1176,7 +1548,7 @@
                     type="button"
                     @click="triggerMultiFilePicker()"
                     :title="t('uploadFilesAction')"
-                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold transition active:scale-95"
+                    class="d-btn-soft d-press inline-flex items-center gap-1 h-8 px-2.5 text-[11.5px]"
                   >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
@@ -1187,22 +1559,23 @@
               </div>
 
               <!-- Upload Progress Bar -->
-              <div v-if="uploadProgress.active" class="space-y-1.5 py-2 border-y border-indigo-100 dark:border-indigo-900/60">
-                <div class="flex items-center justify-between text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+              <div v-if="uploadProgress.active" class="space-y-1.5 py-2 border-y" style="border-color: var(--d-border-soft);">
+                <div class="flex items-center justify-between text-[11.5px] font-semibold" style="color: var(--d-primary);">
                   <span class="truncate">{{ uploadProgress.name }}</span>
-                  <span>{{ t('uploadingStatus', uploadProgress) }}</span>
+                  <span class="d-tnum">{{ t('uploadingStatus', uploadProgress) }}</span>
                 </div>
-                <div class="h-1.5 bg-indigo-100 dark:bg-indigo-950 rounded-full overflow-hidden">
-                  <div class="h-full bg-indigo-600 rounded-full transition-all duration-150" :style="{ width: uploadProgress.percent + '%' }"></div>
+                <div class="d-progress-track">
+                  <div class="d-progress-fill" :style="{ width: uploadProgress.percent + '%' }"></div>
                 </div>
               </div>
 
               <!-- File List -->
-              <div v-if="selectedSeance.files && selectedSeance.files.length > 0" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <div v-if="selectedSeance.files && selectedSeance.files.length > 0" class="divide-y" style="border-color: var(--d-border-soft);">
                 <div
                   v-for="file in selectedSeance.files"
                   :key="file.id"
                   class="flex items-center justify-between gap-2.5 py-2.5 first:pt-1 last:pb-1"
+                  style="border-color: var(--d-border-soft);"
                 >
                   <button
                     type="button"
@@ -1226,23 +1599,23 @@
                       {{ getFileBadgeLabel(file) }}
                     </span>
                     <span class="min-w-0 block">
-                      <span class="block text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate transition">{{ file.name }}</span>
-                      <span class="block text-[11px] text-slate-400">
+                      <span class="block text-[13px] font-semibold truncate" style="color: var(--d-ink);">{{ file.name }}</span>
+                      <span class="block text-[11px] d-tnum" style="color: var(--d-muted);">
                         <template v-if="file.kind === 'video_link'">{{ file.provider }}</template>
                         <template v-else>{{ formatFileSize(file.size) }}</template>
-                        <span v-if="!file.r2Key && !file.driveFileId && file.kind !== 'video_link' && !file.dataUrl && !sessionFileUrls[file.id]" class="text-amber-600 dark:text-amber-400 ms-1">· {{ t('reimportToOpen') }}</span>
-                        <span v-else-if="fileStatusMap[file.id] === 'deleted'" class="text-rose-600 dark:text-rose-400 font-semibold ms-1">· {{ t('fileStatusDeleted') }}</span>
-                        <span v-else-if="fileStatusMap[file.id] === 'available'" class="text-emerald-600 dark:text-emerald-400 font-semibold ms-1">· {{ t('fileStatusAvailable') }}</span>
+                        <span v-if="!file.r2Key && !file.driveFileId && file.kind !== 'video_link' && !file.dataUrl && !sessionFileUrls[file.id]" class="ms-1 font-semibold" style="color: var(--d-amber);">· {{ t('reimportToOpen') }}</span>
+                        <span v-else-if="fileStatusMap[file.id] === 'deleted'" class="font-semibold ms-1" style="color: var(--d-danger);">· {{ t('fileStatusDeleted') }}</span>
+                        <span v-else-if="fileStatusMap[file.id] === 'available'" class="font-semibold ms-1" style="color: var(--d-primary);">· {{ t('fileStatusAvailable') }}</span>
                       </span>
                     </span>
                   </button>
 
                   <div class="flex items-center gap-0.5 shrink-0">
-                    <!-- In-App View (Eye) -->
                     <button
                       type="button"
                       @click="viewFile(file)"
-                      class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-800 transition"
+                      class="d-press p-2 rounded-lg transition"
+                      style="color: var(--d-secondary);"
                       :title="t('viewAction')"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1250,11 +1623,11 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                       </svg>
                     </button>
-                    <!-- Download / Open External Link -->
                     <button
                       type="button"
                       @click="downloadFile(file)"
-                      class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition"
+                      class="d-press p-2 rounded-lg transition"
+                      style="color: var(--d-secondary);"
                       :title="file.kind === 'video_link' ? t('openExternalAction') : t('downloadAction')"
                     >
                       <svg v-if="file.kind === 'video_link'" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1264,11 +1637,11 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
                       </svg>
                     </button>
-                    <!-- Delete -->
                     <button
                       type="button"
                       @click="confirmRemoveFile(file)"
-                      class="p-2 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition"
+                      class="d-press p-2 rounded-lg transition"
+                      style="color: var(--d-muted);"
                       :title="t('deleteAction')"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1279,206 +1652,206 @@
                 </div>
               </div>
 
-              <div v-else class="text-center py-5 border-t border-slate-100 dark:border-slate-800">
-                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">{{ t('filesEmpty') }}</p>
-                <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5 px-2">{{ t('filesHelper') }}</p>
+              <div v-else class="text-center py-6 border-t" style="border-color: var(--d-border-soft);">
+                <p class="text-xs font-semibold" style="color: var(--d-secondary);">{{ t('filesEmpty') }}</p>
+                <p class="text-[11.5px] mt-1 px-2" style="color: var(--d-muted);">{{ t('filesHelper') }}</p>
               </div>
-            </div>
-
-            <!-- Card 2 (BOTTOM, COMPACT): Independent Class Advancement -->
-            <div v-if="activeClass" class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 min-w-0">
-                  <h3 class="text-xs font-bold text-slate-900 dark:text-slate-100">{{ t('advancementTitle') }}</h3>
-                  <span class="text-[11px] text-slate-400 truncate">· {{ activeClass.name }}</span>
-                </div>
-                <span v-if="currentSeanceProgress.updatedAt" class="text-[10px] text-slate-400 shrink-0">
-                  {{ formatDate(currentSeanceProgress.updatedAt) }}
-                </span>
-              </div>
-
-              <!-- Compact 1-row Status Switch -->
-              <div class="grid grid-cols-3 gap-1.5">
-                <button
-                  type="button"
-                  @click="updateSeanceStatus('todo')"
-                  class="py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition flex items-center justify-center gap-1.5 active:scale-95"
-                  :class="currentSeanceProgress.status === 'todo'
-                    ? 'bg-slate-800 dark:bg-slate-700 text-white border-slate-800 dark:border-slate-600'
-                    : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700'"
-                >
-                  <span class="w-1.5 h-1.5 rounded-full" :class="currentSeanceProgress.status === 'todo' ? 'bg-slate-300' : 'bg-slate-400'"></span>
-                  <span>{{ t('statusTodo') }}</span>
-                </button>
-                <button
-                  type="button"
-                  @click="updateSeanceStatus('in_progress')"
-                  class="py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition flex items-center justify-center gap-1.5 active:scale-95"
-                  :class="currentSeanceProgress.status === 'in_progress'
-                    ? 'bg-amber-500 text-white border-amber-500'
-                    : 'bg-amber-50/70 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200/80 dark:border-amber-800/70 hover:bg-amber-50 dark:hover:bg-amber-900/50'"
-                >
-                  <span class="w-1.5 h-1.5 rounded-full" :class="currentSeanceProgress.status === 'in_progress' ? 'bg-white' : 'bg-amber-500'"></span>
-                  <span>{{ t('statusInProgress') }}</span>
-                </button>
-                <button
-                  type="button"
-                  @click="updateSeanceStatus('done')"
-                  class="py-1.5 px-2 rounded-xl text-[11px] font-semibold border transition flex items-center justify-center gap-1.5 active:scale-95"
-                  :class="currentSeanceProgress.status === 'done'
-                    ? 'bg-emerald-600 text-white border-emerald-600'
-                    : 'bg-emerald-50/70 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200/80 dark:border-emerald-800/70 hover:bg-emerald-50 dark:hover:bg-emerald-900/50'"
-                >
-                  <span class="w-1.5 h-1.5 rounded-full" :class="currentSeanceProgress.status === 'done' ? 'bg-white' : 'bg-emerald-500'"></span>
-                  <span>{{ t('statusDone') }}</span>
-                </button>
-              </div>
-
-              <!-- Compact Inline Note Input -->
-              <form @submit.prevent="saveSeanceNote()" class="flex items-center gap-1.5">
-                <input
-                  v-model="noteDraft"
-                  type="text"
-                  :placeholder="t('stoppingPointPlaceholder')"
-                  class="flex-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800 px-3 py-2 text-xs text-slate-800 dark:text-slate-100 placeholder:text-slate-400 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500"
-                />
-                <button
-                  type="submit"
-                  :title="t('saveAction')"
-                  class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white text-xs font-semibold transition shrink-0"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                  </svg>
-                </button>
-              </form>
             </div>
           </div>
 
-          <!-- FOLDER / FREE-FORM WORKSPACE VIEW -->
-          <div v-else class="space-y-3">
-            <!-- Breadcrumb Bar -->
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1">
-              <button
-                v-if="currentFolderId"
-                type="button"
-                @click="goBack()"
-                class="shrink-0 w-7 h-7 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 active:scale-95 transition"
-                :title="t('backTooltip')"
-              >
-                <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
-                </svg>
-              </button>
+          <!-- FOLDER / PROGRAMME WORKSPACE VIEW -->
+          <div v-else class="space-y-4">
 
-              <button
-                type="button"
-                @click="currentFolderId = null"
-                class="shrink-0 text-xs font-semibold px-2 py-1 rounded-lg transition"
-                :class="!currentFolderId ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'"
-              >
-                {{ t('navProgram') }}
-              </button>
+            <!-- Active Class Summary Strip (Root Only · Honest Real Data) -->
+            <section
+              v-if="activeClass && !currentFolderId"
+              class="d-surface p-4 space-y-3"
+              :aria-label="t('progressSummaryLabel')"
+            >
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h2 class="text-lg font-bold leading-tight" style="color: var(--d-ink);">{{ activeClass.name }}</h2>
+                    <span
+                      v-if="activeClass.filiere"
+                      class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+                      :class="getFiliereBadgeClass(activeClass.filiere)"
+                    >
+                      {{ activeClass.filiere }}
+                    </span>
+                  </div>
+                  <p class="text-xs mt-0.5 d-tnum" style="color: var(--d-secondary);">
+                    {{ t('classesCompletedSummary', { done: getClassCompletedCount(activeClass.id), total: getClassSeances(activeClass.id).length }) }}
+                  </p>
+                </div>
+                <div class="text-end shrink-0">
+                  <span class="text-xl font-bold leading-none d-tnum" style="color: var(--d-primary);">{{ getClassOverallProgress(activeClass.id) }}%</span>
+                </div>
+              </div>
 
-              <template v-for="(crumb, idx) in breadcrumbs" :key="crumb.id">
-                <svg class="w-3.5 h-3.5 text-slate-300 dark:text-slate-600 shrink-0 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
-                </svg>
+              <div class="d-progress-track">
+                <div class="d-progress-fill" :style="{ width: getClassOverallProgress(activeClass.id) + '%' }"></div>
+              </div>
+
+              <!-- Quick Resume Latest Stopping Point -->
+              <div
+                v-if="getLatestStoppingPoint(activeClass.id)"
+                class="pt-2.5 border-t flex items-center justify-between gap-3"
+                style="border-color: var(--d-border-soft);"
+              >
+                <div class="min-w-0 flex-1">
+                  <p class="text-[11px] font-semibold" style="color: var(--d-muted);">{{ t('latestStoppingPointTitle') }}</p>
+                  <div class="flex items-center gap-1.5 min-w-0 mt-0.5">
+                    <bdi dir="auto" class="text-[13px] font-semibold truncate" style="color: var(--d-ink);">{{ getLatestStoppingPoint(activeClass.id).seanceTitle }}</bdi>
+                    <span class="shrink-0 text-[10.5px] font-semibold px-1.5 py-0.5 rounded-md" :class="getStatusBadgeClass(getLatestStoppingPoint(activeClass.id).status)">
+                      {{ getStatusLabel(getLatestStoppingPoint(activeClass.id).status) }}
+                    </span>
+                  </div>
+                  <p v-if="getLatestStoppingPoint(activeClass.id).note" dir="auto" class="text-[11.5px] truncate mt-0.5" style="color: var(--d-secondary);">
+                    {{ getLatestStoppingPoint(activeClass.id).note }}
+                  </p>
+                </div>
                 <button
                   type="button"
-                  @click="currentFolderId = crumb.id"
-                  class="shrink-0 text-xs font-semibold px-2 py-1 rounded-lg max-w-[140px] truncate transition"
-                  :class="idx === breadcrumbs.length - 1 ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300' : 'text-slate-500 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800'"
+                  @click="jumpToLatestStoppingPoint(activeClass.id)"
+                  class="d-btn-soft d-press h-9 px-3 text-xs shrink-0 inline-flex items-center gap-1"
+                  :title="getLatestStoppingPoint(activeClass.id).seanceTitle"
                 >
-                  {{ crumb.title }}
+                  <span>{{ uiLang === 'ar' ? 'متابعة' : uiLang === 'en' ? 'Open' : 'Ouvrir' }}</span>
+                  <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                  </svg>
                 </button>
-              </template>
-            </div>
+              </div>
+            </section>
 
-            <!-- Current Level Header -->
-            <div class="flex items-center justify-between px-0.5">
-              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                {{ currentFolderId ? (currentFolder?.title || t('foldersPlural')) : t('foldersPlural') }} ({{ currentChildren.length }})
-              </h2>
-              <span v-if="activeClass && totalSeanceCount > 0" class="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                {{ t('progressSummaryLabel') }} : <strong class="text-emerald-600 dark:text-emerald-400">{{ getFolderProgress(currentFolderId) }}%</strong>
+            <!-- Breadcrumb & Folder Context Row -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 min-w-0">
+                <button
+                  v-if="currentFolderId"
+                  type="button"
+                  @click="goBack()"
+                  class="shrink-0 d-icon-btn !w-8 !h-8"
+                  :title="t('backTooltip')"
+                >
+                  <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+                  </svg>
+                </button>
+
+                <button
+                  type="button"
+                  @click="currentFolderId = null"
+                  class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg transition"
+                  :style="!currentFolderId
+                    ? { background: 'var(--d-primary-soft)', color: 'var(--d-primary)' }
+                    : { color: 'var(--d-secondary)' }"
+                >
+                  {{ t('navProgram') }}
+                </button>
+
+                <template v-for="(crumb, idx) in breadcrumbs" :key="crumb.id">
+                  <svg class="w-3.5 h-3.5 shrink-0 rtl:rotate-180" style="color: var(--d-muted);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+                  </svg>
+                  <button
+                    type="button"
+                    @click="currentFolderId = crumb.id"
+                    class="shrink-0 text-xs font-semibold px-2.5 py-1 rounded-lg max-w-[160px] truncate transition"
+                    :style="idx === breadcrumbs.length - 1
+                      ? { background: 'var(--d-primary-soft)', color: 'var(--d-primary)' }
+                      : { color: 'var(--d-secondary)' }"
+                  >
+                    {{ crumb.title }}
+                  </button>
+                </template>
+              </div>
+
+              <span v-if="activeClass && totalSeanceCount > 0 && currentFolderId" class="text-[11.5px] font-semibold shrink-0 d-tnum" style="color: var(--d-primary);">
+                {{ getFolderProgress(currentFolderId) }}%
               </span>
             </div>
 
-            <!-- Empty Root State: Folders First -->
-            <div v-if="!currentFolderId && currentChildren.length === 0" class="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-dashed border-slate-200 dark:border-slate-700 text-center">
-              <span class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-500 dark:text-indigo-400 flex items-center justify-center mx-auto mb-3">
+            <!-- Empty Root State -->
+            <div v-if="!currentFolderId && currentChildren.length === 0" class="d-surface p-8 text-center">
+              <span class="w-12 h-12 rounded-2xl flex items-center justify-center mx-auto mb-3" style="background: var(--d-primary-soft); color: var(--d-primary);">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
                 </svg>
               </span>
-              <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ t('emptyProgramTitle') }}</p>
-              <p class="text-xs text-slate-400 dark:text-slate-400 mt-1 mb-4">{{ t('emptyRootHint') }}</p>
+              <p class="text-sm font-bold" style="color: var(--d-ink);">{{ t('emptyProgramTitle') }}</p>
+              <p class="text-xs mt-1 mb-4" style="color: var(--d-secondary);">{{ t('emptyRootHint') }}</p>
               <button
                 type="button"
                 @click="openCreateNodeModal('folder')"
-                class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition"
+                class="d-btn-primary d-press px-4 h-10 text-xs inline-flex items-center gap-1.5"
               >
                 + {{ t('folderLabel') }}
               </button>
             </div>
 
             <!-- Empty Sub-Folder State -->
-            <div v-else-if="currentFolderId && currentChildren.length === 0 && !(currentFolder?.files?.length) && !uploadProgress.active" class="bg-white dark:bg-slate-900 rounded-2xl p-6 border border-dashed border-slate-200 dark:border-slate-700 text-center space-y-3">
-              <span class="w-11 h-11 rounded-2xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-500 dark:text-indigo-400 flex items-center justify-center mx-auto">
+            <div v-else-if="currentFolderId && currentChildren.length === 0 && !(currentFolder?.files?.length) && !uploadProgress.active" class="d-surface p-6 text-center space-y-3">
+              <span class="w-11 h-11 rounded-2xl flex items-center justify-center mx-auto" style="background: var(--d-primary-soft); color: var(--d-primary);">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
                 </svg>
               </span>
               <div>
-                <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ t('emptyProgramTitle') }}</p>
-                <p class="text-xs text-slate-400 mt-1">{{ t('emptyFolderSub') }}</p>
+                <p class="text-sm font-bold" style="color: var(--d-ink);">{{ t('emptyProgramTitle') }}</p>
+                <p class="text-xs mt-1" style="color: var(--d-secondary);">{{ t('emptyFolderSub') }}</p>
               </div>
               <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                 <button
                   type="button"
                   @click="openCreateNodeModal('folder')"
-                  class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition"
+                  class="d-btn-ghost d-press h-9 px-3 text-xs"
                 >
                   + {{ t('folderLabel') }}
                 </button>
                 <button
                   type="button"
                   @click="openCreateNodeModal('lesson')"
-                  class="px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition"
+                  class="d-btn-primary d-press h-9 px-3 text-xs"
                 >
                   + {{ t('lessonItemLabel') }}
                 </button>
                 <button
                   type="button"
                   @click="triggerMultiFilePicker()"
-                  class="px-3 py-2 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-semibold transition"
+                  class="d-btn-soft d-press h-9 px-3 text-xs"
                 >
                   {{ t('uploadFilesAction') }}
                 </button>
               </div>
             </div>
 
-            <!-- Items List (Folders or Lesson Items) -->
-            <div v-if="currentChildren.length > 0" class="space-y-2.5">
-              <div
-                v-for="item in currentChildren"
-                :key="item.id"
-                @click="openNode(item)"
-                class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-indigo-300 dark:hover:border-indigo-700 active:scale-[0.99] transition cursor-pointer"
-              >
-                <!-- FOLDER CARD -->
-                <div v-if="!isItemNode(item)">
-                  <div class="flex items-start justify-between gap-2">
+            <!-- FOLDERS GRID (2-col on md+) -->
+            <section v-if="currentFolderItems.length > 0" class="space-y-2">
+              <div class="flex items-center justify-between px-0.5">
+                <h3 class="text-xs font-bold" style="color: var(--d-secondary);">
+                  {{ t('foldersPlural') }} <span class="d-tnum ms-1" style="color: var(--d-muted);">{{ currentFolderItems.length }}</span>
+                </h3>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                <div
+                  v-for="item in currentFolderItems"
+                  :key="item.id"
+                  @click="openNode(item)"
+                  class="d-surface d-card-hover d-press p-3.5 cursor-pointer flex flex-col justify-between gap-3"
+                >
+                  <div class="flex items-start justify-between gap-2.5">
                     <div class="flex items-center gap-3 min-w-0">
-                      <span class="w-10 h-10 rounded-lg flex items-center justify-center shrink-0" :class="getFolderIconBg(item.type)">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" :class="getFolderIconBg(item.type)">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                           <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
                         </svg>
                       </span>
                       <div class="min-w-0">
-                        <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{{ item.title }}</h3>
-                        <p class="text-[11px] text-slate-400 mt-0.5">
+                        <h4 class="text-sm font-bold truncate" style="color: var(--d-ink);">{{ item.title }}</h4>
+                        <p class="text-[11.5px] mt-0.5 d-tnum" style="color: var(--d-secondary);">
                           <template v-if="getDescendantSeanceCount(item.id) > 0">{{ getDescendantSeanceCount(item.id) }} {{ t('lessonItemLabel') }}</template>
                           <template v-else>{{ t('folderLabel') }}</template>
                           <span v-if="item.files && item.files.length > 0" class="ms-1.5">· {{ t('filesCountBadge', { count: item.files.length }) }}</span>
@@ -1490,7 +1863,8 @@
                       <button
                         type="button"
                         @click="openEditNodeModal(item)"
-                        class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-800 transition"
+                        class="d-press p-1.5 rounded-lg"
+                        style="color: var(--d-muted);"
                         :title="t('editAction')"
                       >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1500,7 +1874,8 @@
                       <button
                         type="button"
                         @click="confirmDeleteNode(item)"
-                        class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition"
+                        class="d-press p-1.5 rounded-lg"
+                        style="color: var(--d-muted);"
                         :title="t('deleteAction')"
                       >
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1510,47 +1885,60 @@
                     </div>
                   </div>
 
-                  <div v-if="getDescendantSeanceCount(item.id) > 0" class="mt-3 flex items-center gap-2.5">
-                    <div class="flex-1 h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                      <div
-                        class="h-full rounded-full transition-all duration-300"
-                        :class="getFolderProgress(item.id) === 100 ? 'bg-emerald-500' : 'bg-indigo-500'"
-                        :style="{ width: getFolderProgress(item.id) + '%' }"
-                      ></div>
+                  <div v-if="getDescendantSeanceCount(item.id) > 0" class="flex items-center gap-2.5">
+                    <div class="d-progress-track flex-1 !h-[5px]">
+                      <div class="d-progress-fill" :style="{ width: getFolderProgress(item.id) + '%' }"></div>
                     </div>
-                    <span class="text-[11px] font-bold w-8 text-end" :class="getFolderProgress(item.id) === 100 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-600 dark:text-slate-400'">
+                    <span class="text-[11.5px] font-bold w-9 text-end d-tnum" :style="{ color: getFolderProgress(item.id) === 100 ? 'var(--d-primary)' : 'var(--d-secondary)' }">
                       {{ getFolderProgress(item.id) }}%
                     </span>
                   </div>
                 </div>
+              </div>
+            </section>
 
-                <!-- LESSON / ITEM CARD -->
-                <div v-else class="flex items-start justify-between gap-2.5">
-                  <div class="flex items-start gap-3 min-w-0">
+            <!-- LESSONS LIST (Single Bordered Surface · Hairline Dividers) -->
+            <section v-if="currentLessonItems.length > 0" class="space-y-2">
+              <div class="flex items-center justify-between px-0.5">
+                <h3 class="text-xs font-bold" style="color: var(--d-secondary);">
+                  {{ t('lessonItemLabel') }} <span class="d-tnum ms-1" style="color: var(--d-muted);">{{ currentLessonItems.length }}</span>
+                </h3>
+              </div>
+
+              <div class="d-surface overflow-hidden divide-y" style="border-color: var(--d-border);">
+                <div
+                  v-for="item in currentLessonItems"
+                  :key="item.id"
+                  @click="openNode(item)"
+                  class="d-row-hover flex items-start justify-between gap-2.5 px-3.5 py-3 cursor-pointer"
+                  style="border-color: var(--d-border-soft);"
+                >
+                  <div class="flex items-start gap-3 min-w-0 flex-1">
                     <button
                       type="button"
                       @click.stop="cycleSeanceStatus(item.id)"
-                      class="mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition active:scale-90"
+                      class="d-press mt-0.5 w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition"
                       :class="getStatusCircleClass(getSeanceProgress(activeClassId, item.id).status)"
                       :title="t('changeStatusTooltip')"
                     >
-                      <svg v-if="getSeanceProgress(activeClassId, item.id).status === 'done'" class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                      <svg v-if="getSeanceProgress(activeClassId, item.id).status === 'done'" class="w-3.5 h-3.5" style="color: var(--d-on-primary);" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
                       </svg>
-                      <span v-else-if="getSeanceProgress(activeClassId, item.id).status === 'in_progress'" class="w-2 h-2 rounded-full bg-amber-500"></span>
+                      <span v-else-if="getSeanceProgress(activeClassId, item.id).status === 'in_progress'" class="w-2 h-2 rounded-full" style="background: var(--d-amber);"></span>
                     </button>
 
-                    <div class="min-w-0">
-                      <h3
-                        class="text-sm font-semibold leading-snug"
-                        :class="getSeanceProgress(activeClassId, item.id).status === 'done' ? 'text-slate-400 line-through' : 'text-slate-900 dark:text-slate-100'"
+                    <div class="min-w-0 flex-1">
+                      <h4
+                        class="text-[13.5px] font-semibold leading-snug"
+                        :class="getSeanceProgress(activeClassId, item.id).status === 'done' ? 'line-through opacity-65' : ''"
+                        style="color: var(--d-ink);"
                       >
                         {{ item.title }}
-                      </h3>
+                      </h4>
 
                       <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
                         <span
-                          class="text-[10px] font-semibold px-2 py-0.5 rounded-md"
+                          class="text-[10.5px] font-semibold px-2 py-0.5 rounded-md"
                           :class="getStatusBadgeClass(getSeanceProgress(activeClassId, item.id).status)"
                         >
                           {{ getStatusLabel(getSeanceProgress(activeClassId, item.id).status) }}
@@ -1558,7 +1946,8 @@
 
                         <span
                           v-if="item.files && item.files.length > 0"
-                          class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                          class="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-md d-tnum"
+                          style="background: var(--d-inset); color: var(--d-secondary);"
                         >
                           <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 01-6.364-6.364l10.94-10.94A3 3 0 1119.5 7.372L8.552 18.32m.009-.01l-.01.01m5.699-9.941l-7.81 7.81a1.5 1.5 0 002.112 2.13" />
@@ -1569,7 +1958,8 @@
 
                       <p
                         v-if="getSeanceProgress(activeClassId, item.id).note"
-                        class="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 pt-1 border-t border-slate-100 dark:border-slate-800 line-clamp-1"
+                        class="text-[11.5px] mt-1.5 line-clamp-1"
+                        style="color: var(--d-secondary);"
                       >
                         {{ getSeanceProgress(activeClassId, item.id).note }}
                       </p>
@@ -1580,7 +1970,8 @@
                     <button
                       type="button"
                       @click="confirmDeleteNode(item)"
-                      class="p-1.5 rounded-lg text-slate-300 dark:text-slate-600 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition"
+                      class="d-press p-1.5 rounded-lg"
+                      style="color: var(--d-muted);"
                       :title="t('deleteAction')"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1590,17 +1981,17 @@
                   </div>
                 </div>
               </div>
-            </div>
+            </section>
 
             <!-- Direct Folder Files (Inside Any Folder Only) -->
             <div
               v-if="currentFolderId && ((currentFolder?.files && currentFolder.files.length > 0) || uploadProgress.active)"
-              class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-3"
+              class="d-surface p-4 space-y-3"
             >
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2 min-w-0">
-                  <h3 class="text-sm font-bold text-slate-900 dark:text-slate-100">{{ t('filesTitle') }}</h3>
-                  <span class="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px] font-bold">
+                  <h3 class="text-sm font-bold" style="color: var(--d-ink);">{{ t('filesTitle') }}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold d-tnum" style="background: var(--d-inset); color: var(--d-secondary);">
                     {{ (currentFolder?.files || []).length }}
                   </span>
                 </div>
@@ -1609,9 +2000,9 @@
                     type="button"
                     @click="openVideoModal()"
                     :title="t('addVideoLinkAction')"
-                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 text-[11px] font-semibold transition active:scale-95"
+                    class="d-btn-ghost d-press inline-flex items-center gap-1 h-8 px-2.5 text-[11.5px]"
                   >
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <svg class="w-3.5 h-3.5" style="color: var(--d-danger);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
                     </svg>
                     <span class="hidden sm:inline">{{ t('addVideoLinkAction') }}</span>
@@ -1620,7 +2011,7 @@
                     type="button"
                     @click="triggerMultiFilePicker()"
                     :title="t('uploadFilesAction')"
-                    class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-[11px] font-semibold transition active:scale-95"
+                    class="d-btn-soft d-press inline-flex items-center gap-1 h-8 px-2.5 text-[11.5px]"
                   >
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
@@ -1630,21 +2021,22 @@
                 </div>
               </div>
 
-              <div v-if="uploadProgress.active" class="space-y-1.5 py-2 border-y border-indigo-100 dark:border-indigo-900/60">
-                <div class="flex items-center justify-between text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+              <div v-if="uploadProgress.active" class="space-y-1.5 py-2 border-y" style="border-color: var(--d-border-soft);">
+                <div class="flex items-center justify-between text-[11.5px] font-semibold" style="color: var(--d-primary);">
                   <span class="truncate">{{ uploadProgress.name }}</span>
-                  <span>{{ t('uploadingStatus', uploadProgress) }}</span>
+                  <span class="d-tnum">{{ t('uploadingStatus', uploadProgress) }}</span>
                 </div>
-                <div class="h-1.5 bg-indigo-100 dark:bg-indigo-950 rounded-full overflow-hidden">
-                  <div class="h-full bg-indigo-600 rounded-full transition-all duration-150" :style="{ width: uploadProgress.percent + '%' }"></div>
+                <div class="d-progress-track">
+                  <div class="d-progress-fill" :style="{ width: uploadProgress.percent + '%' }"></div>
                 </div>
               </div>
 
-              <div v-if="currentFolder?.files && currentFolder.files.length > 0" class="divide-y divide-slate-100 dark:divide-slate-800">
+              <div v-if="currentFolder?.files && currentFolder.files.length > 0" class="divide-y" style="border-color: var(--d-border-soft);">
                 <div
                   v-for="file in currentFolder.files"
                   :key="file.id"
                   class="flex items-center justify-between gap-2.5 py-2.5 first:pt-1 last:pb-1"
+                  style="border-color: var(--d-border-soft);"
                 >
                   <button
                     type="button"
@@ -1668,13 +2060,13 @@
                       {{ getFileBadgeLabel(file) }}
                     </span>
                     <span class="min-w-0 block">
-                      <span class="block text-xs font-semibold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 truncate transition">{{ file.name }}</span>
-                      <span class="block text-[11px] text-slate-400">
+                      <span class="block text-[13px] font-semibold truncate" style="color: var(--d-ink);">{{ file.name }}</span>
+                      <span class="block text-[11px] d-tnum" style="color: var(--d-muted);">
                         <template v-if="file.kind === 'video_link'">{{ file.provider }}</template>
                         <template v-else>{{ formatFileSize(file.size) }}</template>
-                        <span v-if="!file.r2Key && !file.driveFileId && file.kind !== 'video_link' && !file.dataUrl && !sessionFileUrls[file.id]" class="text-amber-600 dark:text-amber-400 ms-1">· {{ t('reimportToOpen') }}</span>
-                        <span v-else-if="fileStatusMap[file.id] === 'deleted'" class="text-rose-600 dark:text-rose-400 font-semibold ms-1">· {{ t('fileStatusDeleted') }}</span>
-                        <span v-else-if="fileStatusMap[file.id] === 'available'" class="text-emerald-600 dark:text-emerald-400 font-semibold ms-1">· {{ t('fileStatusAvailable') }}</span>
+                        <span v-if="!file.r2Key && !file.driveFileId && file.kind !== 'video_link' && !file.dataUrl && !sessionFileUrls[file.id]" class="ms-1 font-semibold" style="color: var(--d-amber);">· {{ t('reimportToOpen') }}</span>
+                        <span v-else-if="fileStatusMap[file.id] === 'deleted'" class="font-semibold ms-1" style="color: var(--d-danger);">· {{ t('fileStatusDeleted') }}</span>
+                        <span v-else-if="fileStatusMap[file.id] === 'available'" class="font-semibold ms-1" style="color: var(--d-primary);">· {{ t('fileStatusAvailable') }}</span>
                       </span>
                     </span>
                   </button>
@@ -1683,7 +2075,8 @@
                     <button
                       type="button"
                       @click="viewFile(file)"
-                      class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-800 transition"
+                      class="d-press p-2 rounded-lg"
+                      style="color: var(--d-secondary);"
                       :title="t('viewAction')"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1694,7 +2087,8 @@
                     <button
                       type="button"
                       @click="downloadFile(file)"
-                      class="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-slate-800 transition"
+                      class="d-press p-2 rounded-lg"
+                      style="color: var(--d-secondary);"
                       :title="file.kind === 'video_link' ? t('openExternalAction') : t('downloadAction')"
                     >
                       <svg v-if="file.kind === 'video_link'" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1707,7 +2101,8 @@
                     <button
                       type="button"
                       @click="confirmRemoveFile(file)"
-                      class="p-2 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition"
+                      class="d-press p-2 rounded-lg"
+                      style="color: var(--d-muted);"
                       :title="t('deleteAction')"
                     >
                       <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1722,130 +2117,126 @@
         </div>
 
         <!-- ==================== TAB 2: CLASSES OVERVIEW ==================== -->
-        <div v-else-if="activeTab === 'classes'" class="space-y-3">
-          <div class="flex items-center justify-between px-0.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">
-              {{ t('classesTitle') }} ({{ classes.length }})
+        <div v-else-if="activeTab === 'classes'" class="space-y-4">
+          <div class="flex items-center justify-between gap-2 px-0.5">
+            <h2 class="text-base font-bold" style="color: var(--d-ink);">
+              {{ t('classesTitle') }} <span class="text-sm font-semibold d-tnum ms-1" style="color: var(--d-muted);">({{ classes.length }})</span>
             </h2>
-            <span class="text-[11px] text-slate-400">{{ t('quickReminderBeforeCourse') }}</span>
-          </div>
-
-          <div v-if="classes.length === 0" class="bg-white dark:bg-slate-900 rounded-2xl p-8 border border-dashed border-slate-200 dark:border-slate-700 text-center">
-            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">{{ t('emptyClassesTitle') }}</p>
-            <p class="text-xs text-slate-400 mt-1 mb-4">{{ t('emptyClassesBody') }}</p>
             <button
+              v-if="classes.length > 0"
               type="button"
               @click="openClassModal()"
-              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-sm transition"
+              class="d-btn-soft d-press h-9 px-3 text-xs inline-flex items-center gap-1"
             >
               + {{ t('fabNewClass') }}
             </button>
           </div>
 
-          <div
-            v-for="cls in classes"
-            :key="cls.id"
-            class="bg-white dark:bg-slate-900 rounded-2xl p-4 border shadow-sm transition"
-            :class="activeClassId === cls.id ? 'border-indigo-400 dark:border-indigo-500 ring-2 ring-indigo-500/10' : 'border-slate-200/80 dark:border-slate-800'"
-          >
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">{{ cls.name }}</h3>
-                  <span v-if="cls.filiere" class="text-[10px] font-semibold px-2 py-0.5 rounded-full" :class="getFiliereBadgeClass(cls.filiere)">
-                    {{ cls.filiere }}
-                  </span>
-                  <span
-                    v-if="getLinkedClasses(cls).length > 0"
-                    class="inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800"
-                  >
-                    <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
-                    </svg>
-                    <span>{{ getLinkedClasses(cls).map(c => c.name).join(', ') }}</span>
-                  </span>
-                </div>
-                <p class="text-[11px] text-slate-400 mt-0.5">
-                  {{ t('classesCompletedSummary', { done: getClassCompletedCount(cls.id), total: getClassSeances(cls.id).length }) }}
-                </p>
-              </div>
-
-              <div class="flex items-center gap-1">
-                <button
-                  type="button"
-                  @click="openClassModal(cls)"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-800 transition"
-                  :title="t('linkClassesBtnTooltip')"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  @click="openClassModal(cls)"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-slate-800 transition"
-                  :title="t('editAction')"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  @click="confirmDeleteClass(cls)"
-                  class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-slate-800 transition"
-                  :title="t('deleteAction')"
-                >
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-
-            <div class="mt-3 flex items-center gap-2.5">
-              <div class="flex-1 h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-                <div
-                  class="h-full rounded-full transition-all duration-300"
-                  :class="getClassOverallProgress(cls.id) === 100 ? 'bg-emerald-500' : 'bg-indigo-600'"
-                  :style="{ width: getClassOverallProgress(cls.id) + '%' }"
-                ></div>
-              </div>
-              <span class="text-xs font-bold text-slate-700 dark:text-slate-300 w-9 text-end">
-                {{ getClassOverallProgress(cls.id) }}%
-              </span>
-            </div>
-
-            <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">{{ t('latestStoppingPointTitle') }}</p>
-              <template v-if="getLatestStoppingPoint(cls.id)">
-                <p class="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  {{ getLatestStoppingPoint(cls.id).seanceTitle }}
-                  <span class="ms-1 text-[10px] font-medium px-1.5 py-0.5 rounded" :class="getStatusBadgeClass(getLatestStoppingPoint(cls.id).status)">
-                    {{ getStatusLabel(getLatestStoppingPoint(cls.id).status) }}
-                  </span>
-                </p>
-                <p v-if="getLatestStoppingPoint(cls.id).note" class="text-xs text-slate-600 dark:text-slate-300 mt-1">
-                  « {{ getLatestStoppingPoint(cls.id).note }} »
-                </p>
-                <p class="text-[10px] text-slate-400 mt-1">
-                  {{ t('lastUpdatedPrefix', { date: formatDate(getLatestStoppingPoint(cls.id).updatedAt) }) }}
-                </p>
-              </template>
-              <p v-else class="text-xs text-slate-400 italic">{{ t('noRecordedSeanceYet') }}</p>
-            </div>
-
+          <div v-if="classes.length === 0" class="d-surface p-8 text-center">
+            <p class="text-sm font-bold" style="color: var(--d-ink);">{{ t('emptyClassesTitle') }}</p>
+            <p class="text-xs mt-1 mb-4" style="color: var(--d-secondary);">{{ t('emptyClassesBody') }}</p>
             <button
               type="button"
-              @click="selectClassAndGoToProgramme(cls.id)"
-              class="mt-3 w-full py-2.5 rounded-xl text-xs font-semibold transition active:scale-[0.98]"
-              :class="activeClassId === cls.id
-                ? 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800'
-                : 'bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white'"
+              @click="openClassModal()"
+              class="d-btn-primary d-press px-4 h-10 text-xs"
             >
-              {{ activeClassId === cls.id ? t('seeActiveClassProgram') : t('openProgramForClass') }}
+              + {{ t('fabNewClass') }}
             </button>
+          </div>
+
+          <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <article
+              v-for="cls in classes"
+              :key="cls.id"
+              class="d-surface p-4 flex flex-col gap-3 h-full transition"
+              :style="activeClassId === cls.id ? { borderColor: 'var(--d-primary)' } : {}"
+            >
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <h3 class="text-base font-bold" style="color: var(--d-ink);">{{ cls.name }}</h3>
+                    <span v-if="cls.filiere" class="text-[10.5px] font-semibold px-2 py-0.5 rounded-full" :class="getFiliereBadgeClass(cls.filiere)">
+                      {{ cls.filiere }}
+                    </span>
+                    <span
+                      v-if="getLinkedClasses(cls).length > 0"
+                      class="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-full"
+                      style="background: var(--d-primary-soft); color: var(--d-primary); border: 1px solid var(--d-primary-border);"
+                    >
+                      <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
+                      </svg>
+                      <span>{{ getLinkedClasses(cls).map(c => c.name).join(', ') }}</span>
+                    </span>
+                  </div>
+                  <p class="text-[11.5px] mt-0.5 d-tnum" style="color: var(--d-secondary);">
+                    {{ t('classesCompletedSummary', { done: getClassCompletedCount(cls.id), total: getClassSeances(cls.id).length }) }}
+                  </p>
+                </div>
+
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button
+                    type="button"
+                    @click="openClassModal(cls)"
+                    class="d-press p-1.5 rounded-lg"
+                    style="color: var(--d-muted);"
+                    :title="t('editAction')"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    @click="confirmDeleteClass(cls)"
+                    class="d-press p-1.5 rounded-lg"
+                    style="color: var(--d-muted);"
+                    :title="t('deleteAction')"
+                  >
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5">
+                <div class="d-progress-track flex-1">
+                  <div class="d-progress-fill" :style="{ width: getClassOverallProgress(cls.id) + '%' }"></div>
+                </div>
+                <span class="text-xs font-bold w-9 text-end d-tnum" style="color: var(--d-primary);">
+                  {{ getClassOverallProgress(cls.id) }}%
+                </span>
+              </div>
+
+              <div class="pt-2.5 border-t" style="border-color: var(--d-border-soft);">
+                <p class="text-[11px] font-semibold mb-1" style="color: var(--d-muted);">{{ t('latestStoppingPointTitle') }}</p>
+                <template v-if="getLatestStoppingPoint(cls.id)">
+                  <p class="text-[13px] font-semibold" style="color: var(--d-ink);">
+                    {{ getLatestStoppingPoint(cls.id).seanceTitle }}
+                    <span class="ms-1 text-[10.5px] font-semibold px-1.5 py-0.5 rounded-md" :class="getStatusBadgeClass(getLatestStoppingPoint(cls.id).status)">
+                      {{ getStatusLabel(getLatestStoppingPoint(cls.id).status) }}
+                    </span>
+                  </p>
+                  <p v-if="getLatestStoppingPoint(cls.id).note" class="text-xs mt-1 line-clamp-2" style="color: var(--d-secondary);">
+                    {{ getLatestStoppingPoint(cls.id).note }}
+                  </p>
+                  <p class="text-[11px] mt-1 d-tnum" style="color: var(--d-muted);">
+                    {{ t('lastUpdatedPrefix', { date: formatDate(getLatestStoppingPoint(cls.id).updatedAt) }) }}
+                  </p>
+                </template>
+                <p v-else class="text-xs" style="color: var(--d-muted);">{{ t('noRecordedSeanceYet') }}</p>
+              </div>
+
+              <button
+                type="button"
+                @click="selectClassAndGoToProgramme(cls.id)"
+                class="mt-auto w-full h-10 text-xs d-press"
+                :class="activeClassId === cls.id ? 'd-btn-soft' : 'd-btn-primary'"
+              >
+                {{ activeClassId === cls.id ? t('seeActiveClassProgram') : t('openProgramForClass') }}
+              </button>
+            </article>
           </div>
         </div>
       </main>
@@ -1860,13 +2251,14 @@
         @change="handleFileUpload"
       />
 
-      <!-- Floating + Multi-Action FAB (Positioned above Footer Bar on Bottom-End Corner) -->
+      <!-- Floating + Multi-Action FAB -->
       <div
         v-if="fabMenuOpen"
-        class="fixed inset-0 z-30 bg-slate-900/20 dark:bg-black/45"
+        class="fixed inset-0 z-30"
+        style="background: rgba(13, 18, 15, 0.28);"
         @click="fabMenuOpen = false"
       ></div>
-      <div class="fixed bottom-[4.75rem] end-4 z-40 flex flex-col items-end gap-2 pointer-events-none">
+      <div class="fixed bottom-[4.75rem] md:bottom-6 end-4 md:end-6 z-40 flex flex-col items-end gap-2 pointer-events-none">
         <transition
           enter-active-class="transition ease-out duration-150"
           enter-from-class="opacity-0 translate-y-2 scale-95"
@@ -1880,9 +2272,10 @@
               <button
                 type="button"
                 @click="fabMenuOpen = false; triggerMultiFilePicker()"
-                class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-semibold transition active:scale-95"
+                class="d-surface d-press flex items-center gap-2 px-3.5 h-10 text-xs font-semibold"
+                style="color: var(--d-ink); box-shadow: var(--d-shadow);"
               >
-                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" style="color: var(--d-primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                 </svg>
                 <span>{{ t('uploadFilesAction') }}</span>
@@ -1890,9 +2283,10 @@
               <button
                 type="button"
                 @click="fabMenuOpen = false; openVideoModal()"
-                class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-semibold transition active:scale-95"
+                class="d-surface d-press flex items-center gap-2 px-3.5 h-10 text-xs font-semibold"
+                style="color: var(--d-ink); box-shadow: var(--d-shadow);"
               >
-                <svg class="w-4 h-4 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" style="color: var(--d-danger);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
                 </svg>
                 <span>{{ t('addVideoLinkAction') }}</span>
@@ -1904,9 +2298,10 @@
                 <button
                   type="button"
                   @click="fabMenuOpen = false; triggerMultiFilePicker()"
-                  class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-semibold transition active:scale-95"
+                  class="d-surface d-press flex items-center gap-2 px-3.5 h-10 text-xs font-semibold"
+                  style="color: var(--d-ink); box-shadow: var(--d-shadow);"
                 >
-                  <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <svg class="w-4 h-4" style="color: var(--d-primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
                   </svg>
                   <span>{{ t('uploadFilesAction') }}</span>
@@ -1914,9 +2309,10 @@
                 <button
                   type="button"
                   @click="fabMenuOpen = false; openVideoModal()"
-                  class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-semibold transition active:scale-95"
+                  class="d-surface d-press flex items-center gap-2 px-3.5 h-10 text-xs font-semibold"
+                  style="color: var(--d-ink); box-shadow: var(--d-shadow);"
                 >
-                  <svg class="w-4 h-4 text-rose-600 dark:text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <svg class="w-4 h-4" style="color: var(--d-danger);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
                   </svg>
                   <span>{{ t('addVideoLinkAction') }}</span>
@@ -1924,9 +2320,10 @@
                 <button
                   type="button"
                   @click="fabMenuOpen = false; openCreateNodeModal('lesson')"
-                  class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-semibold transition active:scale-95"
+                  class="d-surface d-press flex items-center gap-2 px-3.5 h-10 text-xs font-semibold"
+                  style="color: var(--d-ink); box-shadow: var(--d-shadow);"
                 >
-                  <svg class="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <svg class="w-4 h-4" style="color: var(--d-primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m3.75 9v6m3-3H9m1.5-12H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
                   </svg>
                   <span>+ {{ t('lessonItemLabel') }}</span>
@@ -1936,9 +2333,10 @@
               <button
                 type="button"
                 @click="fabMenuOpen = false; openCreateNodeModal('folder')"
-                class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-semibold transition active:scale-95"
+                class="d-surface d-press flex items-center gap-2 px-3.5 h-10 text-xs font-semibold"
+                style="color: var(--d-ink); box-shadow: var(--d-shadow);"
               >
-                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" style="color: var(--d-primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 10.5v6m3-3H9m4.06-7.19l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
                 </svg>
                 <span>+ {{ t('folderLabel') }}</span>
@@ -1946,9 +2344,10 @@
               <button
                 type="button"
                 @click="fabMenuOpen = false; openClassModal()"
-                class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-semibold transition active:scale-95"
+                class="d-surface d-press flex items-center gap-2 px-3.5 h-10 text-xs font-semibold"
+                style="color: var(--d-ink); box-shadow: var(--d-shadow);"
               >
-                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" style="color: var(--d-primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772" />
                 </svg>
                 <span>{{ t('fabNewClass') }}</span>
@@ -1959,9 +2358,10 @@
               <button
                 type="button"
                 @click="fabMenuOpen = false; openClassModal()"
-                class="flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 shadow-lg text-xs font-semibold transition active:scale-95"
+                class="d-surface d-press flex items-center gap-2 px-3.5 h-10 text-xs font-semibold"
+                style="color: var(--d-ink); box-shadow: var(--d-shadow);"
               >
-                <svg class="w-4 h-4 text-indigo-600 dark:text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4" style="color: var(--d-primary);" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772" />
                 </svg>
                 <span>{{ t('fabNewClass') }}</span>
@@ -1973,15 +2373,15 @@
         <button
           type="button"
           @click="fabMenuOpen = !fabMenuOpen"
-          class="pointer-events-auto w-12 h-12 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-300/60 dark:shadow-black/50 flex items-center justify-center transition"
+          class="pointer-events-auto d-fab d-press"
           :aria-expanded="fabMenuOpen"
         >
           <svg
-            class="w-6 h-6 transition-transform duration-200"
+            class="w-6 h-6 transition-transform duration-150"
             :class="fabMenuOpen ? 'rotate-45' : ''"
             fill="none"
             stroke="currentColor"
-            stroke-width="2.4"
+            stroke-width="2.3"
             viewBox="0 0 24 24"
           >
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -1989,13 +2389,13 @@
         </button>
       </div>
 
-      <!-- Bottom Navigation Bar -->
-      <nav class="fixed bottom-0 w-full max-w-md bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-slate-800 px-6 py-2 flex items-center justify-around z-30">
+      <!-- Mobile Bottom Navigation Bar (Hairline, Zero Tab Slide Animation) -->
+      <nav class="md:hidden d-bottom-nav fixed bottom-0 w-full max-w-md px-6 py-1.5 flex items-center justify-around z-30">
         <button
           type="button"
           @click="handleProgrammeNavClick()"
-          class="flex flex-col items-center gap-1 px-5 py-1.5 rounded-xl transition"
-          :class="activeTab === 'programme' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'"
+          class="d-press flex flex-col items-center justify-center gap-0.5 min-w-[72px] h-12 rounded-xl"
+          :style="activeTab === 'programme' ? { color: 'var(--d-primary)' } : { color: 'var(--d-muted)' }"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
@@ -2006,8 +2406,8 @@
         <button
           type="button"
           @click="activeTab = 'classes'; selectedSeanceId = null; fabMenuOpen = false"
-          class="flex flex-col items-center gap-1 px-5 py-1.5 rounded-xl transition"
-          :class="activeTab === 'classes' ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-400 hover:text-slate-600 dark:hover:text-slate-200'"
+          class="d-press flex flex-col items-center justify-center gap-0.5 min-w-[72px] h-12 rounded-xl"
+          :style="activeTab === 'classes' ? { color: 'var(--d-primary)' } : { color: 'var(--d-muted)' }"
         >
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
@@ -5276,6 +5676,8 @@
         });
 
         const isItemNode = (item) => PPTCore.isItemNode(item);
+        const currentFolderItems = computed(() => currentChildren.value.filter(n => !PPTCore.isItemNode(n)));
+        const currentLessonItems = computed(() => currentChildren.value.filter(n => PPTCore.isItemNode(n)));
         const totalSeanceCount = computed(() => currentCurriculumNodes.value.filter(n => PPTCore.isItemNode(n)).length);
 
         const currentSeanceProgress = computed(() => {
@@ -5362,11 +5764,23 @@
           const seance = nodes.value.find(n => n.id === latest.seanceId);
           if (!seance) return null;
           return {
+            seanceId: seance.id,
+            parentId: seance.parentId || null,
             seanceTitle: seance.title,
             status: latest.status,
             note: latest.note,
             updatedAt: latest.updatedAt,
           };
+        }
+
+        function jumpToLatestStoppingPoint(classId) {
+          const latest = getLatestStoppingPoint(classId);
+          if (!latest) return;
+          activeClassId.value = classId;
+          activeTab.value = 'programme';
+          currentFolderId.value = latest.parentId || null;
+          selectedSeanceId.value = latest.seanceId;
+          fabMenuOpen.value = false;
         }
 
         // --- Navigation Actions ---
@@ -7416,25 +7830,25 @@
         }
 
         function getFolderIconBg(type) {
-          if (type === 'trimestre') return 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400';
-          if (type === 'projet') return 'bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400';
-          return 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400';
+          if (type === 'trimestre') return 'bg-[#E6F1EC] dark:bg-[#182A22] text-[#0E6245] dark:text-[#68D39E] border border-[#BDD8CC] dark:border-[#294A3B]';
+          if (type === 'projet') return 'bg-[#FDF6E7] dark:bg-[#2B2314] text-[#9A6314] dark:text-[#E8B86D] border border-[#EBD8AC] dark:border-[#4D3D1F]';
+          return 'bg-[#ECE9E1] dark:bg-[#1C2520] text-[#0E6245] dark:text-[#68D39E] border border-[#E2DFD6] dark:border-[#27312B]';
         }
 
         function getFileBadgeClass(file) {
           const ext = String(typeof file === 'string' ? file : file?.ext || '').toLowerCase();
           const kind = typeof file === 'object' ? file?.kind : '';
           if (kind === 'video_link' || kind === 'video' || ['mp4', 'webm', 'mov', 'm4v', 'avi', 'mkv'].includes(ext)) {
-            return 'bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300';
+            return 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/60';
           }
-          if (ext === 'pdf') return 'bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300';
-          if (ext === 'doc' || ext === 'docx') return 'bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300';
-          if (['xls', 'xlsx', 'csv', 'ods'].includes(ext)) return 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
-          if (ext === 'ppt' || ext === 'pptx') return 'bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300';
+          if (ext === 'pdf') return 'bg-[#FCEEEB] dark:bg-[#2D1816] text-[#B42318] dark:text-[#F48C82] border border-rose-200/60 dark:border-rose-900/60';
+          if (ext === 'doc' || ext === 'docx') return 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800/60';
+          if (['xls', 'xlsx', 'csv', 'ods'].includes(ext)) return 'bg-[#E6F1EC] dark:bg-[#182A22] text-[#0E6245] dark:text-[#68D39E] border border-[#BDD8CC] dark:border-[#294A3B]';
+          if (ext === 'ppt' || ext === 'pptx') return 'bg-[#FDF6E7] dark:bg-[#2B2314] text-[#9A6314] dark:text-[#E8B86D] border border-[#EBD8AC] dark:border-[#4D3D1F]';
           if (kind === 'image' || ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext)) {
-            return 'bg-cyan-100 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300';
+            return 'bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200/60 dark:border-teal-800/60';
           }
-          return 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          return 'bg-[#ECE9E1] dark:bg-[#1C2520] text-[#556058] dark:text-[#A6B2A9] border border-[#E2DFD6] dark:border-[#27312B]';
         }
 
         function getFileBadgeLabel(file) {
@@ -7449,19 +7863,19 @@
 
         function getFiliereBadgeClass(filiere) {
           const f = (filiere || '').toLowerCase();
-          if (f.includes('scien') || f.includes('علوم')) return 'bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200/70 dark:border-sky-800';
+          if (f.includes('scien') || f.includes('علوم')) return 'bg-[#E6F1EC] dark:bg-[#182A22] text-[#0E6245] dark:text-[#68D39E] border border-[#BDD8CC] dark:border-[#294A3B]';
           if (f.includes('lettr') || f.includes('lang') || f.includes('lit') || f.includes('آداب') || f.includes('لغ')) {
-            return 'bg-violet-50 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 border border-violet-200/70 dark:border-violet-800';
+            return 'bg-[#FDF6E7] dark:bg-[#2B2314] text-[#9A6314] dark:text-[#E8B86D] border border-[#EBD8AC] dark:border-[#4D3D1F]';
           }
           const palette = [
-            'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800',
-            'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200/70 dark:border-amber-800',
-            'bg-cyan-50 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200/70 dark:border-cyan-800',
-            'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800',
+            'bg-[#E6F1EC] dark:bg-[#182A22] text-[#0E6245] dark:text-[#68D39E] border border-[#BDD8CC] dark:border-[#294A3B]',
+            'bg-[#FDF6E7] dark:bg-[#2B2314] text-[#9A6314] dark:text-[#E8B86D] border border-[#EBD8AC] dark:border-[#4D3D1F]',
+            'bg-[#ECE9E1] dark:bg-[#1C2520] text-[#556058] dark:text-[#A6B2A9] border border-[#E2DFD6] dark:border-[#27312B]',
+            'bg-teal-50 dark:bg-teal-950/50 text-teal-800 dark:text-teal-300 border border-teal-200/70 dark:border-teal-800/60',
           ];
           let hash = 0;
           for (let i = 0; i < f.length; i++) hash = (hash * 31 + f.charCodeAt(i)) >>> 0;
-          return f ? palette[hash % palette.length] : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-slate-700';
+          return f ? palette[hash % palette.length] : 'bg-[#ECE9E1] dark:bg-[#1C2520] text-[#556058] dark:text-[#A6B2A9] border border-[#E2DFD6] dark:border-[#27312B]';
         }
 
         function getStatusLabel(status) {
@@ -7471,15 +7885,15 @@
         }
 
         function getStatusBadgeClass(status) {
-          if (status === 'done') return 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300';
-          if (status === 'in_progress') return 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300';
-          return 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+          if (status === 'done') return 'bg-[#E6F1EC] dark:bg-[#182A22] text-[#0E6245] dark:text-[#68D39E]';
+          if (status === 'in_progress') return 'bg-[#FDF6E7] dark:bg-[#2B2314] text-[#9A6314] dark:text-[#E8B86D]';
+          return 'bg-[#ECE9E1] dark:bg-[#1C2520] text-[#556058] dark:text-[#A6B2A9]';
         }
 
         function getStatusCircleClass(status) {
-          if (status === 'done') return 'bg-emerald-500 border-emerald-500';
-          if (status === 'in_progress') return 'bg-amber-50 dark:bg-amber-950/50 border-amber-500';
-          return 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 hover:border-indigo-400';
+          if (status === 'done') return 'bg-[#0E6245] dark:bg-[#68D39E] border-[#0E6245] dark:border-[#68D39E]';
+          if (status === 'in_progress') return 'bg-[#FDF6E7] dark:bg-[#2B2314] border-[#9A6314] dark:border-[#E8B86D]';
+          return 'bg-[#FFFFFF] dark:bg-[#151C18] border-[#C9C4B8] dark:border-[#39463E] hover:border-[#0E6245] dark:hover:border-[#68D39E]';
         }
 
         // --- Access Cache Helpers (Offline Support for Approved Users) ---
@@ -8344,6 +8758,8 @@
           userTags,
           breadcrumbs,
           currentChildren,
+          currentFolderItems,
+          currentLessonItems,
           isItemNode,
           totalSeanceCount,
           currentSeanceProgress,
@@ -8419,6 +8835,7 @@
           getClassCompletedCount,
           getClassOverallProgress,
           getLatestStoppingPoint,
+          jumpToLatestStoppingPoint,
           goHome,
           handleProgrammeNavClick,
           openSettingsModal,
